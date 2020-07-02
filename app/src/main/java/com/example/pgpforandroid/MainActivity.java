@@ -37,8 +37,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private static final int READ_STORAGE_PERMISSION_REQUEST_CODE = 1;
     private AppBarConfiguration mAppBarConfiguration;
     private DrawerLayout drawer;
-    private boolean switchNav;
-    private MenuItem keys;
     private FragmentTransaction ft;
 
     private KeyFragment thisFrag;
@@ -71,9 +69,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             e.printStackTrace();
         }
 
-
     }
-
 
 
         @Override
@@ -94,7 +90,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     @SuppressWarnings("StatementWithEmptyBody")
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
-        // Handle navigation view item clicks here.
+        // Erkennt welches Navigationsfeld benutzt wurde
         int id = item.getItemId();
 
          ft =   getSupportFragmentManager().beginTransaction();
@@ -133,13 +129,13 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         return true;
     }
 
-
+    //Navigiert auf anderes Fragment
     private void setNavigationViewListener() {
         NavigationView navigationView = (NavigationView) findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
     }
 
-
+    //Fragt nach Zugriff auf Speicher
     public void requestPermissionForReadExtertalStorage() throws Exception {
         try {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
