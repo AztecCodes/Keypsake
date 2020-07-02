@@ -17,19 +17,15 @@ import com.example.pgpforandroid.R;
 public class BackupFragment extends Fragment {
 
     private BackupViewModel backupViewModel;
+    private TextView textView;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         backupViewModel =
                 ViewModelProviders.of(this).get(BackupViewModel.class);
         View root = inflater.inflate(R.layout.fragment_backup, container, false);
-        final TextView textView = root.findViewById(R.id.text_slideshow);
-        backupViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
-            @Override
-            public void onChanged(@Nullable String s) {
-                textView.setText(s);
-            }
-        });
+        textView = root.findViewById(R.id.backupTitle);
+
         return root;
     }
 }
