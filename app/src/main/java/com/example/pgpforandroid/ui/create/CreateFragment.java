@@ -8,6 +8,8 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -44,6 +46,7 @@ import static java.lang.Integer.parseInt;
  * @date 02.07.2020
  * @description Fragment zur Generierung von Schlüsselbunden
  */
+
 public class CreateFragment extends Fragment {
 
     private CreateViewModel mViewModel;
@@ -68,21 +71,26 @@ public class CreateFragment extends Fragment {
     private CypherAlgorithm[] cyphers;
     private CompressionAlgorithm[] compressions;
 
-
-
-    private KeyStore keyStore;
-
-
-
+    public static KeyStore keyStore;
 
     public static CreateFragment newInstance() {
         return new CreateFragment();
     }
 
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable final ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         root =  inflater.inflate(R.layout.fragment_create, container, false);
+
+
+        try {
+            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (PGPException e) {
+            e.printStackTrace();
+        }
 
 
         arrayKeysize = new String[] {
@@ -148,29 +156,28 @@ public class CreateFragment extends Fragment {
         generateButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                validateForm();
-                String filename = "myfile";
-                String fileContents = "Hello world!";
 
+                validateForm();
 
                 try {
-
-                    keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
 
                     keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
                                     compressions, hashingAlgorithms, cyphers, userKeyExpiration);
                     System.out.println(keyStore.listKeys());
 
-                    //TODO FIX THIS!
-                       // exportKeypair();
-                       // System.out.println("FAIL");
 
 
-                } catch (PGPException | IOException e) {
+
+                    NavController navController = Navigation.findNavController(getView());
+                    navController.navigate(R.id.actionFragmentKeys);
+
+
+
+
+                } catch (PGPException e) {
                     System.out.println("Couldn't generate key :(");
                     e.printStackTrace();
                 }
-                // System.out.println(userKeySize);
 
             }
         });
@@ -178,13 +185,14 @@ public class CreateFragment extends Fragment {
 
     }
 
+    //Validiert die Eingaben im Formular
     public void validateForm() {
         userUserId = (nameEdit.getText().toString() + " " + "<" + emailEdit.getText().toString() + ">");
         userPassword = passwordEdit.getText().toString();
         userKeySize = bitConverter( keySize.getSelectedItem().toString());
         userKeyExpiration = getExpiration(keyExp.getSelectedItem().toString());
 
-
+        System.out.println(userKeyExpiration);
     }
 
     //Stellt die Angabe der Schlüsselstärke in Zahlen dar
@@ -213,18 +221,6 @@ public class CreateFragment extends Fragment {
             return 0;
     }
 
-    //TODO FIX THIS METHOD
-    public void exportKeypair() throws IOException, PGPException {
-
-        // initialize the key store
-
-
-      System.out.println(keyStore.listKeys()) ;
-        // key.exportKeyRing("test" + ".asc");
-        // export the key pair
-        
-
-    }
 
 
 }
