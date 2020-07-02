@@ -78,6 +78,7 @@ public class KeyFragment extends Fragment {
             }
         });
 
+        //Button öffnet Formular zur Erstellung eines neuen Schlüssels
         btnCreate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -90,6 +91,7 @@ public class KeyFragment extends Fragment {
             }
         });
 
+        //Button öffnet Seite zur Importierung von Schlüsseln
         btnImport.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

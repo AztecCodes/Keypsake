@@ -58,8 +58,6 @@ public class CreateFragment extends Fragment {
     private EditText nameEdit;
     private EditText emailEdit;
     private EditText passwordEdit;
-    private String convertKeysize;
-
 
     private int userKeySize;
     private long userKeyExpiration;
@@ -92,11 +90,12 @@ public class CreateFragment extends Fragment {
             e.printStackTrace();
         }
 
-
+        //Auswahl der Schlüsselstärke
         arrayKeysize = new String[] {
                 "1024-Bit", "2048-Bit", "4096-Bit"
         };
 
+        //Auswahl der Ablaufzeit
         arrayExp = new String[] {
                 "90 Days", "180 Days", "1 Year", "2 Years", "5 Years", "Never"
         };
@@ -152,7 +151,7 @@ public class CreateFragment extends Fragment {
         mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
         // TODO: Use the ViewModel
 
-        //Validiert die Eingabe der Daten im Formular wenn der Submit-Knopf gedrückt wird
+        //Validiert die Eingabe der Daten im Formular wenn der Submit-Knopf gedrückt wird, Schlüssel wird generiert
         generateButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -160,18 +159,13 @@ public class CreateFragment extends Fragment {
                 validateForm();
 
                 try {
-
+                    
                     keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
                                     compressions, hashingAlgorithms, cyphers, userKeyExpiration);
                     System.out.println(keyStore.listKeys());
 
-
-
-
                     NavController navController = Navigation.findNavController(getView());
                     navController.navigate(R.id.actionFragmentKeys);
-
-
 
 
                 } catch (PGPException e) {
