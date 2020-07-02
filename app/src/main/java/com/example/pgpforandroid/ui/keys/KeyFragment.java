@@ -19,6 +19,11 @@ import androidx.navigation.Navigation;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.ui.create.CreateFragment;
 
+/**
+ * @author AztecCodes
+ * @date 02.07.2020
+ * @description KeyFragment
+ */
 public class KeyFragment extends Fragment {
 
     private KeyViewModel keyViewModel;
