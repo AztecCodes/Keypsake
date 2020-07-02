@@ -42,9 +42,11 @@
     <string name="encrypt_file">Encrypt/Decrypt File</string>
     <string name="encrypt_sign">Sign/Verify</string>
 
-
-
-
-
+    <!-- For TextFragment -->
+    <string name="text_title">Your Text</string>
+    <string name="text_textfield">Enter Text</string>
+    <string name="text_key">Your Key</string>
+    <string name="text_encrypt">Encrypt</string>
+    <string name="text_decrypt">Decrypt</string>
 
 </resources>
