@@ -14,6 +14,12 @@ import android.view.ViewGroup;
 
 import com.example.pgpforandroid.R;
 
+/**
+ * @author Mattia Trottmann
+ * @date 02.07.2020
+ * @description Fragment zur Verschlüsselung und Entschlüsselung von Dateien.
+ */
+
 public class FileFragment extends Fragment {
 
     private FileViewModel mViewModel;
