@@ -159,7 +159,7 @@ public class CreateFragment extends Fragment {
                 validateForm();
 
                 try {
-                    
+
                     keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
                                     compressions, hashingAlgorithms, cyphers, userKeyExpiration);
                     System.out.println(keyStore.listKeys());
@@ -214,7 +214,5 @@ public class CreateFragment extends Fragment {
         else
             return 0;
     }
-
-
 
 }

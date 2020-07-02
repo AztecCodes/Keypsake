@@ -56,17 +56,17 @@
     <fragment
         android:id="@+id/textFragment"
         android:name="com.example.pgpforandroid.ui.text.TextFragment"
-        android:label="text_fragment"
+        android:label="Encrypt / Decrypt Text"
         tools:layout="@layout/fragment_text" />
     <fragment
         android:id="@+id/signFragment"
         android:name="com.example.pgpforandroid.ui.sign.SignFragment"
-        android:label="sign_fragment"
+        android:label="Sign / Verify"
         tools:layout="@layout/fragment_sign" />
     <fragment
         android:id="@+id/fileFragment"
         android:name="com.example.pgpforandroid.ui.file.FileFragment"
-        android:label="file_fragment"
+        android:label="Encrypt / Decrypt File"
         tools:layout="@layout/fragment_file" />
 
 
