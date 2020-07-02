@@ -14,6 +14,11 @@ import android.view.ViewGroup;
 
 import com.example.pgpforandroid.R;
 
+/**
+ * @author Mattia Trottmann
+ * @date 02.07.2020
+ * @description Fragment zur Importierung von Schlüsselbunden.
+ */
 public class ImportFragment extends Fragment {
 
     private ImportViewModel mViewModel;
