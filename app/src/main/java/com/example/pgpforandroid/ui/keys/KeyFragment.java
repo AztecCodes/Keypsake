@@ -22,8 +22,10 @@ import com.example.pgpforandroid.ui.create.CreateFragment;
 /**
  * @author AztecCodes
  * @date 02.07.2020
- * @description KeyFragment
+ * @description Fragment zur Übersicht aller Schlüssel
  */
+
+
 public class KeyFragment extends Fragment {
 
     private KeyViewModel keyViewModel;
