@@ -12,6 +12,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import com.example.pgpforandroid.R;
 
@@ -31,7 +33,7 @@ public class EncryptFragment extends Fragment {
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
-                             ViewGroup container, Bundle savedInstanceState) {
+                             final ViewGroup container, Bundle savedInstanceState) {
         encryptViewModel =
                 ViewModelProviders.of(this).get(EncryptViewModel.class);
         View root = inflater.inflate(R.layout.fragment_encrypt, container, false);
@@ -44,6 +46,45 @@ public class EncryptFragment extends Fragment {
         encryptViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
             public void onChanged(@Nullable String s) {
+
+            }
+        });
+
+        // Button zur Verschlüsselung/Entschlüsselung von Nachrichten
+        buttonEncrypt.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+
+                NavController navController = Navigation.findNavController(container);
+                navController.navigate(R.id.actionCreateFragment);
+
+
+            }
+        });
+
+        // Button zur Verschlüsselung/Entschlüsselung von Dateien
+        buttonFile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+
+                NavController navController = Navigation.findNavController(container);
+                navController.navigate(R.id.actionCreateFragment);
+
+
+            }
+        });
+
+        // Button zur Signierung von Nachrichten und Dateien
+        buttonSign.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+
+                NavController navController = Navigation.findNavController(container);
+                navController.navigate(R.id.actionCreateFragment);
+
 
             }
         });
