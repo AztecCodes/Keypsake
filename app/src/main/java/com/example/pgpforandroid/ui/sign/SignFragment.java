@@ -14,6 +14,12 @@ import android.view.ViewGroup;
 
 import com.example.pgpforandroid.R;
 
+/**
+ * @author AztecCodes
+ * @date 02.07.2020
+ * @description Fragment zur Signierung von Nachrichten und Dateien.
+ */
+
 public class SignFragment extends Fragment {
 
     private SignViewModel mViewModel;
