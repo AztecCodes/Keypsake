@@ -49,4 +49,12 @@
     <string name="text_encrypt">Encrypt</string>
     <string name="text_decrypt">Decrypt</string>
 
+    <!-- For FileFragment -->
+    <string name="file_title">Choose a File</string>
+    <string name="file_button">Open Explorer</string>
+    <string name="file_key">Your Key</string>
+
+    <string name="file_encbutton">Encrypt</string>
+    <string name="file_decbutton">Decrypt</string>
+
 </resources>
