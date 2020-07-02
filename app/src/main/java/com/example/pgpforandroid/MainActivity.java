@@ -23,6 +23,12 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+/**
+ * @author Mattia Trottmann
+ * @date 02.07.2020
+ * @description Hauptsteuerelement
+ */
+
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
     private AppBarConfiguration mAppBarConfiguration;
@@ -123,17 +129,5 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         navigationView.setNavigationItemSelectedListener(this);
     }
 
-    private void addMenuItemInNavMenuDrawer() {
-        NavigationView navView = (NavigationView) findViewById(R.id.nav_view);
-
-        Menu menu = navView.getMenu();
-        Menu submenu = menu.addSubMenu("");
-
-        submenu.add("Super Item1");
-        submenu.add("Super Item2");
-        submenu.add("hey");
-
-        navView.invalidate();
-    }
 
 }
