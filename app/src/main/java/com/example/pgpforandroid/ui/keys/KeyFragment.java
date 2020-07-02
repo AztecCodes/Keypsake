@@ -19,13 +19,22 @@ import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
+import com.didisoft.pgp.KeyPairInformation;
+import com.didisoft.pgp.KeyStore;
+import com.didisoft.pgp.PGPException;
 import com.example.pgpforandroid.MainActivity;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.ui.create.CreateFragment;
 import com.example.pgpforandroid.ui.list.CustomListAdapter;
 import com.example.pgpforandroid.ui.list.ListItem;
 
+import java.io.IOException;
+import java.lang.reflect.Array;
+import java.security.Key;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Vector;
 
 /**
  * @author Mattia Trottmann
@@ -41,7 +50,11 @@ public class KeyFragment extends Fragment {
     private Button btnCreate;
     private Button btnImport;
     private KeyFragment keyFrag;
+    private CreateFragment createFrag;
     private ListView simpleList;
+    private KeyStore keyHere;
+    private String[] userIdText;
+    private KeyPairInformation[] keyPairs;
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -54,6 +67,7 @@ public class KeyFragment extends Fragment {
         btnCreate = root.findViewById(R.id.newKey);
         btnImport = root.findViewById(R.id.importKey);
 
+        createFrag = new CreateFragment();
 
         simpleList = (ListView) root.findViewById(R.id.listView);
 
@@ -88,7 +102,14 @@ public class KeyFragment extends Fragment {
             }
         });
 
-        ArrayList userList = getListData();
+        ArrayList userList = null;
+        try {
+            userList = getListData();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (PGPException e) {
+            e.printStackTrace();
+        }
         final ListView lv = (ListView) root.findViewById(R.id.listView);
         lv.setAdapter(new CustomListAdapter(getContext(), userList));
         lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -104,28 +125,48 @@ public class KeyFragment extends Fragment {
         return root;
     }
 
-    private ArrayList getListData() {
+    //Liest die Schlüsseldaten aus und stellt diese dar
+    private ArrayList getListData() throws IOException, PGPException {
         ArrayList<ListItem> results = new ArrayList<>();
 
-        ListItem user1 = new ListItem();
-        user1.setName("Suresh Dasari");
-        user1.setDesignation("Team Leader");
-        user1.setLocation("Hyderabad");
-        results.add(user1);
+        keyHere = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
 
-        ListItem user2 = new ListItem();
-        user2.setName("Rohini Alavala");
-        user2.setDesignation("Agricultural Officer");
-        user2.setLocation("Guntur");
-        results.add(user2);
+        if (keyHere.getUserIds() != null) {
+             keyPairs = keyHere.getKeys();
 
-        ListItem user3 = new ListItem();
-        user3.setName("Trishika Dasari");
-        user3.setDesignation("Charted Accountant");
-        user3.setLocation("Guntur");
-        results.add(user3);
+            Vector<ListItem> v = new Vector<ListItem>();
+
+            for (int i = 0; i < keyHere.getUserIds().length; i++) {
+
+                v.add(new ListItem());
+
+                v.get(i).setName(splitName(keyPairs[i].getUserID(), true));
+                v.get(i).setDesignation(splitName(keyPairs[i].getUserID(), false));
+                v.get(i).setLocation(((Integer)keyPairs[i].getKeySize()).toString() + "-Bit");
+                results.add(v.get(i));
+            }
+
+        }
+
 
         return results;
+    }
+
+    //Teil die UserID in Name und Email auf
+    private String splitName(String name, boolean oneortwo) {
+        String string = name;
+        String[] parts = string.split("<");
+        String userId = parts[0]; // Name
+        String emailId = "<" + parts[1]; // Email
+
+        if (oneortwo == true) {
+            return userId;
+        }
+
+        else {
+            return emailId;
+        }
+
     }
 
 }
