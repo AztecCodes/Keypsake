@@ -145,7 +145,7 @@
         app:layout_constraintVertical_bias="0.68" />
 
     <Spinner
-        android:id="@+id/spinner"
+        android:id="@+id/spinnerKeysize"
         android:layout_width="210dp"
         android:layout_height="35dp"
         app:layout_constraintBottom_toTopOf="@+id/generateKeysize"
