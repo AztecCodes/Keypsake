@@ -47,7 +47,7 @@ public class FileFragment extends Fragment {
 
                              @Nullable Bundle savedInstanceState) {
                 View root = inflater.inflate(R.layout.fragment_file, container, false);
-                
+
         keySelect = (Spinner) root.findViewById(R.id.fileKeySpinner);
 
         return root;
@@ -74,18 +74,20 @@ public class FileFragment extends Fragment {
 
         keys = new Vector<String>();
 
-        keyData = keyStore.getUserIds();
+        //Überprüft ob KeyFile leer ist
+        if(keyStore.getUserIds() != null) {
+            keyData = keyStore.getUserIds();
 
-        for(int i = 0; i < keyStore.getUserIds().length; i++ ) {
-            keys.add(keyData[i]);
+            for (int i = 0; i < keyStore.getUserIds().length; i++) {
+                keys.add(keyData[i]);
 
+            }
+
+            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
+                    android.R.layout.simple_spinner_item, keys);
+
+            keySelect.setAdapter(adapterKeySelect);
         }
-
-        ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
-                android.R.layout.simple_spinner_item, keys);
-
-        keySelect.setAdapter(adapterKeySelect);
-
     }
 
 }

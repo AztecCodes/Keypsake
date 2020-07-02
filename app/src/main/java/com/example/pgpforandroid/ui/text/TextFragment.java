@@ -74,18 +74,20 @@ public class TextFragment extends Fragment {
         keySelect = (Spinner) root.findViewById(R.id.textKeySpinner);
         keys = new Vector<String>();
 
-        keyData = keyStore.getUserIds();
+        //Überprüft ob KeyFile leer ist
+        if(keyStore.getUserIds() != null) {
+            keyData = keyStore.getUserIds();
 
-        for(int i = 0; i < keyStore.getUserIds().length; i++ ) {
-            keys.add(keyData[i]);
+            for (int i = 0; i < keyStore.getUserIds().length; i++) {
+                keys.add(keyData[i]);
 
+            }
+
+            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
+                    android.R.layout.simple_spinner_item, keys);
+
+            keySelect.setAdapter(adapterKeySelect);
         }
-
-        ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
-                android.R.layout.simple_spinner_item, keys);
-
-        keySelect.setAdapter(adapterKeySelect);
-
     }
 
 }
