@@ -26,13 +26,13 @@
         android:layout_marginBottom="36dp"
         android:text="@string/file_key"
         android:textSize="20dp"
-        app:layout_constraintBottom_toTopOf="@+id/spinner2"
+        app:layout_constraintBottom_toTopOf="@+id/fileKeySpinner"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Spinner
-        android:id="@+id/spinner2"
+        android:id="@+id/fileKeySpinner"
         android:layout_width="160dp"
         android:layout_height="46dp"
         android:layout_marginBottom="248dp"
