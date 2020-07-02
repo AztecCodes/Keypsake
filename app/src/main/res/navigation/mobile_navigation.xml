@@ -23,7 +23,17 @@
         android:id="@+id/nav_encrypt"
         android:name="com.example.pgpforandroid.ui.encrypt.EncryptFragment"
         android:label="@string/menu_gallery"
-        tools:layout="@layout/fragment_encrypt" />
+        tools:layout="@layout/fragment_encrypt" >
+        <action
+            android:id="@+id/actionSignFragment"
+            app:destination="@id/signFragment" />
+        <action
+            android:id="@+id/actionFileFragment"
+            app:destination="@id/fileFragment" />
+        <action
+            android:id="@+id/actionTextFragment"
+            app:destination="@id/textFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/nav_backup"
@@ -39,6 +49,21 @@
         android:name="com.example.pgpforandroid.ui.importkey.ImportFragment"
         android:label="Import Key"
         tools:layout="@layout/fragment_import" />
+    <fragment
+        android:id="@+id/textFragment"
+        android:name="com.example.pgpforandroid.ui.text.TextFragment"
+        android:label="text_fragment"
+        tools:layout="@layout/fragment_text" />
+    <fragment
+        android:id="@+id/signFragment"
+        android:name="com.example.pgpforandroid.ui.sign.SignFragment"
+        android:label="sign_fragment"
+        tools:layout="@layout/fragment_sign" />
+    <fragment
+        android:id="@+id/fileFragment"
+        android:name="com.example.pgpforandroid.ui.file.FileFragment"
+        android:label="file_fragment"
+        tools:layout="@layout/fragment_file" />
 
 
 </navigation>
