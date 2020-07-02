@@ -30,6 +30,7 @@ import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.ui.encrypt.EncryptViewModel;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -68,7 +69,7 @@ public class CreateFragment extends Fragment {
     private CompressionAlgorithm[] compressions;
 
 
-    private PGPKeyPair key;
+
     private KeyStore keyStore;
 
 
@@ -82,12 +83,6 @@ public class CreateFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable final ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         root =  inflater.inflate(R.layout.fragment_create, container, false);
-
-
-
-        String[] arraySpinner = new String[] {
-                "1", "2", "3", "4", "5", "6", "7"
-        };
 
 
         arrayKeysize = new String[] {
@@ -154,15 +149,21 @@ public class CreateFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 validateForm();
+                String filename = "myfile";
+                String fileContents = "Hello world!";
+
 
                 try {
-                    key = PGPKeyPair.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
+
+                    keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+
+                    keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
                                     compressions, hashingAlgorithms, cyphers, userKeyExpiration);
-                    System.out.println(key.getUserID());
+                    System.out.println(keyStore.listKeys());
 
                     //TODO FIX THIS!
-                        exportKeypair();
-                        System.out.println("FAIL");
+                       // exportKeypair();
+                       // System.out.println("FAIL");
 
 
                 } catch (PGPException | IOException e) {
@@ -214,21 +215,14 @@ public class CreateFragment extends Fragment {
 
     //TODO FIX THIS METHOD
     public void exportKeypair() throws IOException, PGPException {
-        keyStore = new KeyStore("mytest.keystore", "123");
+
         // initialize the key store
-        key.exportKeyRing("hey.asc");
-        keyStore.importKeyRing("hey.asc");
+
 
       System.out.println(keyStore.listKeys()) ;
         // key.exportKeyRing("test" + ".asc");
         // export the key pair
-
-
-
-
-
-
-
+        
 
     }
 

@@ -1,5 +1,7 @@
 package com.example.pgpforandroid;
 
+import android.Manifest;
+import android.app.Activity;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.Menu;
@@ -13,6 +15,7 @@ import com.example.pgpforandroid.ui.encrypt.EncryptFragment;
 import com.example.pgpforandroid.ui.keys.KeyFragment;
 import com.google.android.material.navigation.NavigationView;
 
+import androidx.core.app.ActivityCompat;
 import androidx.core.view.GravityCompat;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.navigation.NavController;
@@ -31,6 +34,7 @@ import androidx.appcompat.widget.Toolbar;
 
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
+    private static final int READ_STORAGE_PERMISSION_REQUEST_CODE = 1;
     private AppBarConfiguration mAppBarConfiguration;
     private DrawerLayout drawer;
     private boolean switchNav;
@@ -60,6 +64,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
 
+        try {
+            requestPermissionForReadExtertalStorage();
+        } catch (Exception e) {
+            System.out.println("Couldn't request Permission");
+            e.printStackTrace();
+        }
 
 
     }
@@ -127,6 +137,17 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private void setNavigationViewListener() {
         NavigationView navigationView = (NavigationView) findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
+    }
+
+
+    public void requestPermissionForReadExtertalStorage() throws Exception {
+        try {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
+                    READ_STORAGE_PERMISSION_REQUEST_CODE);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
     }
 
 
