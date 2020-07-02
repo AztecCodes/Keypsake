@@ -42,7 +42,7 @@ public class KeyFragment extends Fragment {
     private Button btnImport;
     private KeyFragment keyFrag;
     private ListView simpleList;
-    private String countryList[] = {"India", "China", "australia", "Portugle", "America", "NewZealand"};
+
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
@@ -56,10 +56,6 @@ public class KeyFragment extends Fragment {
 
 
         simpleList = (ListView) root.findViewById(R.id.listView);
-
-        /*
-        ArrayAdapter<String> allItemsAdapter = new ArrayAdapter<String>(getActivity().getBaseContext(), android.R.layout.simple_list_item_1, countryList);
-        simpleList.setAdapter(allItemsAdapter); */
 
         keyViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
@@ -110,21 +106,25 @@ public class KeyFragment extends Fragment {
 
     private ArrayList getListData() {
         ArrayList<ListItem> results = new ArrayList<>();
+
         ListItem user1 = new ListItem();
         user1.setName("Suresh Dasari");
         user1.setDesignation("Team Leader");
         user1.setLocation("Hyderabad");
         results.add(user1);
+
         ListItem user2 = new ListItem();
         user2.setName("Rohini Alavala");
         user2.setDesignation("Agricultural Officer");
         user2.setLocation("Guntur");
         results.add(user2);
+
         ListItem user3 = new ListItem();
         user3.setName("Trishika Dasari");
         user3.setDesignation("Charted Accountant");
         user3.setLocation("Guntur");
         results.add(user3);
+
         return results;
     }
 
