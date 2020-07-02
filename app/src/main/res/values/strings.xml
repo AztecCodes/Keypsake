@@ -1,4 +1,6 @@
 <resources>
+
+    <!-- For Navigation -->
     <string name="app_name">PGP for Android</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
@@ -11,9 +13,25 @@
     <string name="menu_gallery">Encrypt / Decrypt</string>
     <string name="menu_slideshow">Backup</string>
 
+    <!-- For KeyFragment -->
     <string name="keys_title">Keychain</string>
     <string name="new_key">New Key</string>
     <string name="import_key">Import Key</string>
+
+    <!-- For EncryptFragment -->
+    <string name="encrypt_title">PGP Tools</string>
+    <string name="encrypt_buttonEncrypt">Encrypt/Decrypt Text</string>
+    <string name="encrypt_file">Encrypt/Decrypt File</string>
+    <string name="encrypt_sign">Sign/Verify</string>
+
+    <!-- For BackupFragment -->
+    <string name="backup_title">Choose Key</string>
+    <string name="backup_buttonExport">Export</string>
+    <string name="backup_buttonShare">Share</string>
+    <string name="backup_passwordText">Your Password</string>
+    <string name="backup_password">Enter Password</string>
+
+
 
     <!-- For CreateFragment -->
     <string name="generate_name">Name</string>
@@ -36,11 +54,7 @@
     <string name="import_keytext">Paste Key Text</string>
     <string name="import_qr">Scan QR-Code</string>
 
-    <!-- For EncryptFragment -->
-    <string name="encrypt_title">PGP Tools</string>
-    <string name="encrypt_buttonEncrypt">Encrypt/Decrypt Text</string>
-    <string name="encrypt_file">Encrypt/Decrypt File</string>
-    <string name="encrypt_sign">Sign/Verify</string>
+
 
     <!-- For TextFragment -->
     <string name="text_title">Your Text</string>
