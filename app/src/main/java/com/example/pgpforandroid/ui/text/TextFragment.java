@@ -53,6 +53,8 @@ public class TextFragment extends Fragment {
     private View root;
     private String[] keyData;
     private EditText toEncrypt;
+    private EditText passwordField;
+
 
 
     public static TextFragment newInstance() {
@@ -85,6 +87,8 @@ public class TextFragment extends Fragment {
         decButton = (Button) root.findViewById(R.id.buttonTextDecrypt);
 
         toEncrypt = (EditText) root.findViewById(R.id.textTextfield);
+        passwordField = (EditText) root.findViewById(R.id.encTextPassw);
+
 
         fillSpinner();
 
@@ -98,13 +102,15 @@ public class TextFragment extends Fragment {
             public void onClick(View v) {
                 String string =   keySelect.getSelectedItem().toString();
                 String[] parts = string.split("<");
-                part2 = parts[1]; // 034556
+                String part2 = parts[1]; // 034556
                 part2 = part2.substring(0, part2.length() -1);
                 lib = new PGPLib();
 
                     try {
                     encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
                         Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+                        toEncrypt.setText(encString);
+
 
                     } catch (PGPException e) {
                         Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
@@ -113,7 +119,6 @@ public class TextFragment extends Fragment {
                         Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
                         e.printStackTrace();
                 }
-                toEncrypt.setText(encString);
 
 
             }
@@ -123,25 +128,36 @@ public class TextFragment extends Fragment {
         decButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String string =   keySelect.getSelectedItem().toString();
-                String[] parts = string.split("<");
-                part2 = parts[1]; // 034556
-                part2 = part2.substring(0, part2.length() -1);
+                String stringy =   keySelect.getSelectedItem().toString();
+                String[] partsY = stringy.split("<");
+               String part3 = partsY[1]; // 034556
+                part3 = part3.substring(0, part3.length() -1);
                 libDec = new PGPLib();
 
-                try {
-                    keyStore.exportPrivateKey(getActivity().getCacheDir() + "/decrypt_privatepgp.asc", part2, false);
-                    decString = libDec.decryptString(toEncrypt.getText().toString(), getActivity().getCacheDir()  + "/decrypt_privatepgp.asc", "123", "UTF-8");
-                    Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
+                String givenPassword = passwordField.getText().toString();
 
-                } catch (PGPException e) {
-                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
+                if(givenPassword.equals(passwordField.getText().toString())) {
+                    try {
+                        keyStore.exportPrivateKey(getActivity().getCacheDir() + "/decrypt_privatepgp.asc", part3, false);
+                        decString = libDec.decryptString(toEncrypt.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", givenPassword, "UTF-8");
+                        Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
+                        toEncrypt.setText(decString);
+
+
+                    } catch (PGPException e) {
+                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                        e.printStackTrace();
+                    } catch (IOException e) {
+                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                        e.printStackTrace();
+                    }
+
                 }
-                toEncrypt.setText(decString);
+
+                else{
+                    Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_SHORT).show();
+
+                }
 
 
             }
