@@ -2,6 +2,8 @@ package com.example.pgpforandroid.ui.file;
 
 import androidx.lifecycle.ViewModelProviders;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -22,6 +24,7 @@ import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Vector;
 
@@ -37,6 +40,8 @@ public class FileFragment extends Fragment {
     private Spinner keySelect;
     private Vector<String> keys;
     private KeyStore keyStore;
+    private final int REQUEST_CODE = 1;
+    private File selectedFile;
 
     private View root;
     private String[] keyData;
@@ -46,6 +51,8 @@ public class FileFragment extends Fragment {
 
     private Button encButton;
     private Button decButton;
+    private Button expButton;
+
 
     private String encString;
     private String decString;
@@ -78,6 +85,8 @@ public class FileFragment extends Fragment {
         keySelect = (Spinner) root.findViewById(R.id.fileKeySpinner);
         encButton = (Button) root.findViewById(R.id.fileButtonEnc);
         decButton = (Button) root.findViewById(R.id.fileButtenDec);
+        expButton = (Button) root.findViewById(R.id.fileExplorer);
+
 
         //toEncrypt = (EditText) root.findViewById(R.id.textTextfield);
         passwordField = (EditText) root.findViewById(R.id.filePassword);
@@ -86,13 +95,17 @@ public class FileFragment extends Fragment {
     }
 
     @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+       Uri uri =  data.getData();
+       System.out.println(uri);
+    }
+
+    @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
         // TODO: Use the ViewModel
-
-
-
 
         fillSpinner();
 
@@ -122,6 +135,18 @@ public class FileFragment extends Fragment {
                     e.printStackTrace();
                 }
 
+
+            }
+        });
+
+        // Öffnet File Explorer
+        expButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                startActivityForResult(intent, REQUEST_CODE);
 
             }
         });
