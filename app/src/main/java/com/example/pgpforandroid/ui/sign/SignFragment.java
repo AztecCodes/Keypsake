@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -21,6 +22,7 @@ import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
 
 import java.io.IOException;
+import java.util.Vector;
 
 /**
  * @author AztecCodes
@@ -40,6 +42,9 @@ public class SignFragment extends Fragment {
     private Button chooseFile;
     private Spinner keySelect;
     private EditText signText;
+    private String[] keyData;
+
+    private Vector<String> keys;
 
     public static SignFragment newInstance() {
         return new SignFragment();
@@ -71,7 +76,7 @@ public class SignFragment extends Fragment {
         keySelect = root.findViewById(R.id.signSpinnerKey);
 
 
-
+        fillSpinner();
 
         return root;
     }
@@ -110,5 +115,27 @@ public class SignFragment extends Fragment {
             }
         });*/
     }
+
+    //Füllt den Spinner mit Schlüsselwerten
+    private void fillSpinner() {
+
+        keys = new Vector<String>();
+
+        //Überprüft ob KeyFile leer ist
+        if(keyStore.getUserIds() != null) {
+             keyData = keyStore.getUserIds();
+
+            for (int i = 0; i < keyStore.getUserIds().length; i++) {
+                keys.add(keyData[i]);
+
+            }
+
+            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
+                    android.R.layout.simple_spinner_item, keys);
+
+            keySelect.setAdapter(adapterKeySelect);
+        }
+    }
+
 
 }

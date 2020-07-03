@@ -11,7 +11,7 @@
         android:id="@+id/signTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="48dp"
+        android:layout_marginTop="28dp"
         android:text="@string/sign_title"
         android:textSize="20sp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -20,25 +20,25 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <Button
-        android:id="@+id/buttonSignFile"
-        android:layout_width="116dp"
-        android:layout_height="50dp"
-        android:layout_marginStart="48dp"
-        android:layout_marginTop="100dp"
-        android:text="@string/sign_buttonFile"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <Button
         android:id="@+id/buttonSignText"
         android:layout_width="116dp"
         android:layout_height="50dp"
-        android:layout_marginTop="100dp"
+        android:layout_marginTop="76dp"
         android:layout_marginEnd="56dp"
         android:text="@string/sign_buttonText"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toEndOf="@+id/buttonSignFile"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/buttonSignFile"
+        android:layout_width="116dp"
+        android:layout_height="50dp"
+        android:layout_marginStart="60dp"
+        android:layout_marginTop="76dp"
+        android:text="@string/sign_buttonFile"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <Button
@@ -69,13 +69,12 @@
         android:id="@+id/signExplorer"
         android:layout_width="116dp"
         android:layout_height="50dp"
+        android:layout_marginBottom="20dp"
         android:text="@string/sign_buttonChooseFile"
         app:layout_constraintBottom_toTopOf="@+id/signTextField"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.881" />
+        app:layout_constraintStart_toStartOf="parent" />
 
     <EditText
         android:id="@+id/signTextField"
@@ -90,7 +89,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/signTitle"
-        app:layout_constraintVertical_bias="0.726" />
+        app:layout_constraintVertical_bias="0.8" />
 
     <TextView
         android:id="@+id/signKeyText"
