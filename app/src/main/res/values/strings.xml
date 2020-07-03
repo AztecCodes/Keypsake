@@ -27,7 +27,7 @@
     <!-- For BackupFragment -->
     <string name="backup_title">Choose Key</string>
     <string name="backup_buttonExport">Export</string>
-    <string name="backup_buttonShare">Share</string>
+    <string name="backup_buttonShare">Show QR-Code</string>
     <string name="backup_passwordText">Your Password</string>
     <string name="backup_password">Enter Password</string>
 
@@ -53,7 +53,6 @@
     <string name="import_file">Choose File</string>
     <string name="import_keytext">Paste Key Text</string>
     <string name="import_qr">Scan QR-Code</string>
-
 
 
     <!-- For TextFragment -->
