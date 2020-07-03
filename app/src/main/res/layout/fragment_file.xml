@@ -52,6 +52,30 @@
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <Button
+        android:id="@+id/fileButtonEnc"
+        android:layout_width="130dp"
+        android:layout_height="52dp"
+        android:layout_marginStart="44dp"
+        android:text="@string/file_encbutton"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/fileButtenDec"
+        app:layout_constraintHorizontal_bias="0.063"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.905" />
+
+    <Button
+        android:id="@+id/fileButtenDec"
+        android:layout_width="130dp"
+        android:layout_height="52dp"
+        android:layout_marginEnd="52dp"
+        android:text="@string/file_decbutton"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.905" />
+
     <EditText
         android:id="@+id/filePassword"
         android:layout_width="wrap_content"
@@ -63,30 +87,6 @@
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/fileKeySpinner"
-        app:layout_constraintVertical_bias="0.321" />
-
-    <Button
-        android:id="@+id/fileButtonEnc"
-        android:layout_width="130dp"
-        android:layout_height="52dp"
-        android:layout_marginStart="36dp"
-        android:text="@string/file_encbutton"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/fileButtenDec"
-        app:layout_constraintHorizontal_bias="0.2"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.905" />
-
-    <Button
-        android:id="@+id/fileButtenDec"
-        android:layout_width="130dp"
-        android:layout_height="52dp"
-        android:layout_marginEnd="48dp"
-        android:text="@string/file_decbutton"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.905" />
+        app:layout_constraintVertical_bias="0.381" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
