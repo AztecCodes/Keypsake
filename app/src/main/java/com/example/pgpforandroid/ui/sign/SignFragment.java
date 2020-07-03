@@ -11,8 +11,16 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
 
+import com.didisoft.pgp.KeyStore;
+import com.didisoft.pgp.PGPException;
+import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
+
+import java.io.IOException;
 
 /**
  * @author Mattia Trottmann
@@ -23,6 +31,15 @@ import com.example.pgpforandroid.R;
 public class SignFragment extends Fragment {
 
     private SignViewModel mViewModel;
+    private View root;
+    private KeyStore keyStore;
+    private Button signButton;
+    private Button verifyButton;
+    private Button textButton;
+    private Button fileButton;
+    private Button chooseFile;
+    private Spinner keySelect;
+    private EditText signText;
 
     public static SignFragment newInstance() {
         return new SignFragment();
@@ -31,7 +48,32 @@ public class SignFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_sign, container, false);
+                root = inflater.inflate(R.layout.fragment_sign, container, false);
+
+        try {
+            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (PGPException e) {
+            e.printStackTrace();
+        }
+
+
+        signButton = root.findViewById(R.id.buttonSignSign);
+        verifyButton = root.findViewById(R.id.buttonSignVerify);
+
+        fileButton = root.findViewById(R.id.buttonSignFile);
+        textButton = root.findViewById(R.id.buttonSignText);
+        chooseFile = root.findViewById(R.id.signExplorer);
+
+        signText = root.findViewById(R.id.signTextField);
+
+        keySelect = root.findViewById(R.id.signSpinnerKey);
+
+
+
+
+        return root;
     }
 
     @Override
@@ -39,6 +81,34 @@ public class SignFragment extends Fragment {
         super.onActivityCreated(savedInstanceState);
         mViewModel = ViewModelProviders.of(this).get(SignViewModel.class);
         // TODO: Use the ViewModel
+
+           /*
+        // Button zur Entschlüsselung von Dateien
+        decButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String string =   keySelect.getSelectedItem().toString();
+                String[] parts = string.split("<");
+                String part2 = parts[1]; // 034556
+                part2 = part2.substring(0, part2.length() -1);
+                lib = new PGPLib();
+
+
+                try {
+                   // lib.decryptFile(folderPath, keyStore, part2, folderPath + ".pgp", false, false);
+                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+
+                } catch (PGPException e) {
+                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
+                } catch (IOException e) {
+                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
+                }
+
+
+            }
+        });*/
     }
 
 }
