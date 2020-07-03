@@ -100,8 +100,8 @@ public class FileFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        folderPath = data.getData().getPath();
         uri =  data.getData();
+        folderPath = uri.getPath();
        System.out.println(folderPath);
     }
 
