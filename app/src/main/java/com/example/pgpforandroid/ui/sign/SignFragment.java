@@ -15,7 +15,9 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Toast;
 
+import com.didisoft.pgp.HashAlgorithm;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
@@ -45,6 +47,7 @@ public class SignFragment extends Fragment {
     private String[] keyData;
 
     private Vector<String> keys;
+    private PGPLib lib;
 
     public static SignFragment newInstance() {
         return new SignFragment();
@@ -87,21 +90,24 @@ public class SignFragment extends Fragment {
         mViewModel = ViewModelProviders.of(this).get(SignViewModel.class);
         // TODO: Use the ViewModel
 
-           /*
-        // Button zur Entschlüsselung von Dateien
-        decButton.setOnClickListener(new View.OnClickListener() {
+
+        // Button zur Signierung von Nachrichten
+        signButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 String string =   keySelect.getSelectedItem().toString();
                 String[] parts = string.split("<");
-                String part2 = parts[1]; // 034556
-                part2 = part2.substring(0, part2.length() -1);
+                String part4 = parts[1]; // 034556
+                part4 = part4.substring(0, part4.length() -1);
                 lib = new PGPLib();
 
 
                 try {
-                   // lib.decryptFile(folderPath, keyStore, part2, folderPath + ".pgp", false, false);
+
+                    keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
+                    String clearSigned =  lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", "123",  HashAlgorithm.SHA1);
                     Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+                    signText.setText(clearSigned);
 
                 } catch (PGPException e) {
                     Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
@@ -113,7 +119,7 @@ public class SignFragment extends Fragment {
 
 
             }
-        });*/
+        });
     }
 
     //Füllt den Spinner mit Schlüsselwerten
