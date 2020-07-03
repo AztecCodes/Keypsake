@@ -2,7 +2,6 @@ package com.example.pgpforandroid.ui.create;
 
 import androidx.lifecycle.ViewModelProviders;
 
-import android.content.Context;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -18,7 +17,6 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
-import android.widget.Toast;
 
 import com.didisoft.pgp.CompressionAlgorithm;
 import com.didisoft.pgp.CypherAlgorithm;
@@ -26,33 +24,18 @@ import com.didisoft.pgp.HashAlgorithm;
 import com.didisoft.pgp.KeyAlgorithm;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
-import com.didisoft.pgp.PGPKeyPair;
-import com.didisoft.pgp.exceptions.NoPublicKeyFoundException;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.ui.encrypt.EncryptViewModel;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.security.Key;
+
 
 import static java.lang.Integer.parseInt;
 
-/**
- * @author AztecCodes
- * @date 02.07.2020
- * @description Fragment zur Generierung von Schlüsselbunden
- */
-
 public class CreateFragment extends Fragment {
 
-    private CreateViewModel mViewModel;
     private Button generateButton;
     private EncryptViewModel encryptViewModel;
-    private View root;
     private Spinner keySize;
     private Spinner keyExp;
     private EditText nameEdit;
@@ -63,40 +46,38 @@ public class CreateFragment extends Fragment {
     private long userKeyExpiration;
     private String userUserId;
     private String userPassword;
-    private String[] arrayKeysize;
-    private String[] arrayExp;
     private HashAlgorithm[] hashingAlgorithms;
     private CypherAlgorithm[] cyphers;
     private CompressionAlgorithm[] compressions;
 
     public static KeyStore keyStore;
 
-    public static CreateFragment newInstance() {
-        return new CreateFragment();
-    }
+    /**
+     * @author AztecCodes
+     * @date 02.07.2020
+     * @description Fragment zur Erstellung eines Schlüsselpaares
+     */
 
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable final ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        root =  inflater.inflate(R.layout.fragment_create, container, false);
+        View root = inflater.inflate(R.layout.fragment_create, container, false);
 
 
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (PGPException e) {
+        } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
 
         //Auswahl der Schlüsselstärke
-        arrayKeysize = new String[] {
+        String[] arrayKeysize = new String[]{
                 "1024-Bit", "2048-Bit", "4096-Bit"
         };
 
         //Auswahl der Ablaufzeit
-        arrayExp = new String[] {
+        String[] arrayExp = new String[]{
                 "90 Days", "180 Days", "1 Year", "2 Years", "5 Years", "Never"
         };
 
@@ -122,20 +103,20 @@ public class CreateFragment extends Fragment {
                 CompressionAlgorithm.ZLIB,
                 CompressionAlgorithm.UNCOMPRESSED};
 
-        keySize = (Spinner) root.findViewById(R.id.spinnerKeysize);
-        keyExp = (Spinner) root.findViewById(R.id.generateKeysizefield);
+        keySize = root.findViewById(R.id.spinnerKeysize);
+        keyExp = root.findViewById(R.id.generateKeysizefield);
 
         nameEdit = root.findViewById(R.id.generateNamefield);
         emailEdit = root.findViewById(R.id.generateEmailfield);
         passwordEdit = root.findViewById(R.id.generatePasswordfield);
 
 
-        generateButton = (Button) root.findViewById(R.id.submitButton);
+        generateButton = root.findViewById(R.id.submitButton);
 
-        ArrayAdapter<String> adapterKeysize = new ArrayAdapter<String>(getContext(),
+        ArrayAdapter<String> adapterKeysize = new ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_item, arrayKeysize);
 
-        ArrayAdapter<String> adapterExp = new ArrayAdapter<String>(getContext(),
+        ArrayAdapter<String> adapterExp = new ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_item, arrayExp);
 
         keySize.setAdapter(adapterKeysize);
@@ -148,9 +129,7 @@ public class CreateFragment extends Fragment {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
-        // TODO: Use the ViewModel
-
+        CreateViewModel mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
         //Validiert die Eingabe der Daten im Formular wenn der Submit-Knopf gedrückt wird, Schlüssel wird generiert
         generateButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -162,7 +141,6 @@ public class CreateFragment extends Fragment {
 
                     keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
                                     compressions, hashingAlgorithms, cyphers, userKeyExpiration);
-                    System.out.println(keyStore.listKeys());
 
                     NavController navController = Navigation.findNavController(getView());
                     navController.navigate(R.id.actionFragmentKeys);
@@ -175,7 +153,6 @@ public class CreateFragment extends Fragment {
 
             }
         });
-
 
     }
 
@@ -197,22 +174,20 @@ public class CreateFragment extends Fragment {
     //Rechnet die Angabe der Gültigkeit des Schlüssels in Tage um
     public long getExpiration(String exp) {
 
-        if(exp.equals("90 Days"))
-        return 90;
-
-        else if(exp.equals("180 Days"))
-            return 180;
-
-        else if(exp.equals("1 Year"))
-            return 365;
-
-        else if(exp.equals("2 Years"))
-            return 730;
-
-        else if(exp.equals("5 Years"))
-            return 1825;
-        else
-            return 0;
+        switch (exp) {
+            case "90 Days":
+                return 90;
+            case "180 Days":
+                return 180;
+            case "1 Year":
+                return 365;
+            case "2 Years":
+                return 730;
+            case "5 Years":
+                return 1825;
+            default:
+                return 0;
+        }
     }
 
 }
