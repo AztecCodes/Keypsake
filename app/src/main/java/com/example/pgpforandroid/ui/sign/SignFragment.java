@@ -255,5 +255,11 @@ public class SignFragment extends Fragment {
             e.printStackTrace();
             return false;
         }
+
+        catch (NullPointerException e) {
+            Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
+            e.printStackTrace();
+            return false;
+        }
     }
 }
