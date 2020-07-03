@@ -2,15 +2,20 @@ package com.example.pgpforandroid.ui.sign;
 
 import androidx.lifecycle.ViewModelProviders;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -34,6 +39,7 @@ import java.util.Vector;
 
 public class SignFragment extends Fragment {
 
+    //Variablen
     private SignViewModel mViewModel;
     private View root;
     private KeyStore keyStore;
@@ -45,7 +51,9 @@ public class SignFragment extends Fragment {
     private Spinner keySelect;
     private EditText signText;
     private String[] keyData;
-
+    private String pw;
+    private EditText one;
+    private String editTextInput;
     private Vector<String> keys;
     private PGPLib lib;
 
@@ -69,15 +77,11 @@ public class SignFragment extends Fragment {
 
         signButton = root.findViewById(R.id.buttonSignSign);
         verifyButton = root.findViewById(R.id.buttonSignVerify);
-
         fileButton = root.findViewById(R.id.buttonSignFile);
         textButton = root.findViewById(R.id.buttonSignText);
         chooseFile = root.findViewById(R.id.signExplorer);
-
         signText = root.findViewById(R.id.signTextField);
-
         keySelect = root.findViewById(R.id.signSpinnerKey);
-
 
         fillSpinner();
 
@@ -91,32 +95,27 @@ public class SignFragment extends Fragment {
         // TODO: Use the ViewModel
 
 
-        // Button zur Signierung von Nachrichten
+        // Button zur Signierung von Nachrichten und Dateien
         signButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String string =   keySelect.getSelectedItem().toString();
-                String[] parts = string.split("<");
-                String part4 = parts[1]; // 034556
-                part4 = part4.substring(0, part4.length() -1);
-                lib = new PGPLib();
+            showPassDialog();
+            }
+        });
+        // Button zur Verifizierung von Nachrichten und Dateien
+        verifyButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
 
+               if(verifyMessage(keySelect.getSelectedItem().toString())){
 
-                try {
+                   signText.setText("Successfully verified!");
+               }
 
-                    keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
-                    String clearSigned =  lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", "123",  HashAlgorithm.SHA1);
-                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-                    signText.setText(clearSigned);
+               else{
 
-                } catch (PGPException e) {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                }
-
+                   signText.setText("Verification failed!");
+               }
 
             }
         });
@@ -143,5 +142,80 @@ public class SignFragment extends Fragment {
         }
     }
 
+    //Erstellt Passwortabfrage
+    private void showPassDialog() {
+        one = new EditText(getContext());
+        AlertDialog dialog = new AlertDialog.Builder(getContext())
+                .setTitle("Verify")
+                .setMessage("Enter your Password")
+                .setView(one)
+                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        String editTextInput = one.getText().toString();
+                        Log.d("onclick","editext value is: "+ editTextInput);
+                        pw = editTextInput;
 
+                        signText.setText(signMessage(keySelect.getSelectedItem().toString()));
+
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.show();
+    }
+
+    //Methode signiert angegebenen String
+    private String signMessage(String string) {
+        String[] parts = string.split("<");
+        String part4 = parts[1]; // 034556
+        part4 = part4.substring(0, part4.length() -1);
+        lib = new PGPLib();
+
+
+        try {
+
+            keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
+            String clearSigned =  lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", pw,  HashAlgorithm.SHA1);
+            Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+            return clearSigned;
+
+        } catch (PGPException e) {
+            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+            e.printStackTrace();
+            return "ERROR";
+        } catch (IOException e) {
+            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+            e.printStackTrace();
+            return "ERROR";
+        }
+    }
+
+    //Methode verifiziert angegebenen String
+    private boolean verifyMessage(String string) {
+
+        String[] parts = string.split("<");
+        String part4 = parts[1]; // 034556
+        part4 = part4.substring(0, part4.length() -1);
+        lib = new PGPLib();
+
+        try {
+
+            StringBuffer decryptedMessage = new StringBuffer();
+
+            keyStore.exportPublicKey(getActivity().getCacheDir() + "/verify_publicpgp.asc", part4, false);
+            boolean validSignature =  lib.verifyString(signText.getText().toString(), getActivity().getCacheDir() + "/verify_publicpgp.asc", decryptedMessage);
+            Toast.makeText(getActivity(), "Verification successful", Toast.LENGTH_SHORT).show();
+            return validSignature;
+
+        } catch (PGPException e) {
+            Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
+            e.printStackTrace();
+            return false;
+        } catch (IOException e) {
+            Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
+            e.printStackTrace();
+            return false;
+        }
+    }
 }
