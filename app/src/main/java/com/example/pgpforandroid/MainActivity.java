@@ -2,6 +2,7 @@ package com.example.pgpforandroid;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.Menu;
@@ -145,6 +146,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             throw e;
         }
     }
+
 
 
 }
