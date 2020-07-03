@@ -56,6 +56,8 @@ public class SignFragment extends Fragment {
     private String editTextInput;
     private Vector<String> keys;
     private PGPLib lib;
+    private PGPLib libOne;
+
 
     public static SignFragment newInstance() {
         return new SignFragment();
@@ -212,16 +214,16 @@ public class SignFragment extends Fragment {
         try {
 
             keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
-            String clearSigned =  lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", pw,  HashAlgorithm.SHA1);
-            Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+            String clearSigned =  lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/sign_privatepgp.asc", pw,  HashAlgorithm.SHA1);
+            Toast.makeText(getActivity(), "Signature successful", Toast.LENGTH_SHORT).show();
             return clearSigned;
 
         } catch (PGPException e) {
-            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getActivity(), "Signature failed", Toast.LENGTH_SHORT).show();
             e.printStackTrace();
             return "ERROR";
         } catch (IOException e) {
-            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getActivity(), "Signature failed", Toast.LENGTH_SHORT).show();
             e.printStackTrace();
             return "ERROR";
         }
@@ -231,16 +233,16 @@ public class SignFragment extends Fragment {
     private boolean verifyMessage(String string) {
 
         String[] parts = string.split("<");
-        String part4 = parts[1]; // 034556
-        part4 = part4.substring(0, part4.length() -1);
-        lib = new PGPLib();
+        String part5 = parts[1]; // 034556
+        part5 = part5.substring(0, part5.length() -1);
+        libOne = new PGPLib();
 
         try {
 
             StringBuffer decryptedMessage = new StringBuffer();
 
-            keyStore.exportPublicKey(getActivity().getCacheDir() + "/verify_publicpgp.asc", part4, false);
-            boolean validSignature =  lib.verifyString(signText.getText().toString(), getActivity().getCacheDir() + "/verify_publicpgp.asc", decryptedMessage);
+            keyStore.exportPublicKey(getActivity().getCacheDir() + "/verify_publicpgp.asc", part5, false);
+            boolean validSignature =  libOne.verifyString(signText.getText().toString(), getActivity().getCacheDir() + "/verify_publicpgp.asc", decryptedMessage);
             Toast.makeText(getActivity(), "Verification successful", Toast.LENGTH_SHORT).show();
             return validSignature;
 
