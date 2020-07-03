@@ -42,6 +42,9 @@ public class FileFragment extends Fragment {
     private KeyStore keyStore;
     private final int REQUEST_CODE = 1;
     private File selectedFile;
+    private String folderPath;
+
+    private Uri uri;
 
     private View root;
     private String[] keyData;
@@ -97,8 +100,9 @@ public class FileFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-       Uri uri =  data.getData();
-       System.out.println(uri);
+        folderPath = data.getData().getPath();
+        uri =  data.getData();
+       System.out.println(folderPath);
     }
 
     @Override
@@ -122,16 +126,14 @@ public class FileFragment extends Fragment {
                 lib = new PGPLib();
 
                 try {
-                    encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
+                   lib.encryptFile(folderPath,keyStore, part2, folderPath + ".pgp", false, false );
                     Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-                    toEncrypt.setText(encString);
-
 
                 } catch (PGPException e) {
                     Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
                     e.printStackTrace();
                 } catch (IOException e) {
-                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
                     e.printStackTrace();
                 }
 
