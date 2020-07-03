@@ -25,23 +25,16 @@ import com.example.pgpforandroid.R;
 
 public class EncryptFragment extends Fragment {
 
-    private EncryptViewModel encryptViewModel;
-    private Button buttonEncrypt;
-    private Button buttonFile;
-    private Button buttonSign;
-    private TextView textView;
-
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
-        encryptViewModel =
-                ViewModelProviders.of(this).get(EncryptViewModel.class);
+        EncryptViewModel encryptViewModel = ViewModelProviders.of(this).get(EncryptViewModel.class);
         View root = inflater.inflate(R.layout.fragment_encrypt, container, false);
 
-        textView = root.findViewById(R.id.pgpTools);
-        buttonEncrypt = root.findViewById(R.id.buttonEncText);
-        buttonFile = root.findViewById(R.id.buttonEncFile);
-        buttonSign = root.findViewById(R.id.buttonEncSign);
+        TextView textView = root.findViewById(R.id.pgpTools);
+        Button buttonEncrypt = root.findViewById(R.id.buttonEncText);
+        Button buttonFile = root.findViewById(R.id.buttonEncFile);
+        Button buttonSign = root.findViewById(R.id.buttonEncSign);
 
         encryptViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
@@ -88,8 +81,6 @@ public class EncryptFragment extends Fragment {
 
             }
         });
-
-
 
         return root;
     }

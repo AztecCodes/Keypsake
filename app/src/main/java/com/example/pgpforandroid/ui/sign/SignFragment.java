@@ -1,26 +1,23 @@
 package com.example.pgpforandroid.ui.sign;
 
-import androidx.lifecycle.ViewModelProviders;
-
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-
 import android.util.Log;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProviders;
 
 import com.didisoft.pgp.HashAlgorithm;
 import com.didisoft.pgp.KeyStore;
@@ -29,6 +26,7 @@ import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Vector;
 
 /**
@@ -39,9 +37,6 @@ import java.util.Vector;
 
 public class SignFragment extends Fragment {
 
-    //Variablen
-    private SignViewModel mViewModel;
-    private View root;
     private KeyStore keyStore;
     private Button signButton;
     private Button verifyButton;
@@ -50,13 +45,12 @@ public class SignFragment extends Fragment {
     private Button chooseFile;
     private Spinner keySelect;
     private EditText signText;
-    private String[] keyData;
     private String pw;
     private EditText one;
     private String editTextInput;
-    private Vector<String> keys;
-    private PGPLib lib;
-    private PGPLib libOne;
+
+    public SignFragment() {
+    }
 
 
     public static SignFragment newInstance() {
@@ -66,13 +60,11 @@ public class SignFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-                root = inflater.inflate(R.layout.fragment_sign, container, false);
+        View root = inflater.inflate(R.layout.fragment_sign, container, false);
 
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (PGPException e) {
+        } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
 
@@ -98,7 +90,8 @@ public class SignFragment extends Fragment {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        mViewModel = ViewModelProviders.of(this).get(SignViewModel.class);
+        //Variablen
+        SignViewModel mViewModel = ViewModelProviders.of(this).get(SignViewModel.class);
         // TODO: Use the ViewModel
 
 
@@ -142,6 +135,7 @@ public class SignFragment extends Fragment {
         });
         // Button zur Verifizierung von Nachrichten und Dateien
         verifyButton.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
 
@@ -162,18 +156,13 @@ public class SignFragment extends Fragment {
     //Füllt den Spinner mit Schlüsselwerten
     private void fillSpinner() {
 
-        keys = new Vector<String>();
-
         //Überprüft ob KeyFile leer ist
         if(keyStore.getUserIds() != null) {
-             keyData = keyStore.getUserIds();
+            String[] keyData = keyStore.getUserIds();
 
-            for (int i = 0; i < keyStore.getUserIds().length; i++) {
-                keys.add(keyData[i]);
+            Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
 
-            }
-
-            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
+            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
                     android.R.layout.simple_spinner_item, keys);
 
             keySelect.setAdapter(adapterKeySelect);
@@ -208,7 +197,7 @@ public class SignFragment extends Fragment {
         String[] parts = string.split("<");
         String part4 = parts[1]; // 034556
         part4 = part4.substring(0, part4.length() -1);
-        lib = new PGPLib();
+        PGPLib lib = new PGPLib();
 
 
         try {
@@ -218,11 +207,7 @@ public class SignFragment extends Fragment {
             Toast.makeText(getActivity(), "Signature successful", Toast.LENGTH_SHORT).show();
             return clearSigned;
 
-        } catch (PGPException e) {
-            Toast.makeText(getActivity(), "Signature failed", Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
-            return "ERROR";
-        } catch (IOException e) {
+        } catch (PGPException | IOException e) {
             Toast.makeText(getActivity(), "Signature failed", Toast.LENGTH_SHORT).show();
             e.printStackTrace();
             return "ERROR";
@@ -235,7 +220,7 @@ public class SignFragment extends Fragment {
         String[] parts = string.split("<");
         String part5 = parts[1]; // 034556
         part5 = part5.substring(0, part5.length() -1);
-        libOne = new PGPLib();
+        PGPLib libOne = new PGPLib();
 
         try {
 
@@ -246,17 +231,7 @@ public class SignFragment extends Fragment {
             Toast.makeText(getActivity(), "Verification successful", Toast.LENGTH_SHORT).show();
             return validSignature;
 
-        } catch (PGPException e) {
-            Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
-            return false;
-        } catch (IOException e) {
-            Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
-            return false;
-        }
-
-        catch (NullPointerException e) {
+        } catch (PGPException | IOException | NullPointerException e) {
             Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
             e.printStackTrace();
             return false;

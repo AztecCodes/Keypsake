@@ -1,11 +1,11 @@
 package com.example.pgpforandroid.ui.keys;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.Toast;
@@ -13,7 +13,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
@@ -22,18 +21,13 @@ import androidx.navigation.Navigation;
 import com.didisoft.pgp.KeyPairInformation;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
-import com.example.pgpforandroid.MainActivity;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.ui.create.CreateFragment;
 import com.example.pgpforandroid.ui.list.CustomListAdapter;
 import com.example.pgpforandroid.ui.list.ListItem;
 
 import java.io.IOException;
-import java.lang.reflect.Array;
-import java.security.Key;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Vector;
 
 /**
@@ -45,31 +39,26 @@ import java.util.Vector;
 
 public class KeyFragment extends Fragment {
 
-    private KeyViewModel keyViewModel;
     private ListView listView;
-    private Button btnCreate;
-    private Button btnImport;
     private KeyFragment keyFrag;
-    private CreateFragment createFrag;
-    private ListView simpleList;
-    private KeyStore keyHere;
     private String[] userIdText;
-    private KeyPairInformation[] keyPairs;
+
+    public KeyFragment() {
+    }
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
-        keyViewModel =
-                ViewModelProviders.of(this).get(KeyViewModel.class);
+        KeyViewModel keyViewModel = ViewModelProviders.of(this).get(KeyViewModel.class);
         View root = inflater.inflate(R.layout.fragment_keys, container, false);
 
 
-        btnCreate = root.findViewById(R.id.newKey);
-        btnImport = root.findViewById(R.id.importKey);
+        Button btnCreate = root.findViewById(R.id.newKey);
+        Button btnImport = root.findViewById(R.id.importKey);
 
-        createFrag = new CreateFragment();
+        CreateFragment createFrag = new CreateFragment();
 
-        simpleList = (ListView) root.findViewById(R.id.listView);
+        ListView simpleList = root.findViewById(R.id.listView);
 
         keyViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
@@ -107,12 +96,10 @@ public class KeyFragment extends Fragment {
         ArrayList userList = null;
         try {
             userList = getListData();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (PGPException e) {
+        } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
-        final ListView lv = (ListView) root.findViewById(R.id.listView);
+        @SuppressLint("CutPasteId") final ListView lv = root.findViewById(R.id.listView);
         lv.setAdapter(new CustomListAdapter(getContext(), userList));
         lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -131,12 +118,12 @@ public class KeyFragment extends Fragment {
     private ArrayList getListData() throws IOException, PGPException {
         ArrayList<ListItem> results = new ArrayList<>();
 
-        keyHere = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+        KeyStore keyHere = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
 
         if (keyHere.getUserIds() != null) {
-             keyPairs = keyHere.getKeys();
+            KeyPairInformation[] keyPairs = keyHere.getKeys();
 
-            Vector<ListItem> v = new Vector<ListItem>();
+            Vector<ListItem> v = new Vector<>();
 
             for (int i = 0; i < keyHere.getUserIds().length; i++) {
 
@@ -144,24 +131,22 @@ public class KeyFragment extends Fragment {
 
                 v.get(i).setName(splitName(keyPairs[i].getUserID(), true));
                 v.get(i).setDesignation(splitName(keyPairs[i].getUserID(), false));
-                v.get(i).setLocation(((Integer)keyPairs[i].getKeySize()).toString() + "-Bit");
+                v.get(i).setLocation(((Integer) keyPairs[i].getKeySize()).toString() + "-Bit");
                 results.add(v.get(i));
             }
 
         }
-
 
         return results;
     }
 
     //Teil die UserID in Name und Email auf
     private String splitName(String name, boolean oneortwo) {
-        String string = name;
-        String[] parts = string.split("<");
+        String[] parts = name.split("<");
         String userId = parts[0]; // Name
         String emailId = "<" + parts[1]; // Email
 
-        if (oneortwo == true) {
+        if (oneortwo) {
             return userId;
         }
 
