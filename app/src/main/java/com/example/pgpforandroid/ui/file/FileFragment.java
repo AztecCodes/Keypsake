@@ -12,10 +12,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
+import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
 
 import java.io.IOException;
@@ -37,6 +41,19 @@ public class FileFragment extends Fragment {
     private View root;
     private String[] keyData;
 
+    private PGPLib lib;
+    private PGPLib libDec;
+
+    private Button encButton;
+    private Button decButton;
+
+    private String encString;
+    private String decString;
+    private String part2;
+
+    private EditText toEncrypt;
+    private EditText passwordField;
+
 
     public static FileFragment newInstance() {
         return new FileFragment();
@@ -48,7 +65,22 @@ public class FileFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
                 View root = inflater.inflate(R.layout.fragment_file, container, false);
 
+
+        try {
+            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (PGPException e) {
+            e.printStackTrace();
+        }
+
+
         keySelect = (Spinner) root.findViewById(R.id.fileKeySpinner);
+        encButton = (Button) root.findViewById(R.id.fileButtonEnc);
+        decButton = (Button) root.findViewById(R.id.fileButtenDec);
+
+        //toEncrypt = (EditText) root.findViewById(R.id.textTextfield);
+        passwordField = (EditText) root.findViewById(R.id.filePassword);
 
         return root;
     }
@@ -58,19 +90,89 @@ public class FileFragment extends Fragment {
         super.onActivityCreated(savedInstanceState);
         mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
         // TODO: Use the ViewModel
+
+
+
+
         fillSpinner();
+
+
+
+        // Button zur Verschlüsselung von Dateien
+        encButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String string =   keySelect.getSelectedItem().toString();
+                String[] parts = string.split("<");
+                String part2 = parts[1]; // 034556
+                part2 = part2.substring(0, part2.length() -1);
+                lib = new PGPLib();
+
+                try {
+                    encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
+                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+                    toEncrypt.setText(encString);
+
+
+                } catch (PGPException e) {
+                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
+                } catch (IOException e) {
+                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
+                }
+
+
+            }
+        });
+
+        // Button zur Entschlüsselung von Dateien
+        decButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String stringy =   keySelect.getSelectedItem().toString();
+                String[] partsY = stringy.split("<");
+                String part3 = partsY[1]; // 034556
+                part3 = part3.substring(0, part3.length() -1);
+                libDec = new PGPLib();
+
+                String givenPassword = passwordField.getText().toString();
+
+                if(givenPassword.equals(passwordField.getText().toString())) {
+                    try {
+                        keyStore.exportPrivateKey(getActivity().getCacheDir() + "/decrypt_privatepgp.asc", part3, false);
+                        decString = libDec.decryptString(toEncrypt.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", givenPassword, "UTF-8");
+                        Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
+                        toEncrypt.setText(decString);
+
+
+                    } catch (PGPException e) {
+                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                        e.printStackTrace();
+                    } catch (IOException e) {
+                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                        e.printStackTrace();
+                    }
+
+                }
+
+                else{
+                    Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_SHORT).show();
+
+                }
+
+
+            }
+        });
+
     }
+
+
+
+
 
     //Füllt den Spinner mit Schlüsselwerten
     private void fillSpinner() {
-
-        try {
-            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (PGPException e) {
-            e.printStackTrace();
-        }
 
         keys = new Vector<String>();
 
