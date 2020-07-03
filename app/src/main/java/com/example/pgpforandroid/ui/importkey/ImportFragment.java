@@ -2,12 +2,14 @@ package com.example.pgpforandroid.ui.importkey;
 
 import androidx.lifecycle.ViewModelProviders;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,7 +40,7 @@ public class ImportFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
 
-                View root = inflater.inflate(R.layout.fragment_import, container, false);
+        View root = inflater.inflate(R.layout.fragment_import, container, false);
 
         buttonQR = root.findViewById(R.id.buttonQR);
 
@@ -52,35 +54,20 @@ public class ImportFragment extends Fragment {
         // TODO: Use the ViewModel
 
 
-
-/*
         // Button zur Verschlüsselung von Nachrichten
-        encButton.setOnClickListener(new View.OnClickListener() {
+        buttonQR.setOnClickListener(new View.OnClickListener() {
+            private static final int REQUEST_IMAGE_CAPTURE = 1;
+
             @Override
             public void onClick(View v) {
-                String string =   keySelect.getSelectedItem().toString();
-                String[] parts = string.split("<");
-                String part2 = parts[1]; // 034556
-                part2 = part2.substring(0, part2.length() -1);
-                lib = new PGPLib();
-
-                try {
-                    encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
-                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-                    toEncrypt.setText(encString);
-
-
-                } catch (PGPException e) {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
+                Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                if (takePictureIntent.resolveActivity(getActivity().getPackageManager()) != null) {
+                    startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE);
                 }
-
-
             }
-        });*/
+        });
+
     }
 
 }
+
