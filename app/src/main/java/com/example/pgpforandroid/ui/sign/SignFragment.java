@@ -83,6 +83,11 @@ public class SignFragment extends Fragment {
         signText = root.findViewById(R.id.signTextField);
         keySelect = root.findViewById(R.id.signSpinnerKey);
 
+        signButton.setEnabled(false);
+        verifyButton.setEnabled(false);
+        signText.setEnabled(false);
+        chooseFile.setEnabled(false);
+
         fillSpinner();
 
         return root;
@@ -95,11 +100,42 @@ public class SignFragment extends Fragment {
         // TODO: Use the ViewModel
 
 
+        // Button schaltet Nachrichtenfeld frei
+        textButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                textButton.setEnabled(false);
+
+                signButton.setEnabled(true);
+                verifyButton.setEnabled(true);
+                signText.setEnabled(true);
+                fileButton.setEnabled(true);
+                chooseFile.setEnabled(false);
+
+            }
+        });
+
+        // Button schaltet Nachrichtenfeld frei
+       fileButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                fileButton.setEnabled(false);
+
+                textButton.setEnabled(true);
+                signButton.setEnabled(true);
+                verifyButton.setEnabled(true);
+                signText.setEnabled(true);
+                chooseFile.setEnabled(true);
+
+
+            }
+        });
+
         // Button zur Signierung von Nachrichten und Dateien
         signButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-            showPassDialog();
+                showPassDialog();
             }
         });
         // Button zur Verifizierung von Nachrichten und Dateien
