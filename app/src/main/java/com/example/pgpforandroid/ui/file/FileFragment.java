@@ -26,6 +26,7 @@ import com.example.pgpforandroid.R;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Vector;
 
 /**
@@ -36,18 +37,13 @@ import java.util.Vector;
 
 public class FileFragment extends Fragment {
 
-    private FileViewModel mViewModel;
     private Spinner keySelect;
-    private Vector<String> keys;
     private KeyStore keyStore;
     private final int REQUEST_CODE = 1;
     private File selectedFile;
     private String folderPath;
 
-    private Uri uri;
-
     private View root;
-    private String[] keyData;
 
     private PGPLib lib;
     private PGPLib libDec;
@@ -62,7 +58,9 @@ public class FileFragment extends Fragment {
     private String part2;
 
     private EditText toEncrypt;
-    private EditText passwordField;
+
+    public FileFragment() {
+    }
 
 
     public static FileFragment newInstance() {
@@ -78,21 +76,19 @@ public class FileFragment extends Fragment {
 
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (PGPException e) {
+        } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
 
 
-        keySelect = (Spinner) root.findViewById(R.id.fileKeySpinner);
-        encButton = (Button) root.findViewById(R.id.fileButtonEnc);
-        decButton = (Button) root.findViewById(R.id.fileButtenDec);
-        expButton = (Button) root.findViewById(R.id.fileExplorer);
+        keySelect = root.findViewById(R.id.fileKeySpinner);
+        encButton = root.findViewById(R.id.fileButtonEnc);
+        decButton = root.findViewById(R.id.fileButtenDec);
+        expButton = root.findViewById(R.id.fileExplorer);
 
 
         //toEncrypt = (EditText) root.findViewById(R.id.textTextfield);
-        passwordField = (EditText) root.findViewById(R.id.filePassword);
+        EditText passwordField = root.findViewById(R.id.filePassword);
 
         return root;
     }
@@ -100,7 +96,7 @@ public class FileFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        uri =  data.getData();
+        Uri uri = data.getData();
         folderPath = uri.getPath();
        System.out.println(folderPath);
     }
@@ -108,12 +104,9 @@ public class FileFragment extends Fragment {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
-        // TODO: Use the ViewModel
+        FileViewModel mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
 
         fillSpinner();
-
-
 
         // Button zur Verschlüsselung von Dateien
         encButton.setOnClickListener(new View.OnClickListener() {
@@ -129,10 +122,7 @@ public class FileFragment extends Fragment {
                    lib.encryptFile(folderPath,keyStore, part2, folderPath + ".pgp", false, false );
                     Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
 
-                } catch (PGPException e) {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                } catch (IOException e) {
+                } catch (PGPException | IOException e) {
                     Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
                     e.printStackTrace();
                 }
@@ -189,18 +179,13 @@ public class FileFragment extends Fragment {
     //Füllt den Spinner mit Schlüsselwerten
     private void fillSpinner() {
 
-        keys = new Vector<String>();
-
         //Überprüft ob KeyFile leer ist
         if(keyStore.getUserIds() != null) {
-            keyData = keyStore.getUserIds();
+            String[] keyData = keyStore.getUserIds();
 
-            for (int i = 0; i < keyStore.getUserIds().length; i++) {
-                keys.add(keyData[i]);
+            Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
 
-            }
-
-            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
+            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
                     android.R.layout.simple_spinner_item, keys);
 
             keySelect.setAdapter(adapterKeySelect);

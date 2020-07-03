@@ -1,15 +1,6 @@
 package com.example.pgpforandroid.ui.text;
 
-import androidx.lifecycle.ViewModelProviders;
-
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,12 +10,18 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProviders;
+
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Vector;
 
 /**
@@ -35,26 +32,19 @@ import java.util.Vector;
 
 public class TextFragment extends Fragment {
 
-    private TextViewModel mViewModel;
     private Spinner keySelect;
-    private Vector<String> keys;
     private KeyStore keyStore;
 
     private PGPLib lib;
     private PGPLib libDec;
-
-    private Button encButton;
-    private Button decButton;
 
     private String encString;
     private String decString;
     private String part2;
 
     private View root;
-    private String[] keyData;
     private EditText toEncrypt;
     private EditText passwordField;
-
 
 
     public static TextFragment newInstance() {
@@ -65,13 +55,11 @@ public class TextFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
 
-       root = inflater.inflate(R.layout.fragment_text, container, false);
+        root = inflater.inflate(R.layout.fragment_text, container, false);
 
         try {
-            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (PGPException e) {
+            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
+        } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
 
@@ -81,43 +69,39 @@ public class TextFragment extends Fragment {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        mViewModel = ViewModelProviders.of(this).get(TextViewModel.class);
-        // TODO: Use the ViewModel
-        encButton = (Button) root.findViewById(R.id.buttonTextEncrypt);
-        decButton = (Button) root.findViewById(R.id.buttonTextDecrypt);
+        TextViewModel mViewModel = ViewModelProviders.of(this).get(TextViewModel.class);
 
-        toEncrypt = (EditText) root.findViewById(R.id.textTextfield);
-        passwordField = (EditText) root.findViewById(R.id.encTextPassw);
+        Button encButton = root.findViewById(R.id.buttonTextEncrypt);
+        Button decButton = root.findViewById(R.id.buttonTextDecrypt);
+
+        toEncrypt = root.findViewById(R.id.textTextfield);
+        passwordField = root.findViewById(R.id.encTextPassw);
 
 
         fillSpinner();
-
-
-
 
 
         // Button zur Verschlüsselung von Nachrichten
         encButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String string =   keySelect.getSelectedItem().toString();
+                String string = keySelect.getSelectedItem().toString();
                 String[] parts = string.split("<");
                 String part2 = parts[1]; // 034556
-                part2 = part2.substring(0, part2.length() -1);
+                part2 = part2.substring(0, part2.length() - 1);
                 lib = new PGPLib();
 
-                    try {
+                try {
                     encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
-                        Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-                        toEncrypt.setText(encString);
+                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+                    toEncrypt.setText(encString);
 
-
-                    } catch (PGPException e) {
-                        Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                        e.printStackTrace();
+                } catch (PGPException e) {
+                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
                 } catch (IOException e) {
-                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                        e.printStackTrace();
+                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
                 }
 
 
@@ -128,15 +112,15 @@ public class TextFragment extends Fragment {
         decButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String stringy =   keySelect.getSelectedItem().toString();
+                String stringy = keySelect.getSelectedItem().toString();
                 String[] partsY = stringy.split("<");
-               String part3 = partsY[1]; // 034556
-                part3 = part3.substring(0, part3.length() -1);
+                String part3 = partsY[1]; // 034556
+                part3 = part3.substring(0, part3.length() - 1);
                 libDec = new PGPLib();
 
                 String givenPassword = passwordField.getText().toString();
 
-                if(givenPassword.equals(passwordField.getText().toString())) {
+                if (givenPassword.equals(passwordField.getText().toString())) {
                     try {
                         keyStore.exportPrivateKey(getActivity().getCacheDir() + "/decrypt_privatepgp.asc", part3, false);
                         decString = libDec.decryptString(toEncrypt.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", givenPassword, "UTF-8");
@@ -144,45 +128,31 @@ public class TextFragment extends Fragment {
                         toEncrypt.setText(decString);
 
 
-                    } catch (PGPException e) {
-                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                        e.printStackTrace();
-                    } catch (IOException e) {
+                    } catch (PGPException | IOException e) {
                         Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
                         e.printStackTrace();
                     }
 
-                }
-
-                else{
+                } else {
                     Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_SHORT).show();
 
                 }
-
-
             }
         });
-
     }
 
     //Füllt den Spinner mit Schlüsselwerten
     private void fillSpinner() {
 
-
-
-        keySelect = (Spinner) root.findViewById(R.id.textKeySpinner);
-        keys = new Vector<String>();
+        keySelect = root.findViewById(R.id.textKeySpinner);
 
         //Überprüft ob KeyFile leer ist
-        if(keyStore.getUserIds() != null) {
-            keyData = keyStore.getUserIds();
+        if (keyStore.getUserIds() != null) {
+            String[] keyData = keyStore.getUserIds();
 
-            for (int i = 0; i < keyStore.getUserIds().length; i++) {
-                keys.add(keyData[i]);
+            Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
 
-            }
-
-            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<String>(getContext(),
+            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
                     android.R.layout.simple_spinner_item, keys);
 
             keySelect.setAdapter(adapterKeySelect);
