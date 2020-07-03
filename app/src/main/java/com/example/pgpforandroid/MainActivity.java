@@ -37,11 +37,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     private static final int READ_STORAGE_PERMISSION_REQUEST_CODE = 1;
     private AppBarConfiguration mAppBarConfiguration;
-    private DrawerLayout drawer;
-    private FragmentTransaction ft;
 
     private KeyFragment thisFrag;
-   private EncryptFragment encryptFrag;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,7 +48,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         setSupportActionBar(toolbar);
 
 
-        drawer = findViewById(R.id.drawer_layout);
+        DrawerLayout drawer = findViewById(R.id.drawer_layout);
         NavigationView navigationView = findViewById(R.id.nav_view);
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
@@ -88,13 +85,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
 
-    @SuppressWarnings("StatementWithEmptyBody")
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
         // Erkennt welches Navigationsfeld benutzt wurde
         int id = item.getItemId();
 
-         ft =   getSupportFragmentManager().beginTransaction();
+        FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
 
         if (id == R.id.nav_keys) {
              thisFrag = new KeyFragment();
@@ -106,7 +102,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         } else if (id == R.id.nav_encrypt) {
 
-           encryptFrag = new EncryptFragment();
+            EncryptFragment encryptFrag = new EncryptFragment();
 
                     ft.remove(thisFrag)
                     .add(R.id.nav_host_fragment, encryptFrag, "findThisFragment")
@@ -125,14 +121,14 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         }
 
-        DrawerLayout drawer = (DrawerLayout) findViewById(R.id.drawer_layout);
+        DrawerLayout drawer = findViewById(R.id.drawer_layout);
         drawer.closeDrawer(GravityCompat.START);
         return true;
     }
 
     //Navigiert auf anderes Fragment
     private void setNavigationViewListener() {
-        NavigationView navigationView = (NavigationView) findViewById(R.id.nav_view);
+        NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
     }
 

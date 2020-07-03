@@ -1,5 +1,6 @@
 package com.example.pgpforandroid.ui.list;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,14 +33,15 @@ public class CustomListAdapter extends BaseAdapter {
     public long getItemId(int position) {
         return position;
     }
+    @SuppressLint("InflateParams")
     public View getView(int position, View v, ViewGroup vg) {
         ViewHolder holder;
         if (v == null) {
             v = layoutInflater.inflate(R.layout.list_row, null);
             holder = new ViewHolder();
-            holder.uName = (TextView) v.findViewById(R.id.name);
-            holder.uDesignation = (TextView) v.findViewById(R.id.designation);
-            holder.uLocation = (TextView) v.findViewById(R.id.location);
+            holder.uName = v.findViewById(R.id.name);
+            holder.uDesignation = v.findViewById(R.id.designation);
+            holder.uLocation = v.findViewById(R.id.location);
             v.setTag(holder);
         } else {
             holder = (ViewHolder) v.getTag();

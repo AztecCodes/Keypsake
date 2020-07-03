@@ -1,26 +1,19 @@
 package com.example.pgpforandroid.ui.importkey;
 
-import androidx.lifecycle.ViewModelProviders;
-
 import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.Toast;
 
-import com.didisoft.pgp.PGPException;
-import com.didisoft.pgp.PGPLib;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProviders;
+
 import com.example.pgpforandroid.R;
-
-import java.io.IOException;
 
 /**
  * @author AztecCodes
@@ -29,7 +22,6 @@ import java.io.IOException;
  */
 public class ImportFragment extends Fragment {
 
-    private ImportViewModel mViewModel;
     private Button buttonQR;
 
     public static ImportFragment newInstance() {
@@ -50,9 +42,7 @@ public class ImportFragment extends Fragment {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        mViewModel = ViewModelProviders.of(this).get(ImportViewModel.class);
-        // TODO: Use the ViewModel
-
+        ImportViewModel mViewModel = ViewModelProviders.of(this).get(ImportViewModel.class);
 
         // Button zur Verschlüsselung von Nachrichten
         buttonQR.setOnClickListener(new View.OnClickListener() {
