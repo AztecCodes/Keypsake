@@ -1,6 +1,5 @@
 package com.example.pgpforandroid.ui.backup;
 
-import android.content.Context;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.util.Log;
@@ -22,9 +21,13 @@ import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
 import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Vector;
 
@@ -51,12 +54,12 @@ public class BackupFragment extends Fragment {
     private String encString;
     private String decString;
     private String part2;
+    private OutputStream output;
 
     private View root;
     private EditText toEncrypt;
     private EditText passwordField;
     private ImageView qrImage;
-    private String qrKey = "hey";
     private String givenKey;
 
 
@@ -72,7 +75,6 @@ public class BackupFragment extends Fragment {
         qrImage.setVisibility(View.GONE);
 
 
-
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
         } catch (IOException | PGPException e) {
@@ -83,12 +85,40 @@ public class BackupFragment extends Fragment {
         fillSpinner();
 
 
-        // Button zur Verschlüsselung von Dateien
+
+        // Button zeigt QR-Code an
         qrButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                givenKey = keyStore.getKey(backupSpinner.getSelectedItem().toString()).getRawPublicKeyRing().toString();
-                generateQR(givenKey);
+
+                try {
+                   keyStore.getKey(backupSpinner.getSelectedItem().toString()).exportPublicKey(output = new OutputStream()
+                    {
+                        private StringBuilder string = new StringBuilder();
+                        @Override
+                        public void write(int x) throws IOException {
+                            this.string.append((char) x );
+                        }
+
+                        public String toString(){
+                            return this.string.toString();
+                        }
+                    }, true);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                String outputString = output.toString();
+                System.out.println(outputString);
+
+                givenKey = outputString;
+                try {
+                    //TODO Fix Data Too Big for QR-Code
+                    qrImage.setImageBitmap(textToImage(givenKey, 1000, 1000));
+                } catch (WriterException e) {
+                    System.out.println("FAILED QR CODE");
+                    e.printStackTrace();
+                }
+                //  generateQR(givenKey);
 
             }
         });
@@ -115,15 +145,45 @@ public class BackupFragment extends Fragment {
     private void generateQR(String value) {
         qrImage.setVisibility(View.VISIBLE);
 
-        QRGEncoder qrgEncoder = new QRGEncoder(value, null, QRGContents.Type.TEXT, 500);
+      QRGEncoder qrgEncoder = new QRGEncoder(value, null, QRGContents.Type.TEXT, 1000);
 
         try {
             // Getting QR-Code as Bitmap
-            Bitmap bitmap = qrgEncoder.encodeAsBitmap();
+            Bitmap bm = qrgEncoder.encodeAsBitmap();
+
+                qrImage.setImageBitmap(bm);
+
             // Setting Bitmap to ImageView
-            qrImage.setImageBitmap(bitmap);
         } catch (WriterException e) {
             Log.v(TAG, e.toString());
         }
+    }
+
+    private Bitmap textToImage(String text, int width, int height) throws WriterException, NullPointerException {
+        BitMatrix bitMatrix;
+        try {
+            bitMatrix = new MultiFormatWriter().encode(text, BarcodeFormat.DATA_MATRIX.QR_CODE,
+                    width, height, null);
+        } catch (IllegalArgumentException Illegalargumentexception) {
+            return null;
+        }
+
+        int bitMatrixWidth = bitMatrix.getWidth();
+        int bitMatrixHeight = bitMatrix.getHeight();
+        int[] pixels = new int[bitMatrixWidth * bitMatrixHeight];
+
+        int colorWhite = 0xFFFFFFFF;
+        int colorBlack = 0xFF000000;
+
+        for (int y = 0; y < bitMatrixHeight; y++) {
+            int offset = y * bitMatrixWidth;
+            for (int x = 0; x < bitMatrixWidth; x++) {
+                pixels[offset + x] = bitMatrix.get(x, y) ? colorBlack : colorWhite;
+            }
+        }
+        Bitmap bitmap = Bitmap.createBitmap(bitMatrixWidth, bitMatrixHeight, Bitmap.Config.ARGB_4444);
+
+        bitmap.setPixels(pixels, 0, width, 0, 0, bitMatrixWidth, bitMatrixHeight);
+        return bitmap;
     }
 }
