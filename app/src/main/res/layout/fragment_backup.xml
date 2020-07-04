@@ -80,7 +80,7 @@
 
     <ImageView
         android:id="@+id/keyQRCode"
-        android:layout_width="193dp"
+        android:layout_width="180dp"
         android:layout_height="180dp"
         android:src="@drawable/ic_launcher_foreground"
         app:layout_constraintBottom_toBottomOf="parent"
