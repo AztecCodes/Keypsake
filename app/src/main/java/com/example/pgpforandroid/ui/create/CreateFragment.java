@@ -30,6 +30,8 @@ import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.ui.encrypt.EncryptViewModel;
 
 import java.io.IOException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 import static java.lang.Integer.parseInt;
@@ -140,7 +142,7 @@ public class CreateFragment extends Fragment {
 
                 validateForm();
 
-                if(isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit)) {
+                if(isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit) || !isEmailValid(emailEdit.getText().toString())) {
 
                     if (isEmpty(nameEdit.getText().toString(), nameEdit) ) {
                         nameEdit.setError( "First name is required!" );
@@ -149,6 +151,11 @@ public class CreateFragment extends Fragment {
 
                     if (isEmpty(emailEdit.getText().toString(), emailEdit)) {
                         emailEdit.setError("Email is required!");
+
+                    }
+
+                    if (!isEmailValid(emailEdit.getText().toString()) && !isEmpty(emailEdit.getText().toString(), emailEdit)) {
+                        emailEdit.setError("Please in Email format!");
 
                     }
 
@@ -164,7 +171,7 @@ public class CreateFragment extends Fragment {
 
             }
         });
-        
+
     }
 
     public void doKeyGen(){
@@ -182,6 +189,22 @@ public class CreateFragment extends Fragment {
             System.out.println("Couldn't generate key :(");
             e.printStackTrace();
         }
+    }
+
+
+
+    /**
+     * method is used for checking valid email id format.
+     *
+     * @param email
+     * @return boolean true for valid false for invalid
+     */
+
+    public boolean isEmailValid(String email) {
+        String expression = "^[\\w\\.-]+@([\\w\\-]+\\.)+[A-Z]{2,4}$";
+        Pattern pattern = Pattern.compile(expression, Pattern.CASE_INSENSITIVE);
+        Matcher matcher = pattern.matcher(email);
+        return matcher.matches();
     }
 
 
