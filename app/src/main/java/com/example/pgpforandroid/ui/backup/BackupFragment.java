@@ -1,5 +1,7 @@
 package com.example.pgpforandroid.ui.backup;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.util.Log;
@@ -46,28 +48,21 @@ public class BackupFragment extends Fragment {
     private Spinner backupSpinner;
     private KeyStore keyStore;
 
-    private PGPLib lib;
-    private PGPLib libDec;
-
-    private Button decButton;
-
-    private String encString;
-    private String decString;
-    private String part2;
     private OutputStream output;
 
     private View root;
-    private EditText toEncrypt;
-    private EditText passwordField;
+    private EditText one;
     private ImageView qrImage;
     private String givenKey;
+    private String pw;
+
 
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         BackupViewModel backupViewModel = ViewModelProviders.of(this).get(BackupViewModel.class);
-        View root = inflater.inflate(R.layout.fragment_backup, container, false);
+        root = inflater.inflate(R.layout.fragment_backup, container, false);
         TextView textView = root.findViewById(R.id.backupTitle);
         qrImage = root.findViewById(R.id.keyQRCode);
         Button qrButton = root.findViewById(R.id.buttonBackupShare);
@@ -118,7 +113,7 @@ public class BackupFragment extends Fragment {
                     System.out.println("FAILED QR CODE");
                     e.printStackTrace();
                 }
-                //  generateQR(givenKey);
+                generateQR(givenKey);
 
             }
         });
@@ -158,6 +153,31 @@ public class BackupFragment extends Fragment {
             Log.v(TAG, e.toString());
         }
     }
+
+
+    //Erstellt Passwortabfrage
+    private void showPassDialog() {
+        one = new EditText(getContext());
+        AlertDialog dialog = new AlertDialog.Builder(getContext())
+                .setTitle("Verify")
+                .setMessage("Enter your Password")
+                .setView(one)
+                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        String editTextInput = one.getText().toString();
+                        Log.d("onclick","editext value is: "+ editTextInput);
+                        pw = editTextInput;
+
+                        //TODO Implement export function here
+
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.show();
+    }
+
 
     private Bitmap textToImage(String text, int width, int height) throws WriterException, NullPointerException {
         BitMatrix bitMatrix;
