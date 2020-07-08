@@ -95,20 +95,28 @@ public class TextFragment extends Fragment {
                 part2 = part2.substring(0, part2.length() - 1);
                 lib = new PGPLib();
 
-                try {
-                    encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
-                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-                    toEncrypt.setText(encString);
+                if(toEncrypt.getText().toString().isEmpty()) {
 
-                } catch (PGPException e) {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
+                    toEncrypt.setError("Text is empty!");
+
+
                 }
 
+                else {
+                    try {
+                        encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
+                        Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+                        toEncrypt.setText(encString);
 
+                    } catch (PGPException e) {
+                        Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                        e.printStackTrace();
+                    } catch (IOException e) {
+                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                        e.printStackTrace();
+                    }
+
+                }
             }
         });
 
@@ -117,9 +125,14 @@ public class TextFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
+                if (toEncrypt.getText().toString().isEmpty()) {
 
-                showPassDialog();
+                    toEncrypt.setError("Text is empty!");
 
+
+                } else {
+                    showPassDialog();
+                }
             }
         });
     }
