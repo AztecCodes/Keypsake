@@ -141,6 +141,7 @@ public class SignFragment extends Fragment {
                 }
             }
         });
+
         // Button zur Verifizierung von Nachrichten und Dateien
         verifyButton.setOnClickListener(new View.OnClickListener() {
             @SuppressLint("SetTextI18n")
