@@ -40,6 +40,19 @@
         tools:ignore="MissingConstraints"
         tools:layout_editor_absoluteX="-2dp" />
 
+    <View
+        android:id="@+id/view2"
+        android:layout_width="fill_parent"
+        android:layout_height="2dp"
+
+        android:layout_marginBottom="72dp"
+        android:background="@android:color/darker_gray"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/listView"
+        app:layout_constraintVertical_bias="0.0"
+        tools:ignore="MissingConstraints"
+        tools:layout_editor_absoluteX="0dp" />
+
     <Button
         android:id="@+id/newKey"
         android:layout_width="129dp"
@@ -53,17 +66,15 @@
 
     <ListView
         android:id="@+id/listView"
-        android:layout_width="370dp"
-        android:layout_height="514dp"
+        android:layout_width="363dp"
+        android:layout_height="426dp"
+        android:layout_marginTop="12dp"
         android:divider="#000000"
         android:dividerHeight="1dp"
         android:listSelector="#4d5ba3"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.609"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.414" />
+        app:layout_constraintTop_toBottomOf="@+id/keyTitle" />
     app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.333"
