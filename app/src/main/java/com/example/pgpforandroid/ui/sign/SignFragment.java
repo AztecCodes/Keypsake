@@ -130,7 +130,15 @@ public class SignFragment extends Fragment {
         signButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showPassDialog();
+
+                if(signText.getText().toString().isEmpty()) {
+                    signText.setError("Text is empty!");
+
+                }
+
+                else {
+                    showPassDialog();
+                }
             }
         });
         // Button zur Verifizierung von Nachrichten und Dateien
@@ -139,15 +147,22 @@ public class SignFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
-               if(verifyMessage(keySelect.getSelectedItem().toString())){
+                if(signText.getText().toString().isEmpty()) {
+                    signText.setError("Text is empty!");
 
-                   signText.setText("Successfully verified!");
-               }
+                }
 
-               else{
+                else {
 
-                   signText.setText("Verification failed!");
-               }
+                    if (verifyMessage(keySelect.getSelectedItem().toString())) {
+
+                        signText.setText("Successfully verified!");
+                    } else {
+
+                        signText.setText("Verification failed!");
+                    }
+
+                }
 
             }
         });
