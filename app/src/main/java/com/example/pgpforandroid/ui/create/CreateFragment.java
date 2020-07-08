@@ -2,6 +2,7 @@ package com.example.pgpforandroid.ui.create;
 
 import androidx.lifecycle.ViewModelProviders;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -10,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -187,6 +189,18 @@ public class CreateFragment extends Fragment {
                 return 1825;
             default:
                 return 0;
+        }
+    }
+
+    //Überprüft ob Feld leer ist
+    public boolean isEmpty(String string, EditText field){
+
+        if( TextUtils.isEmpty(field.getText())){
+            return true;
+         //   field.setError( "First name is required!" );
+
+        }else{
+            return false;
         }
     }
 
