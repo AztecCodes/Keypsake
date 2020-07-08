@@ -132,6 +132,7 @@ public class CreateFragment extends Fragment {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         CreateViewModel mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
+
         //Validiert die Eingabe der Daten im Formular wenn der Submit-Knopf gedrückt wird, Schlüssel wird generiert
         generateButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -139,24 +140,51 @@ public class CreateFragment extends Fragment {
 
                 validateForm();
 
-                try {
+                if(isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit)) {
 
-                    keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
-                                    compressions, hashingAlgorithms, cyphers, userKeyExpiration);
+                    if (isEmpty(nameEdit.getText().toString(), nameEdit) ) {
+                        nameEdit.setError( "First name is required!" );
 
-                    NavController navController = Navigation.findNavController(getView());
-                    navController.navigate(R.id.actionFragmentKeys);
+                    }
 
+                    if (isEmpty(emailEdit.getText().toString(), emailEdit)) {
+                        emailEdit.setError("Email is required!");
 
-                } catch (PGPException e) {
-                    System.out.println("Couldn't generate key :(");
-                    e.printStackTrace();
+                    }
+
+                    if(isEmpty(passwordEdit.getText().toString(), passwordEdit)) {
+                        passwordEdit.setError( "Password is required!" );
+
+                    }
+                }
+
+                else{
+                    doKeyGen();
                 }
 
             }
         });
-
+        
     }
+
+    public void doKeyGen(){
+
+        try {
+
+            keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
+                    compressions, hashingAlgorithms, cyphers, userKeyExpiration);
+
+            NavController navController = Navigation.findNavController(getView());
+            navController.navigate(R.id.actionFragmentKeys);
+
+
+        } catch (PGPException e) {
+            System.out.println("Couldn't generate key :(");
+            e.printStackTrace();
+        }
+    }
+
+
 
     //Validiert die Eingaben im Formular
     public void validateForm() {
