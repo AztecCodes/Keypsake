@@ -8,12 +8,14 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -59,13 +61,15 @@ public class BackupFragment extends Fragment {
 
 
 
+
+
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         BackupViewModel backupViewModel = ViewModelProviders.of(this).get(BackupViewModel.class);
         root = inflater.inflate(R.layout.fragment_backup, container, false);
         TextView textView = root.findViewById(R.id.backupTitle);
         qrImage = root.findViewById(R.id.keyQRCode);
-        Button qrButton = root.findViewById(R.id.buttonBackupShare);
+        final Button qrButton = root.findViewById(R.id.buttonBackupShare);
 
         qrImage.setVisibility(View.GONE);
 
@@ -79,6 +83,32 @@ public class BackupFragment extends Fragment {
         backupSpinner = root.findViewById(R.id.backupSpinner);
         fillSpinner();
 
+        backupSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+
+            @Override
+            public void onItemSelected(AdapterView<?> arg0, View arg1,
+                                       int arg2, long arg3) {
+                String msupplier=backupSpinner.getSelectedItem().toString();
+
+                qrImage.setImageBitmap(null);
+
+                if(keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
+                    qrButton.setText("Show QR-Code");
+
+                }
+
+                else{
+                    qrButton.setText("Copy");
+                }
+
+                Log.e("Selected item : ",msupplier);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> arg0) {
+
+            }
+        });
 
 
         // Button zeigt QR-Code an
@@ -86,8 +116,19 @@ public class BackupFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
+
+                if(keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
+                    qrButton.setText("Show QR-Code");
+
+                }
+
+                else{
+                    qrButton.setText("Copy");
+                }
+
                 try {
                    keyStore.getKey(backupSpinner.getSelectedItem().toString()).exportPublicKey(output = new OutputStream()
+
                     {
                         private StringBuilder string = new StringBuilder();
                         @Override
@@ -104,17 +145,24 @@ public class BackupFragment extends Fragment {
                 }
                 String outputString = output.toString();
                 System.out.println(outputString);
-
                 givenKey = outputString;
-                try {
-                    //TODO Fix Data Too Big for QR-Code
-                    qrImage.setImageBitmap(textToImage(givenKey, 1000, 1000));
-                } catch (WriterException e) {
-                    System.out.println("FAILED QR CODE");
-                    e.printStackTrace();
-                }
-                generateQR(givenKey);
 
+
+                if(keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
+                    try {
+                        //TODO Fix Data Too Big for QR-Code
+                        qrImage.setImageBitmap(textToImage(givenKey, 1000, 1000));
+                    } catch (WriterException e) {
+                        System.out.println("FAILED QR CODE");
+                        e.printStackTrace();
+                    }
+                    generateQR(givenKey);
+                }
+
+                else{
+                    Toast.makeText(getActivity(), "Copied to clipboard!", Toast.LENGTH_SHORT).show();
+
+                }
             }
         });
 
