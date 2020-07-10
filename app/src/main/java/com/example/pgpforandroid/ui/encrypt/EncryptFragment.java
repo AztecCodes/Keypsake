@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,21 +16,28 @@ import androidx.navigation.Navigation;
 
 import com.example.pgpforandroid.R;
 
+
 /**
  * @author Mattia Trottmann
- * @date 02.07.2020
- * @description Fragment zur Verschlüsselung, Entschlüsselung und Signierung von Nachrichten und Dateien.
+ * @version 1.0
+ * @date 10.07.2020
+ * Verschlüsselungsfragment
  */
-
 public class EncryptFragment extends Fragment {
 
-
+    /**
+     * Erstellt das Sichtfenster
+     *
+     * @param inflater Inflater
+     * @param container Container
+     * @param savedInstanceState Instanz
+     * @return Die View
+     */
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
         EncryptViewModel encryptViewModel = ViewModelProviders.of(this).get(EncryptViewModel.class);
         View root = inflater.inflate(R.layout.fragment_encrypt, container, false);
 
-        TextView textView = root.findViewById(R.id.pgpTools);
         Button buttonEncrypt = root.findViewById(R.id.buttonEncText);
         Button buttonFile = root.findViewById(R.id.buttonEncFile);
         Button buttonSign = root.findViewById(R.id.buttonEncSign);
@@ -43,41 +49,41 @@ public class EncryptFragment extends Fragment {
             }
         });
 
-        // Button zur Verschlüsselung/Entschlüsselung von Nachrichten
+        /*
+         * Listener für Verschlüsselungsknopf
+         */
         buttonEncrypt.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionTextFragment);
-
 
             }
         });
 
-        // Button zur Verschlüsselung/Entschlüsselung von Dateien
+        /*
+         * Listener für File-Knopf
+         */
         buttonFile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionFileFragment);
-
 
             }
         });
 
-        // Button zur Signierung von Nachrichten und Dateien
+        /*
+         * Listener für Signierknopf
+         */
         buttonSign.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionSignFragment);
-
 
             }
         });

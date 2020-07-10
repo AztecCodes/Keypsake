@@ -32,21 +32,20 @@ import java.util.Vector;
 
 /**
  * @author Mattia Trottmann
- * @date 02.07.2020
- * @description Fragment zur Übersicht aller Schlüssel
+ * @version 1.0
+ * @date 10.07.2020
+ * Fragment zur Verwaltung von Schlüsseln
  */
-
 
 public class KeyFragment extends Fragment {
 
-    private ListView listView;
-    private KeyFragment keyFrag;
-    private String[] userIdText;
-
-    public KeyFragment() {
-    }
-
-
+    /**
+     * View Listener
+     * @param inflater Inflater
+     * @param container Container
+     * @param savedInstanceState Instanz
+     * @return View
+     */
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
         KeyViewModel keyViewModel = ViewModelProviders.of(this).get(KeyViewModel.class);
@@ -58,8 +57,6 @@ public class KeyFragment extends Fragment {
 
         CreateFragment createFrag = new CreateFragment();
 
-        ListView simpleList = root.findViewById(R.id.listView);
-
         keyViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
             public void onChanged(@Nullable String s) {
@@ -67,28 +64,28 @@ public class KeyFragment extends Fragment {
             }
         });
 
-        //Button öffnet Formular zur Erstellung eines neuen Schlüssels
+        /*
+         * Öffnet Formular zur Erstellung eines Schlüsselpaares
+         */
         btnCreate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionCreateFragment);
-
 
             }
         });
 
-        //Button öffnet Seite zur Importierung von Schlüsseln
+        /*
+         * Öffnet Fragment zur Importierung von Schlüsseln
+         */
         btnImport.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionImportFragment);
-
 
             }
         });
@@ -105,16 +102,20 @@ public class KeyFragment extends Fragment {
             @Override
             public void onItemClick(AdapterView<?> a, View v, int position, long id) {
                 ListItem user = (ListItem) lv.getItemAtPosition(position);
-                Toast.makeText(getActivity(), "Selected :" + " " + user.getName()+", "+ user.getLocation(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(), "Selected :" + " " + user.getName() + ", " + user.getLocation(), Toast.LENGTH_SHORT).show();
 
             }
         });
 
-
         return root;
     }
 
-    //Liest die Schlüsseldaten aus und stellt diese dar
+    /**
+     * Liest Schlüsseldaten aus und stellt diese dar
+     * @return Schlüsselpaare
+     * @throws IOException Input/Output-Fehler
+     * @throws PGPException PGP-Fehler
+     */
     private ArrayList getListData() throws IOException, PGPException {
         ArrayList<ListItem> results = new ArrayList<>();
 
@@ -140,7 +141,12 @@ public class KeyFragment extends Fragment {
         return results;
     }
 
-    //Teil die UserID in Name und Email auf
+    /**
+     * Teilt User-ID in Name und Email auf
+     * @param name Die UserID
+     * @param oneortwo boolean Email oder Name
+     * @return Name oder Email-Adresse
+     */
     private String splitName(String name, boolean oneortwo) {
         String[] parts = name.split("<");
         String userId = parts[0]; // Name
@@ -148,9 +154,7 @@ public class KeyFragment extends Fragment {
 
         if (oneortwo) {
             return userId;
-        }
-
-        else {
+        } else {
             return emailId;
         }
 

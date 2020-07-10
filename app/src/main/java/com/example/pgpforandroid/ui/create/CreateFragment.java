@@ -1,16 +1,6 @@
 package com.example.pgpforandroid.ui.create;
 
-import androidx.lifecycle.ViewModelProviders;
-
-import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
-
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,6 +10,13 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProviders;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
+
 import com.didisoft.pgp.CompressionAlgorithm;
 import com.didisoft.pgp.CypherAlgorithm;
 import com.didisoft.pgp.HashAlgorithm;
@@ -27,25 +24,30 @@ import com.didisoft.pgp.KeyAlgorithm;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.example.pgpforandroid.R;
-import com.example.pgpforandroid.ui.encrypt.EncryptViewModel;
 
 import java.io.IOException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-
 import static java.lang.Integer.parseInt;
+
+/**
+ * @author Mattia Trottmann
+ * @version 1.0
+ * @date 10.07.2020
+ * Methode zur Erstellung von Schlüsselpaaren
+ */
 
 public class CreateFragment extends Fragment {
 
+    //Variablen
+    public static KeyStore keyStore;
     private Button generateButton;
-    private EncryptViewModel encryptViewModel;
     private Spinner keySize;
     private Spinner keyExp;
     private EditText nameEdit;
     private EditText emailEdit;
     private EditText passwordEdit;
-
     private int userKeySize;
     private long userKeyExpiration;
     private String userUserId;
@@ -54,15 +56,15 @@ public class CreateFragment extends Fragment {
     private CypherAlgorithm[] cyphers;
     private CompressionAlgorithm[] compressions;
 
-    public static KeyStore keyStore;
 
     /**
-     * @author Mattia Trottmann
-     * @date 02.07.2020
-     * @description Fragment zur Erstellung eines Schlüsselpaares
+     * Erstellt View
+     *
+     * @param inflater Inflater
+     * @param container Container
+     * @param savedInstanceState View
+     * @return Die View
      */
-
-
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable final ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
@@ -70,7 +72,7 @@ public class CreateFragment extends Fragment {
 
 
         try {
-            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
         } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
@@ -86,26 +88,26 @@ public class CreateFragment extends Fragment {
         };
 
         // preferred hashing algorithms
-       hashingAlgorithms = new HashAlgorithm[]
+        hashingAlgorithms = new HashAlgorithm[]
                 {HashAlgorithm.SHA1,
-                HashAlgorithm.SHA256,
-                HashAlgorithm.SHA384,
-                HashAlgorithm.SHA512,
-                HashAlgorithm.MD5};
+                        HashAlgorithm.SHA256,
+                        HashAlgorithm.SHA384,
+                        HashAlgorithm.SHA512,
+                        HashAlgorithm.MD5};
 
         // preferred symmetric key algorithms
         cyphers = new CypherAlgorithm[]
                 {CypherAlgorithm.CAST5,
-                CypherAlgorithm.AES_128,
-                CypherAlgorithm.AES_192,
-                CypherAlgorithm.AES_256,
-                CypherAlgorithm.TWOFISH};
+                        CypherAlgorithm.AES_128,
+                        CypherAlgorithm.AES_192,
+                        CypherAlgorithm.AES_256,
+                        CypherAlgorithm.TWOFISH};
 
         // preferred compression algorithms
-    compressions = new CompressionAlgorithm[]
+        compressions = new CompressionAlgorithm[]
                 {CompressionAlgorithm.ZIP,
-                CompressionAlgorithm.ZLIB,
-                CompressionAlgorithm.UNCOMPRESSED};
+                        CompressionAlgorithm.ZLIB,
+                        CompressionAlgorithm.UNCOMPRESSED};
 
         keySize = root.findViewById(R.id.spinnerKeysize);
         keyExp = root.findViewById(R.id.generateKeysizefield);
@@ -130,6 +132,11 @@ public class CreateFragment extends Fragment {
 
     }
 
+    /**
+     * Activity-Listener
+     *
+     * @param savedInstanceState Die Instanz
+     */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
@@ -142,10 +149,10 @@ public class CreateFragment extends Fragment {
 
                 validateForm();
 
-                if(isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit) || !isEmailValid(emailEdit.getText().toString())) {
+                if (isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit) || !isEmailValid(emailEdit.getText().toString())) {
 
-                    if (isEmpty(nameEdit.getText().toString(), nameEdit) ) {
-                        nameEdit.setError( "First name is required!" );
+                    if (isEmpty(nameEdit.getText().toString(), nameEdit)) {
+                        nameEdit.setError("First name is required!");
 
                     }
 
@@ -159,13 +166,11 @@ public class CreateFragment extends Fragment {
 
                     }
 
-                    if(isEmpty(passwordEdit.getText().toString(), passwordEdit)) {
-                        passwordEdit.setError( "Password is required!" );
+                    if (isEmpty(passwordEdit.getText().toString(), passwordEdit)) {
+                        passwordEdit.setError("Password is required!");
 
                     }
-                }
-
-                else{
+                } else {
                     doKeyGen();
                 }
 
@@ -174,7 +179,10 @@ public class CreateFragment extends Fragment {
 
     }
 
-    public void doKeyGen(){
+    /**
+     * Generiert Schlüsselpaar
+     */
+    public void doKeyGen() {
 
         try {
 
@@ -192,11 +200,10 @@ public class CreateFragment extends Fragment {
     }
 
 
-
     /**
-     * method is used for checking valid email id format.
+     * Überprüft ob Email im richtigen Format ist
      *
-     * @param email
+     * @param email Die Email
      * @return boolean true for valid false for invalid
      */
 
@@ -208,23 +215,34 @@ public class CreateFragment extends Fragment {
     }
 
 
-
-    //Validiert die Eingaben im Formular
+    /**
+     * Validiert die Eingaben im Formular
+     */
     public void validateForm() {
         userUserId = (nameEdit.getText().toString() + " " + "<" + emailEdit.getText().toString() + ">");
         userPassword = passwordEdit.getText().toString();
-        userKeySize = bitConverter( keySize.getSelectedItem().toString());
+        userKeySize = bitConverter(keySize.getSelectedItem().toString());
         userKeyExpiration = getExpiration(keyExp.getSelectedItem().toString());
 
         System.out.println(userKeyExpiration);
     }
 
-    //Stellt die Angabe der Schlüsselstärke in Zahlen dar
-    public int bitConverter(String bit){
-      return parseInt(bit.substring(0, bit.length() - 4));
+    /**
+     * Konvertiert Bits
+     *
+     * @param bit Ein Bit
+     * @return Ergebnis
+     */
+    public int bitConverter(String bit) {
+        return parseInt(bit.substring(0, bit.length() - 4));
     }
 
-    //Rechnet die Angabe der Gültigkeit des Schlüssels in Tage um
+    /**
+     * Errechnet die Angabe der Gültigkeit des Schlüsselpaars
+     *
+     * @param exp Die Gültigkeit
+     * @return exp Die Gültigkeit des Schlüsselpaars
+     */
     public long getExpiration(String exp) {
 
         switch (exp) {
@@ -243,16 +261,16 @@ public class CreateFragment extends Fragment {
         }
     }
 
-    //Überprüft ob Feld leer ist
-    public boolean isEmpty(String string, EditText field){
+    /**
+     * Überprüft ob Feld leer ist
+     *
+     * @param string Text
+     * @param field Feld
+     * @return true/false Wert
+     */
+    public boolean isEmpty(String string, EditText field) {
 
-        if( TextUtils.isEmpty(field.getText())){
-            return true;
-         //   field.setError( "First name is required!" );
-
-        }else{
-            return false;
-        }
+        return TextUtils.isEmpty(field.getText());
     }
 
 }

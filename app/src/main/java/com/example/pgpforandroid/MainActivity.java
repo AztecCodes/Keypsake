@@ -1,45 +1,43 @@
 package com.example.pgpforandroid;
 
 import android.Manifest;
-import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
 import android.view.Menu;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.AdapterView;
+import android.view.MenuItem;
 
-import com.example.pgpforandroid.ui.backup.BackupFragment;
-import com.example.pgpforandroid.ui.create.CreateFragment;
-import com.example.pgpforandroid.ui.encrypt.EncryptFragment;
-import com.example.pgpforandroid.ui.keys.KeyFragment;
-import com.google.android.material.navigation.NavigationView;
-
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
-import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
+
+import com.example.pgpforandroid.ui.backup.BackupFragment;
+import com.example.pgpforandroid.ui.encrypt.EncryptFragment;
+import com.example.pgpforandroid.ui.keys.KeyFragment;
+import com.google.android.material.navigation.NavigationView;
 
 /**
  * @author Mattia Trottmann
- * @date 02.07.2020
- * @description Hauptsteuerelement
+ * @version 1.0
+ * @date 10.07.2020
+ * Hauptsteuerelement
  */
-
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
+    //Variablen
     private static final int READ_STORAGE_PERMISSION_REQUEST_CODE = 1;
     private AppBarConfiguration mAppBarConfiguration;
-
     private KeyFragment thisFrag;
 
+    /**
+     * View-Listener
+     * @param savedInstanceState Instanz
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,8 +50,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         NavigationView navigationView = findViewById(R.id.nav_view);
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
-        mAppBarConfiguration = new AppBarConfiguration.Builder( R.id.nav_keys, R.id.nav_encrypt, R.id.nav_backup
-                )
+        mAppBarConfiguration = new AppBarConfiguration.Builder(R.id.nav_keys, R.id.nav_encrypt, R.id.nav_backup
+        )
                 .setDrawerLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment);
@@ -70,13 +68,24 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
 
-        @Override
+    /**
+     * Optionsmenu
+     *
+     * @param menu Das Menu
+     * @return true/false
+     */
+    @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.main, menu);
-            return true;
+        return true;
     }
 
+    /**
+     * Mavigation
+     *
+     * @return Navigation
+     */
     @Override
     public boolean onSupportNavigateUp() {
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment);
@@ -84,7 +93,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 || super.onSupportNavigateUp();
     }
 
-
+    /**
+     * Navigation | Ausgewähltes Feld
+     *
+     * @param item Objekt
+     * @return Navigationsobjekt
+     */
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
         // Erkennt welches Navigationsfeld benutzt wurde
@@ -93,9 +107,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
 
         if (id == R.id.nav_keys) {
-             thisFrag = new KeyFragment();
+            thisFrag = new KeyFragment();
 
-                    ft.add(R.id.nav_host_fragment, thisFrag, "findThisFragment")
+            ft.add(R.id.nav_host_fragment, thisFrag, "findThisFragment")
                     .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                     .addToBackStack(null)
                     .commit();
@@ -104,7 +118,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
             EncryptFragment encryptFrag = new EncryptFragment();
 
-                    ft.remove(thisFrag)
+            ft.remove(thisFrag)
                     .add(R.id.nav_host_fragment, encryptFrag, "findThisFragment")
                     .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                     .addToBackStack(null)
@@ -114,7 +128,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
             BackupFragment thisFrag = new BackupFragment();
 
-                    ft.replace(R.id.nav_host_fragment, thisFrag, "findThisFragment")
+            ft.replace(R.id.nav_host_fragment, thisFrag, "findThisFragment")
                     .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                     .addToBackStack(null)
                     .commit();
@@ -126,14 +140,20 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         return true;
     }
 
-    //Navigiert auf anderes Fragment
+    /**
+     * Navigiert auf anderes Feld
+     */
     private void setNavigationViewListener() {
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
     }
 
-    //Fragt nach Zugriff auf Speicher
-    public void requestPermissionForReadExtertalStorage() throws Exception {
+    /**
+     * Fragt nach Zugriff auf externen Speicher
+     *
+     * @throws Exception Allgemeiner Fehler
+     */
+    public void requestPermissionForReadExtertalStorage() {
         try {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
                     READ_STORAGE_PERMISSION_REQUEST_CODE);
@@ -142,7 +162,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             throw e;
         }
     }
-
 
 
 }

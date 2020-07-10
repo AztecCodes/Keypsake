@@ -31,12 +31,13 @@ import java.util.Vector;
 
 /**
  * @author Mattia Trottmann
- * @date 02.07.2020
- * @description Fragment zur Signierung von Nachrichten und Dateien.
+ * @version 1.0
+ * @date 10.07.2020
+ * Fragment zur Signierung von Nachrichten und Dateien.
  */
-
 public class SignFragment extends Fragment {
 
+    //Variablen
     private KeyStore keyStore;
     private Button signButton;
     private Button verifyButton;
@@ -47,27 +48,33 @@ public class SignFragment extends Fragment {
     private EditText signText;
     private String pw;
     private EditText one;
-    private String editTextInput;
-
-    public SignFragment() {
-    }
 
 
+    /**
+     * Gibt Instanz zurück
+     * @return Instanz
+     */
     public static SignFragment newInstance() {
         return new SignFragment();
     }
 
+    /**
+     * View Listener
+     * @param inflater Inflater
+     * @param container Container
+     * @param savedInstanceState Instanz
+     * @return View
+     */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_sign, container, false);
 
         try {
-            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
         } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
-
 
         signButton = root.findViewById(R.id.buttonSignSign);
         verifyButton = root.findViewById(R.id.buttonSignVerify);
@@ -87,15 +94,19 @@ public class SignFragment extends Fragment {
         return root;
     }
 
+    /**
+     * ActivityListener
+     * @param savedInstanceState Instanz
+     */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         //Variablen
         SignViewModel mViewModel = ViewModelProviders.of(this).get(SignViewModel.class);
-        // TODO: Use the ViewModel
 
-
-        // Button schaltet Nachrichtenfeld frei
+        /*
+         * Button schaltet Textfeld frei
+         */
         textButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -110,8 +121,10 @@ public class SignFragment extends Fragment {
             }
         });
 
-        // Button schaltet Nachrichtenfeld frei
-       fileButton.setOnClickListener(new View.OnClickListener() {
+        /*
+         * Schaltet Dateifeld frei
+         */
+        fileButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 fileButton.setEnabled(false);
@@ -126,34 +139,34 @@ public class SignFragment extends Fragment {
             }
         });
 
-        // Button zur Signierung von Nachrichten und Dateien
+        /*
+         * Button zur Signierung
+         */
         signButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-                if(signText.getText().toString().isEmpty()) {
+                if (signText.getText().toString().isEmpty()) {
                     signText.setError("Text is empty!");
 
-                }
-
-                else {
+                } else {
                     showPassDialog();
                 }
             }
         });
 
-        // Button zur Verifizierung von Nachrichten und Dateien
+        /*
+         * Button zur Verifizierung
+         */
         verifyButton.setOnClickListener(new View.OnClickListener() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onClick(View v) {
 
-                if(signText.getText().toString().isEmpty()) {
+                if (signText.getText().toString().isEmpty()) {
                     signText.setError("Text is empty!");
 
-                }
-
-                else {
+                } else {
 
                     if (verifyMessage(keySelect.getSelectedItem().toString())) {
 
@@ -169,11 +182,13 @@ public class SignFragment extends Fragment {
         });
     }
 
-    //Füllt den Spinner mit Schlüsselwerten
+    /**
+     * Füllt Spinner mit Schlüsselwerten
+     */
     private void fillSpinner() {
 
         //Überprüft ob KeyFile leer ist
-        if(keyStore.getUserIds() != null) {
+        if (keyStore.getUserIds() != null) {
             String[] keyData = keyStore.getUserIds();
 
             Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
@@ -185,7 +200,9 @@ public class SignFragment extends Fragment {
         }
     }
 
-    //Erstellt Passwortabfrage
+    /**
+     * Erstellt Passwortdialog
+     */
     private void showPassDialog() {
         one = new EditText(getContext());
         AlertDialog dialog = new AlertDialog.Builder(getContext())
@@ -196,7 +213,7 @@ public class SignFragment extends Fragment {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         String editTextInput = one.getText().toString();
-                        Log.d("onclick","editext value is: "+ editTextInput);
+                        Log.d("onclick", "editext value is: " + editTextInput);
                         pw = editTextInput;
 
                         signText.setText(signMessage(keySelect.getSelectedItem().toString()));
@@ -208,18 +225,21 @@ public class SignFragment extends Fragment {
         dialog.show();
     }
 
-    //Methode signiert angegebenen String
+    /**
+     * Methode zur Signierung von Nachrichten
+     * @param string Zu signierende Nachricht
+     * @return Signierte Nachricht
+     */
     private String signMessage(String string) {
         String[] parts = string.split("<");
-        String part4 = parts[1]; // 034556
-        part4 = part4.substring(0, part4.length() -1);
+        String part4 = parts[1];
+        part4 = part4.substring(0, part4.length() - 1);
         PGPLib lib = new PGPLib();
-
 
         try {
 
             keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
-            String clearSigned =  lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/sign_privatepgp.asc", pw,  HashAlgorithm.SHA1);
+            String clearSigned = lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/sign_privatepgp.asc", pw, HashAlgorithm.SHA1);
             Toast.makeText(getActivity(), "Signature successful", Toast.LENGTH_SHORT).show();
             return clearSigned;
 
@@ -230,12 +250,16 @@ public class SignFragment extends Fragment {
         }
     }
 
-    //Methode verifiziert angegebenen String
+    /**
+     * Methode zur Verifizierung von signierten Nachrichten
+     * @param string Zu verifizierende Nachricht
+     * @return true/false ob Signierung erfolgreich war
+     */
     private boolean verifyMessage(String string) {
 
         String[] parts = string.split("<");
         String part5 = parts[1]; // 034556
-        part5 = part5.substring(0, part5.length() -1);
+        part5 = part5.substring(0, part5.length() - 1);
         PGPLib libOne = new PGPLib();
 
         try {
@@ -243,7 +267,7 @@ public class SignFragment extends Fragment {
             StringBuffer decryptedMessage = new StringBuffer();
 
             keyStore.exportPublicKey(getActivity().getCacheDir() + "/verify_publicpgp.asc", part5, false);
-            boolean validSignature =  libOne.verifyString(signText.getText().toString(), getActivity().getCacheDir() + "/verify_publicpgp.asc", decryptedMessage);
+            boolean validSignature = libOne.verifyString(signText.getText().toString(), getActivity().getCacheDir() + "/verify_publicpgp.asc", decryptedMessage);
             Toast.makeText(getActivity(), "Verification successful", Toast.LENGTH_SHORT).show();
             return validSignature;
 

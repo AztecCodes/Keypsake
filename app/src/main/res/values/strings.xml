@@ -9,6 +9,7 @@
     <string name="nav_header_desc">Navigation header</string>
     <string name="action_settings">Settings</string>
 
+    <!-- For NavigationDrawer -->
     <string name="menu_home">Keys</string>
     <string name="menu_gallery">Encrypt / Decrypt</string>
     <string name="menu_slideshow">Backup</string>
@@ -31,8 +32,6 @@
     <string name="backup_passwordText">Your Password</string>
     <string name="backup_password">Enter Password</string>
 
-
-
     <!-- For CreateFragment -->
     <string name="generate_name">Name</string>
     <string name="generate_email">Email Address</string>
@@ -44,8 +43,6 @@
     <string name="generate_submit">Submit</string>
     <string name="generate_title">Keychain Generation</string>
 
-
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- For ImportFragment -->
