@@ -4,17 +4,17 @@
     tools:showIn="navigation_view">
 
     <group android:checkableBehavior="single">
-      <item
-          android:id="@+id/nav_keys"
-          android:icon="@drawable/ic_menu_vpnkey"
-          android:title="@string/menu_home" />
-      <item
-          android:id="@+id/nav_encrypt"
-          android:icon="@drawable/ic_menu_lock"
-          android:title="@string/menu_gallery" />
-      <item
-          android:id="@+id/nav_backup"
-          android:icon="@drawable/ic_menu_export"
-          android:title="@string/menu_slideshow" />
-  </group>
+        <item
+            android:id="@+id/nav_keys"
+            android:icon="@drawable/ic_menu_vpnkey"
+            android:title="@string/menu_home" />
+        <item
+            android:id="@+id/nav_encrypt"
+            android:icon="@drawable/ic_menu_lock"
+            android:title="@string/menu_gallery" />
+        <item
+            android:id="@+id/nav_backup"
+            android:icon="@drawable/ic_menu_export"
+            android:title="@string/menu_slideshow" />
+    </group>
 </menu>

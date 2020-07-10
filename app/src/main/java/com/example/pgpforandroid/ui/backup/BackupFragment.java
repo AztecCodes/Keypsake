@@ -23,7 +23,6 @@ import androidx.lifecycle.ViewModelProviders;
 
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
-import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.MultiFormatWriter;
@@ -40,33 +39,38 @@ import androidmads.library.qrgenearator.QRGEncoder;
 
 import static android.content.ContentValues.TAG;
 
+
 /**
  * @author AztecCodes
- * @date 02.07.2020
- * @description Fragment zur Erstellung von Backups
+ * @version 1.0
+ * @date 10.07.2020
+ * Fragment zur Erstellung von Backups
  */
 public class BackupFragment extends Fragment {
 
+    //Variablen
     private Spinner backupSpinner;
     private KeyStore keyStore;
 
     private OutputStream output;
 
-    private View root;
     private EditText one;
     private ImageView qrImage;
     private String givenKey;
     private String pw;
 
-
-
-
-
-
+    /**
+     * Erstellt View
+     *
+     * @param inflater Inflater
+     * @param container Container
+     * @param savedInstanceState Instanz
+     * @return Die View
+     */
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         BackupViewModel backupViewModel = ViewModelProviders.of(this).get(BackupViewModel.class);
-        root = inflater.inflate(R.layout.fragment_backup, container, false);
+        View root = inflater.inflate(R.layout.fragment_backup, container, false);
         TextView textView = root.findViewById(R.id.backupTitle);
         qrImage = root.findViewById(R.id.keyQRCode);
         final Button qrButton = root.findViewById(R.id.buttonBackupShare);
@@ -75,7 +79,7 @@ public class BackupFragment extends Fragment {
 
 
         try {
-            keyStore = new KeyStore(getActivity().getCacheDir() +"pgp.keystore", "123");
+            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
         } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
@@ -88,20 +92,18 @@ public class BackupFragment extends Fragment {
             @Override
             public void onItemSelected(AdapterView<?> arg0, View arg1,
                                        int arg2, long arg3) {
-                String msupplier=backupSpinner.getSelectedItem().toString();
+                String msupplier = backupSpinner.getSelectedItem().toString();
 
                 qrImage.setImageBitmap(null);
 
-                if(keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
+                if (keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
                     qrButton.setText("Show QR-Code");
 
-                }
-
-                else{
+                } else {
                     qrButton.setText("Copy");
                 }
 
-                Log.e("Selected item : ",msupplier);
+                Log.e("Selected item : ", msupplier);
             }
 
             @Override
@@ -117,26 +119,23 @@ public class BackupFragment extends Fragment {
             public void onClick(View v) {
 
 
-                if(keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
+                if (keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
                     qrButton.setText("Show QR-Code");
 
-                }
-
-                else{
+                } else {
                     qrButton.setText("Copy");
                 }
 
                 try {
-                   keyStore.getKey(backupSpinner.getSelectedItem().toString()).exportPublicKey(output = new OutputStream()
+                    keyStore.getKey(backupSpinner.getSelectedItem().toString()).exportPublicKey(output = new OutputStream() {
+                        private final StringBuilder string = new StringBuilder();
 
-                    {
-                        private StringBuilder string = new StringBuilder();
                         @Override
-                        public void write(int x) throws IOException {
-                            this.string.append((char) x );
+                        public void write(int x) {
+                            this.string.append((char) x);
                         }
 
-                        public String toString(){
+                        public String toString() {
                             return this.string.toString();
                         }
                     }, true);
@@ -148,7 +147,7 @@ public class BackupFragment extends Fragment {
                 givenKey = outputString;
 
 
-                if(keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
+                if (keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 1024 || keyStore.getKey(backupSpinner.getSelectedItem().toString()).getKeySize() == 2048) {
                     try {
                         //TODO Fix Data Too Big for QR-Code
                         qrImage.setImageBitmap(textToImage(givenKey, 1000, 1000));
@@ -157,9 +156,7 @@ public class BackupFragment extends Fragment {
                         e.printStackTrace();
                     }
                     generateQR(givenKey);
-                }
-
-                else{
+                } else {
                     Toast.makeText(getActivity(), "Copied to clipboard!", Toast.LENGTH_SHORT).show();
 
                 }
@@ -169,11 +166,13 @@ public class BackupFragment extends Fragment {
         return root;
     }
 
-    //Füllt den Spinner mit Schlüsselwerten
+    /**
+     * Füllt Spinner mit Schlüsselwerten
+     */
     private void fillSpinner() {
 
         //Überprüft ob KeyFile leer ist
-        if(keyStore.getUserIds() != null) {
+        if (keyStore.getUserIds() != null) {
             String[] keyData = keyStore.getUserIds();
 
             Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
@@ -185,16 +184,21 @@ public class BackupFragment extends Fragment {
         }
     }
 
+    /**
+     * Generiert QR-Code
+     *
+     * @param value Text welcher als QR-Code ausgegeben werden soll
+     */
     private void generateQR(String value) {
         qrImage.setVisibility(View.VISIBLE);
 
-      QRGEncoder qrgEncoder = new QRGEncoder(value, null, QRGContents.Type.TEXT, 1000);
+        QRGEncoder qrgEncoder = new QRGEncoder(value, null, QRGContents.Type.TEXT, 1000);
 
         try {
             // Getting QR-Code as Bitmap
             Bitmap bm = qrgEncoder.encodeAsBitmap();
 
-                qrImage.setImageBitmap(bm);
+            qrImage.setImageBitmap(bm);
 
             // Setting Bitmap to ImageView
         } catch (WriterException e) {
@@ -203,7 +207,9 @@ public class BackupFragment extends Fragment {
     }
 
 
-    //Erstellt Passwortabfrage
+    /**
+     * Erstellt Passwortdialog
+     */
     private void showPassDialog() {
         one = new EditText(getContext());
         AlertDialog dialog = new AlertDialog.Builder(getContext())
@@ -214,7 +220,7 @@ public class BackupFragment extends Fragment {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         String editTextInput = one.getText().toString();
-                        Log.d("onclick","editext value is: "+ editTextInput);
+                        Log.d("onclick", "editext value is: " + editTextInput);
                         pw = editTextInput;
 
                         //TODO Implement export function here
@@ -227,10 +233,20 @@ public class BackupFragment extends Fragment {
     }
 
 
+    /**
+     * Wandelt Text zu Bild um
+     *
+     * @param text   Text
+     * @param width  Breite
+     * @param height Höhe
+     * @return Bild
+     * @throws WriterException Wenn beim writing ein Problem entsteht
+     * @throws NullPointerException Wenn ein Objekt null ist
+     */
     private Bitmap textToImage(String text, int width, int height) throws WriterException, NullPointerException {
         BitMatrix bitMatrix;
         try {
-            bitMatrix = new MultiFormatWriter().encode(text, BarcodeFormat.DATA_MATRIX.QR_CODE,
+            bitMatrix = new MultiFormatWriter().encode(text, BarcodeFormat.QR_CODE,
                     width, height, null);
         } catch (IllegalArgumentException Illegalargumentexception) {
             return null;
