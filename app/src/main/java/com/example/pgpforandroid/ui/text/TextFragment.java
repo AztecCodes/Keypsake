@@ -30,12 +30,13 @@ import java.util.Vector;
 
 /**
  * @author AztecCodes
- * @date 02.07.2020
- * @description Fragment zur Verschlüsselung und Entschlüsselung von Nachrichten.
+ * @version 1.0
+ * @date 10.07.2020
+ * Fragment zur Verschlüsselung und Entschlüsselung von Nachrichten.
  */
-
 public class TextFragment extends Fragment {
 
+    //Variablen
     private Spinner keySelect;
     private KeyStore keyStore;
 
@@ -44,19 +45,28 @@ public class TextFragment extends Fragment {
 
     private String encString;
     private String decString;
-    private String part2;
+    private String pw;
 
     private View root;
+
     private EditText toEncrypt;
     private EditText one;
 
-    private String pw;
-
-
+    /**
+     * Neue Instanz
+     * @return Instanz
+     */
     public static TextFragment newInstance() {
         return new TextFragment();
     }
 
+    /**
+     * View-Listener
+     * @param inflater Inflater
+     * @param container Container
+     * @param savedInstanceState Instanz
+     * @return View
+     */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
@@ -72,6 +82,10 @@ public class TextFragment extends Fragment {
         return root;
     }
 
+    /**
+     * Activity-Listener
+     * @param savedInstanceState Instanz
+     */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
@@ -85,7 +99,9 @@ public class TextFragment extends Fragment {
         fillSpinner();
 
 
-        // Button zur Verschlüsselung von Nachrichten
+        /*
+         * Button zur Verschlüsselung von Nachrichten
+         */
         encButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -95,14 +111,11 @@ public class TextFragment extends Fragment {
                 part2 = part2.substring(0, part2.length() - 1);
                 lib = new PGPLib();
 
-                if(toEncrypt.getText().toString().isEmpty()) {
+                if (toEncrypt.getText().toString().isEmpty()) {
 
                     toEncrypt.setError("Text is empty!");
 
-
-                }
-
-                else {
+                } else {
                     try {
                         encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
                         Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
@@ -120,7 +133,9 @@ public class TextFragment extends Fragment {
             }
         });
 
-        // Button zur Entschlüsselung von Nachrichten
+        /*
+         * Button zur Entschlüsselung von Nachrichten
+         */
         decButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -129,7 +144,6 @@ public class TextFragment extends Fragment {
 
                     toEncrypt.setError("Text is empty!");
 
-
                 } else {
                     showPassDialog();
                 }
@@ -137,7 +151,9 @@ public class TextFragment extends Fragment {
         });
     }
 
-    //Erstellt Passwortabfrage
+    /**
+     * Erstellt Passwortabfrage
+     */
     private void showPassDialog() {
         one = new EditText(getContext());
         AlertDialog dialog = new AlertDialog.Builder(getContext())
@@ -148,17 +164,17 @@ public class TextFragment extends Fragment {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         String editTextInput = one.getText().toString();
-                        Log.d("onclick","editext value is: "+ editTextInput);
+                        Log.d("onclick", "editext value is: " + editTextInput);
                         pw = editTextInput;
 
                         String stringy = keySelect.getSelectedItem().toString();
                         String[] partsY = stringy.split("<");
-                        String part3 = partsY[1]; // 034556
+                        String part3 = partsY[1];
                         part3 = part3.substring(0, part3.length() - 1);
                         libDec = new PGPLib();
 
                         try {
-                            if (keyStore.getKey(part3).checkPassword(pw)){
+                            if (keyStore.getKey(part3).checkPassword(pw)) {
                                 try {
                                     keyStore.exportPrivateKey(getActivity().getCacheDir() + "/decrypt_privatepgp.asc", part3, false);
                                     decString = libDec.decryptString(toEncrypt.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", pw, "UTF-8");
@@ -185,7 +201,9 @@ public class TextFragment extends Fragment {
         dialog.show();
     }
 
-    //Füllt den Spinner mit Schlüsselwerten
+    /**
+     * Füllt Spinner mit Schlüsselwerten
+     */
     private void fillSpinner() {
 
         keySelect = root.findViewById(R.id.textKeySpinner);

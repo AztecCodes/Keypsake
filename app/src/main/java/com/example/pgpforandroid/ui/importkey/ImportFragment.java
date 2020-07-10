@@ -17,17 +17,30 @@ import com.example.pgpforandroid.R;
 
 /**
  * @author AztecCodes
- * @date 02.07.2020
- * @description Fragment zur Importierung von Schlüsselbunden.
+ * @version 1.0
+ * @date 10.07.2020
+ * Fragment zur Importierung von Schlüsselbunden
  */
 public class ImportFragment extends Fragment {
 
+    //Variablen
     private Button buttonQR;
 
+    /**
+     * Konstruktor
+     * @return Instanz
+     */
     public static ImportFragment newInstance() {
         return new ImportFragment();
     }
 
+    /**
+     * View Listener
+     * @param inflater Inflater
+     * @param container Container
+     * @param savedInstanceState Instanz
+     * @return View
+     */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
@@ -39,12 +52,18 @@ public class ImportFragment extends Fragment {
         return root;
     }
 
+    /*
+     * Activity Listener
+     * @param savedInstanceState
+     */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         ImportViewModel mViewModel = ViewModelProviders.of(this).get(ImportViewModel.class);
 
-        // Button zur Verschlüsselung von Nachrichten
+        /*
+         * Button zeigt QR-Code an
+         */
         buttonQR.setOnClickListener(new View.OnClickListener() {
             private static final int REQUEST_IMAGE_CAPTURE = 1;
 

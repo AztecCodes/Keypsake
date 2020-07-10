@@ -10,7 +10,7 @@
         android:id="@+id/nav_keys"
         android:name="com.example.pgpforandroid.ui.keys.KeyFragment"
         android:label="@string/menu_home"
-        tools:layout="@layout/fragment_keys" >
+        tools:layout="@layout/fragment_keys">
         <action
             android:id="@+id/actionCreateFragment"
             app:destination="@id/createFragment" />
@@ -23,7 +23,7 @@
         android:id="@+id/nav_encrypt"
         android:name="com.example.pgpforandroid.ui.encrypt.EncryptFragment"
         android:label="@string/menu_gallery"
-        tools:layout="@layout/fragment_encrypt" >
+        tools:layout="@layout/fragment_encrypt">
         <action
             android:id="@+id/actionSignFragment"
             app:destination="@id/signFragment" />
@@ -43,7 +43,7 @@
     <fragment
         android:id="@+id/createFragment"
         android:name="com.example.pgpforandroid.ui.create.CreateFragment"
-        android:label="Generate Key" >
+        android:label="Generate Key">
         <action
             android:id="@+id/actionFragmentKeys"
             app:destination="@id/nav_keys" />
