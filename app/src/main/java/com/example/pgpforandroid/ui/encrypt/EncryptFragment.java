@@ -90,4 +90,5 @@ public class EncryptFragment extends Fragment {
 
         return root;
     }
+
 }
