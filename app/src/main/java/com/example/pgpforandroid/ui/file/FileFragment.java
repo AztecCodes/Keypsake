@@ -18,6 +18,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
@@ -99,7 +101,9 @@ public class FileFragment extends Fragment {
             case R.id.toolbar_copy:
 
             case R.id.toolbar_settings:
-
+                NavController navController = Navigation.findNavController(getView());
+                navController.navigate(R.id.actionSettingsFile);
+                return true;
 
             default:
                 return super.onOptionsItemSelected(item);

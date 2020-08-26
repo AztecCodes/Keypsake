@@ -36,13 +36,20 @@
         <action
             android:id="@+id/actionTextFragment"
             app:destination="@id/textFragment" />
+        <action
+            android:id="@+id/actionSettingsEncrypt"
+            app:destination="@id/settingsFragment" />
     </fragment>
 
     <fragment
         android:id="@+id/nav_backup"
         android:name="com.example.pgpforandroid.ui.backup.BackupFragment"
         android:label="@string/menu_slideshow"
-        tools:layout="@layout/fragment_backup" />
+        tools:layout="@layout/fragment_backup" >
+        <action
+            android:id="@+id/actionSettingsBackup"
+            app:destination="@id/settingsFragment" />
+    </fragment>
     <fragment
         android:id="@+id/createFragment"
         android:name="com.example.pgpforandroid.ui.create.CreateFragment"
@@ -50,37 +57,51 @@
         <action
             android:id="@+id/actionFragmentKeys"
             app:destination="@id/nav_keys" />
+        <action
+            android:id="@+id/actionSettingsCreate"
+            app:destination="@id/settingsFragment" />
     </fragment>
     <fragment
         android:id="@+id/importFragment"
         android:name="com.example.pgpforandroid.ui.importkey.ImportFragment"
         android:label="Import Key"
-        tools:layout="@layout/fragment_import" />
+        tools:layout="@layout/fragment_import" >
+        <action
+            android:id="@+id/actionSettingsImport"
+            app:destination="@id/settingsFragment" />
+    </fragment>
     <fragment
         android:id="@+id/textFragment"
         android:name="com.example.pgpforandroid.ui.text.TextFragment"
         android:label="Encrypt / Decrypt Text"
-        tools:layout="@layout/fragment_text" />
+        tools:layout="@layout/fragment_text" >
+        <action
+            android:id="@+id/actionSettingsText"
+            app:destination="@id/settingsFragment" />
+    </fragment>
     <fragment
         android:id="@+id/signFragment"
         android:name="com.example.pgpforandroid.ui.sign.SignFragment"
         android:label="Sign / Verify"
-        tools:layout="@layout/fragment_sign" />
+        tools:layout="@layout/fragment_sign" >
+        <action
+            android:id="@+id/actionSettingsSign"
+            app:destination="@id/settingsFragment" />
+    </fragment>
     <fragment
         android:id="@+id/fileFragment"
         android:name="com.example.pgpforandroid.ui.file.FileFragment"
         android:label="Encrypt / Decrypt File"
-        tools:layout="@layout/fragment_file" />
+        tools:layout="@layout/fragment_file" >
+        <action
+            android:id="@+id/actionSettingsFile"
+            app:destination="@id/settingsFragment" />
+    </fragment>
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.pgpforandroid.ui.settings.SettingsFragment"
         android:label="Settings"
         tools:layout="@layout/fragment_settings" />
-    <activity
-        android:id="@+id/mainActivity"
-        android:name="com.example.pgpforandroid.MainActivity"
-        android:label="app_bar_main"
-        tools:layout="@layout/app_bar_main" />
 
 
 </navigation>
