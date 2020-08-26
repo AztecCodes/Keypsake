@@ -116,7 +116,6 @@ public class CreateFragment extends Fragment {
         emailEdit = root.findViewById(R.id.generateEmailfield);
         passwordEdit = root.findViewById(R.id.generatePasswordfield);
 
-
         generateButton = root.findViewById(R.id.submitButton);
 
         ArrayAdapter<String> adapterKeysize = new ArrayAdapter<>(getContext(),
@@ -126,7 +125,9 @@ public class CreateFragment extends Fragment {
                 android.R.layout.simple_spinner_item, arrayExp);
 
         keySize.setAdapter(adapterKeysize);
+        keySize.setSelection(1);
         keyExp.setAdapter(adapterExp);
+        keyExp.setSelection(5);
 
         return root;
 
@@ -206,7 +207,6 @@ public class CreateFragment extends Fragment {
      * @param email Die Email
      * @return boolean true for valid false for invalid
      */
-
     public boolean isEmailValid(String email) {
         String expression = "^[\\w\\.-]+@([\\w\\-]+\\.)+[A-Z]{2,4}$";
         Pattern pattern = Pattern.compile(expression, Pattern.CASE_INSENSITIVE);
@@ -265,7 +265,7 @@ public class CreateFragment extends Fragment {
      * Überprüft ob Feld leer ist
      *
      * @param string Text
-     * @param field Feld
+     * @param field Eingabefeld
      * @return true/false Wert
      */
     public boolean isEmpty(String string, EditText field) {

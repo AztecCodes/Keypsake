@@ -124,8 +124,6 @@ public class FileFragment extends Fragment {
                     Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
                     e.printStackTrace();
                 }
-
-
             }
         });
 
