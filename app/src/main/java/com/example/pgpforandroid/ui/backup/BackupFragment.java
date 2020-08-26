@@ -119,7 +119,6 @@ public class BackupFragment extends Fragment {
             }
         });
 
-
         // Button zeigt QR-Code an
         qrButton.setOnClickListener(new View.OnClickListener() {
             @Override
