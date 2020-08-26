@@ -16,6 +16,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
@@ -51,11 +52,12 @@ public class KeyFragment extends Fragment {
      */
 
     MenuItem copyClip;
+    View root;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
         KeyViewModel keyViewModel = ViewModelProviders.of(this).get(KeyViewModel.class);
-        View root = inflater.inflate(R.layout.fragment_keys, container, false);
+        root = inflater.inflate(R.layout.fragment_keys, container, false);
 
         setHasOptionsMenu(true);
 
@@ -113,8 +115,10 @@ public class KeyFragment extends Fragment {
                 ListItem user = (ListItem) lv.getItemAtPosition(position);
                 Toast.makeText(getActivity(), "Selected :" + " " + user.getName() + ", " + user.getLocation(), Toast.LENGTH_SHORT).show();
                 copyClip.setVisible(true);
+
             }
         });
+
 
 
         return root;
@@ -133,6 +137,12 @@ public class KeyFragment extends Fragment {
         switch (item.getItemId()) {
 
             case R.id.toolbar_copy:
+
+
+            case R.id.toolbar_settings:
+                NavController navController = Navigation.findNavController(getView());
+                navController.navigate(R.id.actionSettingsFragment);
+                return true;
 
             default:
                 return super.onOptionsItemSelected(item);
@@ -190,5 +200,9 @@ public class KeyFragment extends Fragment {
         }
 
     }
+
+
+
+
 
 }
