@@ -6,6 +6,9 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -48,6 +51,7 @@ public class SignFragment extends Fragment {
     private EditText signText;
     private String pw;
     private EditText one;
+    private MenuItem copyClip;
 
 
     /**
@@ -89,9 +93,33 @@ public class SignFragment extends Fragment {
         signText.setEnabled(false);
         chooseFile.setEnabled(false);
 
+        setHasOptionsMenu(true);
+
         fillSpinner();
 
         return root;
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.fragments_main, menu);
+        copyClip = menu.findItem(R.id.toolbar_copy);
+        copyClip.setVisible(false);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+
+            case R.id.toolbar_copy:
+
+            case R.id.toolbar_settings:
+
+
+            default:
+                return super.onOptionsItemSelected(item);
+        }
     }
 
     /**
