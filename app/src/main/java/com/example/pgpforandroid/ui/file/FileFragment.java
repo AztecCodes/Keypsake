@@ -43,7 +43,6 @@ public class FileFragment extends Fragment {
     private Button decButton;
     private Button expButton;
 
-
     /**
      * FileFragment
      * @return Instanz
