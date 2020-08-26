@@ -6,6 +6,9 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -165,6 +168,8 @@ public class BackupFragment extends Fragment {
 
         return root;
     }
+
+
 
     /**
      * Füllt Spinner mit Schlüsselwerten

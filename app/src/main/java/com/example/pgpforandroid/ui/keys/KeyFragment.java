@@ -116,7 +116,7 @@ public class KeyFragment extends Fragment {
             public void onItemClick(AdapterView<?> a, View v, int position, long id) {
                 ListItem user = (ListItem) lv.getItemAtPosition(position);
                 Toast.makeText(getActivity(), "Selected :" + " " + user.getName() + ", " + user.getLocation(), Toast.LENGTH_SHORT).show();
-
+                copyClip.setVisible(true);
             }
         });
 
@@ -135,8 +135,6 @@ public class KeyFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
-
-            case R.id.toolbar_settings:
 
             case R.id.toolbar_copy:
 
