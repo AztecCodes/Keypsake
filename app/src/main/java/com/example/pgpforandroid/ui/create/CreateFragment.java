@@ -3,6 +3,9 @@ package com.example.pgpforandroid.ui.create;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -55,6 +58,7 @@ public class CreateFragment extends Fragment {
     private HashAlgorithm[] hashingAlgorithms;
     private CypherAlgorithm[] cyphers;
     private CompressionAlgorithm[] compressions;
+    private MenuItem copyClip;
 
 
     /**
@@ -69,6 +73,9 @@ public class CreateFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable final ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_create, container, false);
+
+        setHasOptionsMenu(true);
+
 
 
         try {
@@ -133,6 +140,7 @@ public class CreateFragment extends Fragment {
 
     }
 
+
     /**
      * Activity-Listener
      *
@@ -179,6 +187,26 @@ public class CreateFragment extends Fragment {
         });
 
     }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.fragments_main, menu);
+        copyClip = menu.findItem(R.id.toolbar_copy);
+        copyClip.setVisible(false);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+
+            case R.id.toolbar_copy:
+
+            default:
+                return super.onOptionsItemSelected(item);
+        }
+    }
+
 
 
     /**

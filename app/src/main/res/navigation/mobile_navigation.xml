@@ -68,6 +68,16 @@
         android:name="com.example.pgpforandroid.ui.file.FileFragment"
         android:label="Encrypt / Decrypt File"
         tools:layout="@layout/fragment_file" />
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.example.pgpforandroid.ui.settings.SettingsFragment"
+        android:label="settings_fragment"
+        tools:layout="@layout/fragment_settings" />
+    <activity
+        android:id="@+id/mainActivity"
+        android:name="com.example.pgpforandroid.MainActivity"
+        android:label="app_bar_main"
+        tools:layout="@layout/app_bar_main" />
 
 
 </navigation>

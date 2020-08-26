@@ -4,6 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -25,6 +28,7 @@ public class ImportFragment extends Fragment {
 
     //Variablen
     private Button buttonQR;
+    private MenuItem copyClip;
 
     /**
      * Konstruktor
@@ -47,10 +51,14 @@ public class ImportFragment extends Fragment {
 
         View root = inflater.inflate(R.layout.fragment_import, container, false);
 
+        setHasOptionsMenu(true);
+
         buttonQR = root.findViewById(R.id.buttonQR);
 
         return root;
     }
+
+
 
     /*
      * Activity Listener
@@ -76,6 +84,28 @@ public class ImportFragment extends Fragment {
             }
         });
 
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.fragments_main, menu);
+        copyClip = menu.findItem(R.id.toolbar_copy);
+        copyClip.setVisible(false);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+
+            case R.id.toolbar_copy:
+
+            case R.id.toolbar_settings:
+
+
+            default:
+                return super.onOptionsItemSelected(item);
+        }
     }
 
 }

@@ -20,6 +20,7 @@ import androidx.navigation.ui.NavigationUI;
 import com.example.pgpforandroid.ui.backup.BackupFragment;
 import com.example.pgpforandroid.ui.encrypt.EncryptFragment;
 import com.example.pgpforandroid.ui.keys.KeyFragment;
+import com.example.pgpforandroid.ui.settings.SettingsFragment;
 import com.google.android.material.navigation.NavigationView;
 
 /**
@@ -35,7 +36,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private AppBarConfiguration mAppBarConfiguration;
     private KeyFragment thisFrag;
     private Toolbar toolbar;
-    public MenuItem copyClip;
+    private FragmentTransaction ft;
 
     /**
      * View-Listener
@@ -82,10 +83,20 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public boolean onCreateOptionsMenu(Menu menu) {
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.main, menu);
-
         return true;
+    }
 
-
+    /*
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        // Handle item selection
+        switch (item.getItemId()) {
+            case R.id.toolbar_settings:
+              //  openSettings();
+                return true;
+            default:
+                return super.onOptionsItemSelected(item);
+        }
     }
 
     /**
@@ -111,7 +122,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         // Erkennt welches Navigationsfeld benutzt wurde
         int id = item.getItemId();
 
-        FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
+        ft = getSupportFragmentManager().beginTransaction();
 
         if (id == R.id.nav_keys) {
             thisFrag = new KeyFragment();
@@ -146,6 +157,19 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         drawer.closeDrawer(GravityCompat.START);
         return true;
     }
+
+    /*
+    private void openSettings() {
+        ft = getSupportFragmentManager().beginTransaction();
+
+        SettingsFragment settingsFrag = new SettingsFragment();
+
+        ft.remove(thisFrag)
+                .add(R.id.nav_host_fragment, settingsFrag, "findThisFragment")
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                .addToBackStack(null)
+                .commit();
+    }*/
 
     /**
      * Navigiert auf anderes Feld

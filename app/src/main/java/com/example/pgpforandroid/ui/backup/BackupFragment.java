@@ -62,6 +62,8 @@ public class BackupFragment extends Fragment {
     private String givenKey;
     private String pw;
 
+    private MenuItem copyClip;
+
     /**
      * Erstellt View
      *
@@ -79,7 +81,7 @@ public class BackupFragment extends Fragment {
         final Button qrButton = root.findViewById(R.id.buttonBackupShare);
 
         qrImage.setVisibility(View.GONE);
-
+        setHasOptionsMenu(true);
 
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
@@ -170,6 +172,24 @@ public class BackupFragment extends Fragment {
     }
 
 
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.fragments_main, menu);
+        copyClip = menu.findItem(R.id.toolbar_copy);
+        copyClip.setVisible(false);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+
+            case R.id.toolbar_copy:
+
+            default:
+                return super.onOptionsItemSelected(item);
+        }
+    }
 
     /**
      * Füllt Spinner mit Schlüsselwerten
