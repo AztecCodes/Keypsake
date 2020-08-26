@@ -202,6 +202,11 @@ public class CreateFragment extends Fragment {
 
             case R.id.toolbar_copy:
 
+            case R.id.toolbar_settings:
+                NavController navController = Navigation.findNavController(getView());
+                navController.navigate(R.id.actionSettingsCreate);
+                return true;
+
             default:
                 return super.onOptionsItemSelected(item);
         }

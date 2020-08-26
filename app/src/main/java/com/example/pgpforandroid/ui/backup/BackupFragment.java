@@ -23,6 +23,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
@@ -185,6 +187,11 @@ public class BackupFragment extends Fragment {
         switch (item.getItemId()) {
 
             case R.id.toolbar_copy:
+
+            case R.id.toolbar_settings:
+                NavController navController = Navigation.findNavController(getView());
+                navController.navigate(R.id.actionSettingsBackup);
+                return true;
 
             default:
                 return super.onOptionsItemSelected(item);

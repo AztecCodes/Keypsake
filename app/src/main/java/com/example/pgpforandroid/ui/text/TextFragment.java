@@ -5,6 +5,9 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -17,6 +20,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
@@ -52,6 +57,8 @@ public class TextFragment extends Fragment {
     private EditText toEncrypt;
     private EditText one;
 
+    private MenuItem copyClip;
+
     /**
      * Neue Instanz
      * @return Instanz
@@ -72,6 +79,9 @@ public class TextFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         root = inflater.inflate(R.layout.fragment_text, container, false);
+
+        setHasOptionsMenu(true);
+
 
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
@@ -149,6 +159,30 @@ public class TextFragment extends Fragment {
                 }
             }
         });
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.fragments_main, menu);
+        copyClip = menu.findItem(R.id.toolbar_copy);
+        copyClip.setVisible(false);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+
+            case R.id.toolbar_copy:
+
+            case R.id.toolbar_settings:
+                NavController navController = Navigation.findNavController(getView());
+                navController.navigate(R.id.actionSettingsText);
+                return true;
+
+            default:
+                return super.onOptionsItemSelected(item);
+        }
     }
 
     /**

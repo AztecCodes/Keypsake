@@ -7,6 +7,8 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -28,6 +30,7 @@ public class SettingsFragment extends Fragment {
 
     private SettingsViewModel mViewModel;
     private MenuItem copyClip;
+    private MenuItem settingsIcon;
 
     public static SettingsFragment newInstance() {
         return new SettingsFragment();
@@ -55,6 +58,8 @@ public class SettingsFragment extends Fragment {
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.fragments_main, menu);
         copyClip = menu.findItem(R.id.toolbar_copy);
+        settingsIcon = menu.findItem(R.id.toolbar_settings);
+        settingsIcon.setVisible(false);
         copyClip.setVisible(false);
         super.onCreateOptionsMenu(menu, inflater);
     }
@@ -66,7 +71,7 @@ public class SettingsFragment extends Fragment {
             case R.id.toolbar_copy:
 
             case R.id.toolbar_settings:
-
+  
 
             default:
                 return super.onOptionsItemSelected(item);
