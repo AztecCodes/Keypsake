@@ -78,4 +78,11 @@
     <string name="sign_buttonSign">Sign</string>
     <string name="sign_buttonVerify">Verify</string>
     <string name="sign_keySelect">Select Key</string>
+
+    <!-- For SettingsFragment -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+
+
+
 </resources>
