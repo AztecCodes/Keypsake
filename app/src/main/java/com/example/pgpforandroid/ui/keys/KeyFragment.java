@@ -2,7 +2,6 @@ package com.example.pgpforandroid.ui.keys;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -123,7 +122,7 @@ public class KeyFragment extends Fragment {
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.keys_main, menu);
+        inflater.inflate(R.menu.fragments_main, menu);
         copyClip = menu.findItem(R.id.toolbar_copy);
         copyClip.setVisible(false);
         super.onCreateOptionsMenu(menu, inflater);
