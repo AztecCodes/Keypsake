@@ -1,6 +1,7 @@
 package com.example.pgpforandroid;
 
 import android.Manifest;
+import android.content.ClipData;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -33,6 +34,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private static final int READ_STORAGE_PERMISSION_REQUEST_CODE = 1;
     private AppBarConfiguration mAppBarConfiguration;
     private KeyFragment thisFrag;
+    private Toolbar toolbar;
+    public MenuItem copyClip;
 
     /**
      * View-Listener
@@ -42,12 +45,13 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        Toolbar toolbar = findViewById(R.id.toolbar);
+        toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-
         DrawerLayout drawer = findViewById(R.id.drawer_layout);
+
         NavigationView navigationView = findViewById(R.id.nav_view);
+
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
         mAppBarConfiguration = new AppBarConfiguration.Builder(R.id.nav_keys, R.id.nav_encrypt, R.id.nav_backup
@@ -59,7 +63,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         NavigationUI.setupWithNavController(navigationView, navController);
 
         try {
-            requestPermissionForReadExtertalStorage();
+            requestPermissionForReadExternalStorage();
         } catch (Exception e) {
             System.out.println("Couldn't request Permission");
             e.printStackTrace();
@@ -78,7 +82,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public boolean onCreateOptionsMenu(Menu menu) {
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.main, menu);
+
         return true;
+
+
     }
 
     /**
@@ -153,7 +160,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
      *
      * @throws Exception Allgemeiner Fehler
      */
-    public void requestPermissionForReadExtertalStorage() {
+    public void requestPermissionForReadExternalStorage() {
         try {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
                     READ_STORAGE_PERMISSION_REQUEST_CODE);
