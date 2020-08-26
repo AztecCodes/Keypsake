@@ -15,6 +15,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import com.example.pgpforandroid.R;
 
@@ -101,7 +103,9 @@ public class ImportFragment extends Fragment {
             case R.id.toolbar_copy:
 
             case R.id.toolbar_settings:
-
+                NavController navController = Navigation.findNavController(getView());
+                navController.navigate(R.id.actionSettingsImport);
+                return true;
 
             default:
                 return super.onOptionsItemSelected(item);
