@@ -100,9 +100,6 @@ public class KeyFragment extends Fragment {
         });
 
 
-
-
-
         ArrayList userList = null;
         try {
             userList = getListData();
