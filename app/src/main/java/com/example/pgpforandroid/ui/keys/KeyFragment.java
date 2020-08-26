@@ -2,7 +2,11 @@ package com.example.pgpforandroid.ui.keys;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -46,16 +50,21 @@ public class KeyFragment extends Fragment {
      * @param savedInstanceState Instanz
      * @return View
      */
+
+    MenuItem copyClip;
+
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
         KeyViewModel keyViewModel = ViewModelProviders.of(this).get(KeyViewModel.class);
         View root = inflater.inflate(R.layout.fragment_keys, container, false);
 
+        setHasOptionsMenu(true);
 
         Button btnCreate = root.findViewById(R.id.newKey);
         Button btnImport = root.findViewById(R.id.importKey);
 
         CreateFragment createFrag = new CreateFragment();
+
 
         keyViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
@@ -90,6 +99,10 @@ public class KeyFragment extends Fragment {
             }
         });
 
+
+
+
+
         ArrayList userList = null;
         try {
             userList = getListData();
@@ -107,7 +120,29 @@ public class KeyFragment extends Fragment {
             }
         });
 
+
         return root;
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        inflater.inflate(R.menu.keys_main, menu);
+        copyClip = menu.findItem(R.id.toolbar_copy);
+        copyClip.setVisible(false);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+
+            case R.id.toolbar_settings:
+
+            case R.id.toolbar_copy:
+
+            default:
+                return super.onOptionsItemSelected(item);
+        }
     }
 
     /**
@@ -140,6 +175,8 @@ public class KeyFragment extends Fragment {
 
         return results;
     }
+
+
 
     /**
      * Teilt User-ID in Name und Email auf
