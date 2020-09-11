@@ -16,18 +16,18 @@ import java.util.ArrayList;
  * @author AztecCodes
  * @version 1.0
  * @date 10.07.2020
- * Fragment zur Erstellung von ListAdapter
+ * Fragment to create ListAdapter
  */
 public class CustomListAdapter extends BaseAdapter {
 
-    //Variablen
+    //Variables
     private final ArrayList<ListItem> listData;
     private final LayoutInflater layoutInflater;
 
     /**
-     * Konstruktor
-     * @param aContext Kontext
-     * @param listData Liste
+     * Constructor
+     * @param aContext Context
+     * @param listData List
      */
     public CustomListAdapter(Context aContext, ArrayList<ListItem> listData) {
         this.listData = listData;
@@ -35,8 +35,8 @@ public class CustomListAdapter extends BaseAdapter {
     }
 
     /**
-     * Bekommt Anzahl
-     * @return Die Grösse der Liste
+     * Gets the size
+     * @return The size of the list
      */
     @Override
     public int getCount() {
@@ -46,7 +46,7 @@ public class CustomListAdapter extends BaseAdapter {
     /**
      * Bekommt Position
      * @param position Position
-     * @return Die Position des gesuchten Objekts
+     * @return The position of the searched onkect
      */
     @Override
     public Object getItem(int position) {
@@ -56,7 +56,7 @@ public class CustomListAdapter extends BaseAdapter {
     /**
      * Bekommt ID der Position
      * @param position Position
-     * @return Die ID des Eintrags
+     * @return The ID of the entry
      */
     @Override
     public long getItemId(int position) {
@@ -68,7 +68,7 @@ public class CustomListAdapter extends BaseAdapter {
      * @param position Position
      * @param v View
      * @param vg ViewGroup
-     * @return Die View
+     * @return The View
      */
     @SuppressLint("InflateParams")
     public View getView(int position, View v, ViewGroup vg) {

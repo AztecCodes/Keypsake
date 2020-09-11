@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel;
  * @author AztecCodes
  * @version 1.0
  * @date 10.07.2020
- * ViewModel zur Importierung von Schlüssel
+ * ViewModel of the ImportFragment
  */
 public class ImportViewModel extends ViewModel {
     // TODO: Implement the ViewModel

@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel;
  * @author AztecCodes
  * @version 1.0
  * @date 26.08.2020
- * ViewModel für die Einstellungen
+ * ViewModel for the SettingsFragment
  */
 
 public class SettingsViewModel extends ViewModel {
