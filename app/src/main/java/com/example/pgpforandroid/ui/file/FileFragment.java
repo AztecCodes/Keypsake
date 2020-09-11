@@ -1,5 +1,6 @@
 package com.example.pgpforandroid.ui.file;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
@@ -18,10 +19,12 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
@@ -34,11 +37,13 @@ import com.didisoft.pgp.PGPLib;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.helper.FileChooser;
 
+
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Vector;
 import java.util.stream.Collectors;
@@ -51,8 +56,10 @@ import static android.app.Activity.RESULT_OK;
  * @date 10.07.2020
  * Fragment to handle files
  */
-public class FileFragment extends Fragment {
+public class FileFragment extends Fragment{
 
+    private static final int REQUEST_DIRECTORY = 15;
+    private static final int FILE_REQUEST_CODE =  22;
     //Variablen
     private final int REQUEST_CODE = 1;
     private static final int READ_REQUEST_CODE = 21;
@@ -68,6 +75,17 @@ public class FileFragment extends Fragment {
     private EditText one;
     private Uri selectedFile;
     private EditText passwordField;
+    private TextView mDirectoryTextView;
+    private InputStream fileStream;
+    private InputStream keyStream;
+    private String selectedFilePath;
+
+    private static final int REQUEST_EXTERNAL_STORAGE = 1;
+    private static String[] PERMISSIONS_STORAGE = {
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+    };
+
 
     /**
      * FileFragment
@@ -90,23 +108,26 @@ public class FileFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_file, container, false);
 
-        try {
-            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
-        } catch (IOException | PGPException e) {
-            e.printStackTrace();
-        }
+
 
         keySelect = root.findViewById(R.id.fileKeySpinner);
         encButton = root.findViewById(R.id.fileButtonEnc);
         decButton = root.findViewById(R.id.fileButtenDec);
         expButton = root.findViewById(R.id.fileExplorer);
-     //   passwordField = root.findViewById(R.id.filePassword);
+
+
+
+        mDirectoryTextView = (TextView) root.findViewById(R.id.textDirectory);
+
+        //   passwordField = root.findViewById(R.id.filePassword);
 
         encButton.setEnabled(false);
         decButton.setEnabled(false);
 
 
         setHasOptionsMenu(true);
+
+
 
 
         return root;
@@ -154,7 +175,15 @@ public class FileFragment extends Fragment {
         super.onActivityCreated(savedInstanceState);
         FileViewModel mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
 
+
+        try {
+            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
+        } catch (IOException | PGPException e) {
+            e.printStackTrace();
+        }
+
         fillSpinner();
+
 
         /*
          * Button zur Verschlüsselung von Dateien
@@ -163,11 +192,16 @@ public class FileFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
-                String part2 = giveIDSpinner(keySelect);
+                String userID = giveIDSpinner(keySelect);
                 lib = new PGPLib();
 
+                String[] pathData = selectedFilePath.split("/");
+                String fileNameEx = pathData[pathData.length - 1];
+
+                System.out.println(selectedFilePath + " | " + userID + " | " + fileNameEx);
+
                 try {
-                    lib.encryptFile(folderPath, keyStore, part2, folderPath + ".pgp", false, false);
+                    lib.encryptFile(selectedFilePath, keyStore, userID, selectedFilePath + ".pgp", false, false);
                     Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
 
                 } catch (PGPException | IOException e) {
@@ -177,22 +211,7 @@ public class FileFragment extends Fragment {
             }
         });
 
-        /*
-         * Öffnet File-Explorer
-         */
-        expButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
 
-                // Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                // intent.addCategory(Intent.CATEGORY_OPENABLE);
-                // intent.setType("*/*");
-                // startActivityForResult(intent, REQUEST_CODE);
-
-                performFileSearch();
-
-            }
-        });
 
         /*
          * Button zur Entschlüsselung von Dateien
@@ -223,29 +242,48 @@ public class FileFragment extends Fragment {
 
         });
 
+        /*
+         * Öffnet File-Explorer
+         */
+        expButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                // Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                // intent.addCategory(Intent.CATEGORY_OPENABLE);
+                // intent.setType("*/*");
+                // startActivityForResult(intent, REQUEST_CODE);
+
+                encButton.setEnabled(true);
+                performFileSearch();
+
+            }
+        });
+
     }
 
 
+    @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        // TODO Fix no activity available
+        super.onActivityResult(requestCode, resultCode, data);
 
-        if (data == null){
-            Toast.makeText(getActivity(), "File Selection Error", Toast.LENGTH_LONG).show();
-            return;
+        selectedFile = data.getData();
+        selectedFilePath = FileChooser.getPath(getContext(), selectedFile);
+
+        if (requestCode == READ_REQUEST_CODE) {
+
+            try {
+                fileStream = getContext().getContentResolver().openInputStream(selectedFile);
+                keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
+                mDirectoryTextView.setText(selectedFilePath);
+
+            } catch (FileNotFoundException e) {
+                Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
+                e.printStackTrace();
+            }
+
+
         }
-
-
-        switch (requestCode) {
-            case READ_REQUEST_CODE:
-                if (resultCode == RESULT_OK) {
-
-                    selectedFile =  data.getData();
-                    checkKeyStatus();
-
-
-                }
-        }
-
     }
 
     public void performFileSearch() {
@@ -258,6 +296,22 @@ public class FileFragment extends Fragment {
         }
     }
 
+    /*
+    public void chooseDirectory(){
+
+        final Intent chooserIntent = new Intent(getContext(), DirectoryChooserActivity.class);
+
+        final DirectoryChooserConfig config = DirectoryChooserConfig.builder()
+                .newDirectoryName("DialogSample")
+                .allowNewDirectoryNameModification(true)
+                .allowReadOnlyDirectory(true)
+                .build();
+
+        chooserIntent.putExtra(DirectoryChooserActivity.EXTRA_CONFIG, config);
+
+        // REQUEST_DIRECTORY is a constant integer to identify the request, e.g. 0
+        startActivityForResult(chooserIntent, REQUEST_DIRECTORY);
+    } */
 
 
     public void checkKeyStatus(){
@@ -345,5 +399,6 @@ public class FileFragment extends Fragment {
             checkKeyStatus();
         }
     }
+
 
 }
