@@ -9,6 +9,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
@@ -21,6 +22,7 @@ import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
+import com.didisoft.pgp.KeyPairInformation;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
@@ -200,11 +202,46 @@ public class FileFragment extends Fragment {
             }
         });
 
+
+        /*
+         * Checks if selected Key Pair has private Key
+         *
+         */
+        keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
+                KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
+
+                if(selectedTemp.hasPrivateKey()){
+                    decButton.setEnabled(true);
+                }
+
+                else{
+                    decButton.setEnabled(false);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parentView) {
+                return;
+            }
+
+        });
+
+    }
+
+    public String giveIDSpinner(Spinner selectSpinner){
+        String string = selectSpinner.getSelectedItem().toString();
+        String[] parts = string.split("<");
+        String part2 = parts[1]; // 034556
+        part2 = part2.substring(0, part2.length() - 1);
+
+        return part2;
     }
 
 
     /**
-     * Füllt Spinner mit Schlüsselwerten
+     * Fills Spinner with Data
      */
     private void fillSpinner() {
 

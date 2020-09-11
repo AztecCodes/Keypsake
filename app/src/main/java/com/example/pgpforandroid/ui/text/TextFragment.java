@@ -39,7 +39,7 @@ import java.util.Vector;
  * @author Mattia Trottmann
  * @version 1.0
  * @date 10.07.2020
- * Fragment zur Verschlüsselung und Entschlüsselung von Nachrichten.
+ * Fragment to encrypt and decrypt messages
  */
 public class TextFragment extends Fragment {
 
@@ -112,7 +112,7 @@ public class TextFragment extends Fragment {
 
 
         /*
-         * Button zur Verschlüsselung von Nachrichten
+         * Button Listener to decrypt messages
          */
         encButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -144,7 +144,7 @@ public class TextFragment extends Fragment {
         });
 
         /*
-         * Button zur Entschlüsselung von Nachrichten
+         * Button Listener to encrypt messages
          */
         decButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -160,6 +160,10 @@ public class TextFragment extends Fragment {
             }
         });
 
+        /*
+         * Checks if selected Key Pair has private Key
+         *
+         */
         keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
@@ -218,7 +222,7 @@ public class TextFragment extends Fragment {
     }
 
     /**
-     * Erstellt Passwortabfrage
+     * Creates password dialogue
      */
     private void showPassDialog() {
         one = new EditText(getContext());
@@ -268,7 +272,7 @@ public class TextFragment extends Fragment {
     }
 
     /**
-     * Füllt Spinner mit Schlüsselwerten
+     * Fills spinner with data
      */
     private void fillSpinner() {
 
