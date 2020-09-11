@@ -29,7 +29,9 @@ import com.example.pgpforandroid.R;
 public class ImportFragment extends Fragment {
 
     //Variablen
+    private static final int READ_REQUEST_CODE = 12;
     private Button buttonQR;
+    private Button buttonFile;
     private MenuItem copyClip;
 
     /**
@@ -56,6 +58,7 @@ public class ImportFragment extends Fragment {
         setHasOptionsMenu(true);
 
         buttonQR = root.findViewById(R.id.buttonQR);
+        buttonFile = root.findViewById(R.id.chooseFile);
 
         return root;
     }
@@ -86,7 +89,40 @@ public class ImportFragment extends Fragment {
             }
         });
 
+        buttonFile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                performFileSearch();
+
+
+            }
+        });
+
+}
+
+
+    public void performFileSearch() {
+
+        // ACTION_OPEN_DOCUMENT is the intent to choose a file via the system's file
+        // browser.
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+
+        // Filter to only show results that can be "opened", such as a
+        // file (as opposed to a list of contacts or timezones)
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+
+        // Filter to show only images, using the image MIME data type.
+        // If one wanted to search for ogg vorbis files, the type would be "audio/ogg".
+        // To search for all documents available via installed storage providers,
+        // it would be "*/*".
+        intent.setType("*/*");
+
+        startActivityForResult(intent, READ_REQUEST_CODE);
+
+
     }
+
+
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
