@@ -24,7 +24,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
@@ -38,19 +37,12 @@ import com.didisoft.pgp.exceptions.NoPrivateKeyFoundException;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.helper.FileChooser;
 
-
-import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Vector;
-import java.util.stream.Collectors;
-
-import static android.app.Activity.RESULT_OK;
 
 /**
  * @author AztecCodes
@@ -60,11 +52,13 @@ import static android.app.Activity.RESULT_OK;
  */
 public class FileFragment extends Fragment{
 
-    private static final int REQUEST_DIRECTORY = 15;
-    private static final int FILE_REQUEST_CODE =  22;
+
     //Variablen
     private final int REQUEST_CODE = 1;
     private static final int READ_REQUEST_CODE = 21;
+    private static final int REQUEST_DIRECTORY = 15;
+    private static final int FILE_REQUEST_CODE =  22;
+
     private Spinner keySelect;
     private KeyStore keyStore;
     private String folderPath;
@@ -110,16 +104,12 @@ public class FileFragment extends Fragment{
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_file, container, false);
 
-
-
         keySelect = root.findViewById(R.id.fileKeySpinner);
         encButton = root.findViewById(R.id.fileButtonEnc);
         decButton = root.findViewById(R.id.fileButtenDec);
         expButton = root.findViewById(R.id.fileExplorer);
 
-
-
-        mDirectoryTextView = (TextView) root.findViewById(R.id.textDirectory);
+        mDirectoryTextView = root.findViewById(R.id.textDirectory);
 
         //   passwordField = root.findViewById(R.id.filePassword);
 
@@ -127,8 +117,6 @@ public class FileFragment extends Fragment{
         decButton.setEnabled(false);
 
         setHasOptionsMenu(true);
-
-
 
         return root;
     }
@@ -157,24 +145,10 @@ public class FileFragment extends Fragment{
         }
     }
 
-    /**
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        Uri uri = data.getData();
-        folderPath = uri.getPath();
-        System.out.println(folderPath);
-    } /*
-
-    /**
-     * Activity Listener
-     * @param savedInstanceState Instanz
-     */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         FileViewModel mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
-
 
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
@@ -186,7 +160,7 @@ public class FileFragment extends Fragment{
 
 
         /*
-         * Button zur Verschlüsselung von Dateien
+         * Button to encrypt files
          */
         encButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -214,7 +188,7 @@ public class FileFragment extends Fragment{
 
 
         /*
-         * Button zur Entschlüsselung von Dateien
+         * Button to decrypt files
          */
         decButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -243,19 +217,13 @@ public class FileFragment extends Fragment{
         });
 
         /*
-         * Öffnet File-Explorer
+         * Opens File-Explorer
          */
         expButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
-                // Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                // intent.addCategory(Intent.CATEGORY_OPENABLE);
-                // intent.setType("*/*");
-                // startActivityForResult(intent, REQUEST_CODE);
-
                 performFileSearch();
-
 
             }
         });
@@ -290,6 +258,9 @@ public class FileFragment extends Fragment{
         }
     }
 
+    /**
+     * Opens file explorer and user can select file to encrypt/decrypt
+     */
     public void performFileSearch() {
         Intent fileintent = new Intent(Intent.ACTION_GET_CONTENT);
         fileintent.setType("*/*");
@@ -300,24 +271,9 @@ public class FileFragment extends Fragment{
         }
     }
 
-    /*
-    public void chooseDirectory(){
-
-        final Intent chooserIntent = new Intent(getContext(), DirectoryChooserActivity.class);
-
-        final DirectoryChooserConfig config = DirectoryChooserConfig.builder()
-                .newDirectoryName("DialogSample")
-                .allowNewDirectoryNameModification(true)
-                .allowReadOnlyDirectory(true)
-                .build();
-
-        chooserIntent.putExtra(DirectoryChooserActivity.EXTRA_CONFIG, config);
-
-        // REQUEST_DIRECTORY is a constant integer to identify the request, e.g. 0
-        startActivityForResult(chooserIntent, REQUEST_DIRECTORY);
-    } */
-
-
+    /**
+     * Checks conditions for button visibility
+     */
     public void checkKeyStatus(){
 
         KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
@@ -341,6 +297,11 @@ public class FileFragment extends Fragment{
 
     }
 
+    /**
+     * Gives back the Email of a Key
+     * @param selectSpinner Spinner with Keys
+     * @return Email of selected Key
+     */
     public String giveIDSpinner(Spinner selectSpinner){
         String string = selectSpinner.getSelectedItem().toString();
         String[] parts = string.split("<");
