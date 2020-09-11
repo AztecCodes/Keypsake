@@ -169,7 +169,6 @@ public class ImportFragment extends Fragment {
                     }
 
                        // System.out.println(Environment.getRootDirectory().getAbsolutePath());
-                       //  writeFileOnInternalStorage(getContext(), temppubkey.asc, String );
 
                     try {
                         brTest = new BufferedReader(new FileReader(FileChooser.getPath(getContext(), selectedFile)));
