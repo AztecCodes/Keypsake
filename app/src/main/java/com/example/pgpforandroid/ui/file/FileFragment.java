@@ -34,6 +34,7 @@ import com.didisoft.pgp.KeyPairInformation;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
+import com.didisoft.pgp.exceptions.NoPrivateKeyFoundException;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.helper.FileChooser;
 
@@ -44,6 +45,7 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Vector;
 import java.util.stream.Collectors;
@@ -354,24 +356,49 @@ public class FileFragment extends Fragment{
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         String editTextInput = one.getText().toString();
-                        Log.d("onclick", "editext value is: " + editTextInput);
+                        Log.d("onclick", "Password value is: " + editTextInput);
                         pw = editTextInput;
 
-                        String part2 = giveIDSpinner(keySelect);
+                        String userID = giveIDSpinner(keySelect);
                         lib = new PGPLib();
+                        String tempName = "/temp_private_key.asc";
 
-                        /*
                         try {
-                           // lib.decryptFile(folderPath, keyStore, part2, folderPath + ".pgp", false, false);
-                            Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-
-                        } catch (PGPException e) {
-                            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                            keyStore.getKey(userID).exportPrivateKey(getActivity().getCacheDir() + tempName, true);
+                        } catch (NoPrivateKeyFoundException e) {
                             e.printStackTrace();
                         } catch (IOException e) {
-                            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getActivity(), "Export of Private Key failed", Toast.LENGTH_LONG).show();
+
                             e.printStackTrace();
-                        } */
+                        }
+                        String tempPrivKey = getActivity().getCacheDir() + tempName;
+
+                        try {
+
+                            if((keyStore.getKey(userID).checkPassword(pw))) {
+
+                                try {
+                                    System.out.println(selectedFilePath + " | " +  tempPrivKey + " | " + pw);
+                                    lib.decryptFile(selectedFilePath, tempPrivKey, pw, selectedFilePath + ".txt");
+                                    Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
+
+                                } catch (PGPException e) {
+                                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_LONG).show();
+                                    e.printStackTrace();
+                                } catch (IOException e) {
+                                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_LONG).show();
+                                    e.printStackTrace();
+                                }
+                            }
+                            else {
+                                Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_LONG).show();
+                            }
+
+                        } catch (NoPrivateKeyFoundException e) {
+                            Toast.makeText(getActivity(), "No Private Key Found", Toast.LENGTH_LONG).show();
+                            e.printStackTrace();
+                        }
 
                     }
                 })

@@ -68,6 +68,8 @@
     <string name="file_button">Open Explorer</string>
     <string name="file_encbutton">Encrypt</string>
     <string name="file_decbutton">Decrypt</string>
+    <string name="file_path">File Path</string>
+
 
     <!-- For SignFragment -->
     <string name="sign_title">Choose Type</string>
