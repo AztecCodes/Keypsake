@@ -11,6 +11,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -25,6 +26,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.didisoft.pgp.HashAlgorithm;
+import com.didisoft.pgp.KeyPairInformation;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
@@ -150,6 +152,7 @@ public class SignFragment extends Fragment {
                 fileButton.setEnabled(true);
                 chooseFile.setEnabled(false);
 
+                checkKeyStatus();
             }
         });
 
@@ -167,7 +170,7 @@ public class SignFragment extends Fragment {
                 signText.setEnabled(true);
                 chooseFile.setEnabled(true);
 
-
+                checkKeyStatus();
             }
         });
 
@@ -212,7 +215,47 @@ public class SignFragment extends Fragment {
 
             }
         });
+
+        /*
+         * Checks if selected Key Pair has private Key
+         *
+         */
+        keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
+                checkKeyStatus();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parentView) {
+                return;
+            }
+
+        });
     }
+
+    public void checkKeyStatus() {
+
+        KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
+
+        if(!fileButton.isEnabled() || !textButton.isEnabled()) {
+            if (selectedTemp.hasPrivateKey()) {
+                signButton.setEnabled(true);
+            } else {
+                signButton.setEnabled(false);
+            }
+        }
+    }
+
+    public String giveIDSpinner(Spinner selectSpinner){
+        String string = selectSpinner.getSelectedItem().toString();
+        String[] parts = string.split("<");
+        String part2 = parts[1]; // 034556
+        part2 = part2.substring(0, part2.length() - 1);
+
+        return part2;
+    }
+
 
     /**
      * Fills spinner with data
@@ -281,6 +324,8 @@ public class SignFragment extends Fragment {
             return "ERROR";
         }
     }
+
+
 
     /**
      * Method to verify messages
