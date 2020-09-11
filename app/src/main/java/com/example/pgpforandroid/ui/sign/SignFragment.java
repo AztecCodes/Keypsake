@@ -234,6 +234,9 @@ public class SignFragment extends Fragment {
         });
     }
 
+    /**
+     * Checks if Key Pair has private key and disables/enables sign button
+     */
     public void checkKeyStatus() {
 
         KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
@@ -247,6 +250,11 @@ public class SignFragment extends Fragment {
         }
     }
 
+    /**
+     * Gets the Email of the Key
+     * @param selectSpinner Spinner with Key Data
+     * @return Email of selected key
+     */
     public String giveIDSpinner(Spinner selectSpinner){
         String string = selectSpinner.getSelectedItem().toString();
         String[] parts = string.split("<");
@@ -309,6 +317,7 @@ public class SignFragment extends Fragment {
         String[] parts = string.split("<");
         String part4 = parts[1];
         part4 = part4.substring(0, part4.length() - 1);
+
         PGPLib lib = new PGPLib();
 
         try {

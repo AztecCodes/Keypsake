@@ -56,12 +56,14 @@ public class BackupFragment extends Fragment {
 
     //Variablen
 
-    private static final int FILE_REQUEST_CODE = 50;
+    private static final int BACKUP_REQUEST_CODE = 50;
 
     private Spinner backupSpinner;
     private KeyStore keyStore;
 
     private OutputStream output;
+    private Button qrButton;
+    private Button exportButton;
 
     private EditText one;
     private ImageView qrImage;
@@ -83,8 +85,11 @@ public class BackupFragment extends Fragment {
         BackupViewModel backupViewModel = ViewModelProviders.of(this).get(BackupViewModel.class);
         View root = inflater.inflate(R.layout.fragment_backup, container, false);
         TextView textView = root.findViewById(R.id.backupTitle);
+
         qrImage = root.findViewById(R.id.keyQRCode);
-        final Button qrButton = root.findViewById(R.id.buttonBackupShare);
+        qrButton = root.findViewById(R.id.buttonBackupShare);
+        exportButton = root.findViewById(R.id.buttonBackupExport);
+
 
         qrImage.setVisibility(View.GONE);
         setHasOptionsMenu(true);
@@ -123,7 +128,7 @@ public class BackupFragment extends Fragment {
             }
         });
 
-        // Button zeigt QR-Code an
+        // Button opens Camera to scan QR-Code
         qrButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -173,7 +178,28 @@ public class BackupFragment extends Fragment {
             }
         });
 
+        // Button exports public key to file
+        exportButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+            chooseDirectory();
+
+            }
+        });
+
         return root;
+    }
+
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == BACKUP_REQUEST_CODE) {
+
+
+        }
     }
 
 
@@ -222,7 +248,7 @@ public class BackupFragment extends Fragment {
     public void chooseDirectory(){
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         i.addCategory(Intent.CATEGORY_DEFAULT);
-        startActivityForResult(Intent.createChooser(i, "Choose directory"), FILE_REQUEST_CODE);
+        startActivityForResult(Intent.createChooser(i, "Choose directory"), BACKUP_REQUEST_CODE);
     }
 
     /**

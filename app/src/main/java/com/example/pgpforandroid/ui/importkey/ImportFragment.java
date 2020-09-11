@@ -1,11 +1,9 @@
 package com.example.pgpforandroid.ui.importkey;
 
 import android.content.ActivityNotFoundException;
-import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -30,15 +28,11 @@ import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.helper.FileChooser;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
 import java.util.stream.Collectors;
 
 import static android.app.Activity.RESULT_OK;
@@ -108,7 +102,7 @@ public class ImportFragment extends Fragment {
         ImportViewModel mViewModel = ViewModelProviders.of(this).get(ImportViewModel.class);
 
         /*
-         * Button zeigt QR-Code an
+         * Button generates QR-Code and shows it
          */
         buttonQR.setOnClickListener(new View.OnClickListener() {
             private static final int REQUEST_IMAGE_CAPTURE = 1;
@@ -131,6 +125,9 @@ public class ImportFragment extends Fragment {
 
 }
 
+    /**
+     * Opens File Explorer and allows the user to select a file
+     */
     public void performFileSearch() {
         Intent fileintent = new Intent(Intent.ACTION_GET_CONTENT);
         fileintent.setType("*/*");
@@ -152,9 +149,6 @@ public class ImportFragment extends Fragment {
                 if (resultCode == RESULT_OK) {
 
                      selectedFile = data.getData();
-                //    File file = new File(selectedFile.getPath());
-
-
 
                     try {
 
@@ -167,8 +161,6 @@ public class ImportFragment extends Fragment {
                         Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
                         e.printStackTrace();
                     }
-
-                       // System.out.println(Environment.getRootDirectory().getAbsolutePath());
 
                     try {
                         brTest = new BufferedReader(new FileReader(FileChooser.getPath(getContext(), selectedFile)));
@@ -215,6 +207,11 @@ public class ImportFragment extends Fragment {
 
     }
 
+    /**
+     * Imports Public Key from File
+     * @param store General KeyStorage
+     * @param data The data to import
+     */
     public void importPubKey(KeyStore store, InputStream data){
         try {
             store.importPublicKey(data);
@@ -231,6 +228,11 @@ public class ImportFragment extends Fragment {
         }
     }
 
+    /**
+     * Imports Private Key from File
+     * @param store General KeyStorage
+     * @param data The data to import
+     */
     public void importPrivKey(KeyStore store, InputStream data){
         try {
             store.importPrivateKey(data);
@@ -245,6 +247,11 @@ public class ImportFragment extends Fragment {
         }
     }
 
+    /**
+     * Imports Key Pair from File
+     * @param store General KeyStorage
+     * @param data The data to import
+     */
     public void importKeyPair(KeyStore store, InputStream data){
         try {
             store.importKeyRing(data);

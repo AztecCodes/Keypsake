@@ -83,7 +83,7 @@ public class EncryptFragment extends Fragment {
         });
 
         /*
-         * Listener für Sign-Button
+         * Listener for Sign-Button
          */
         buttonSign.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -120,7 +120,5 @@ public class EncryptFragment extends Fragment {
                 return super.onOptionsItemSelected(item);
         }
     }
-
-
 
 }
