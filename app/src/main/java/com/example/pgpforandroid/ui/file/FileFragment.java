@@ -380,7 +380,7 @@ public class FileFragment extends Fragment{
 
                                 try {
                                     System.out.println(selectedFilePath + " | " +  tempPrivKey + " | " + pw);
-                                    lib.decryptFile(selectedFilePath, tempPrivKey, pw, selectedFilePath + ".txt");
+                                    lib.decryptFile(selectedFilePath, tempPrivKey, pw, selectedFilePath.substring(0, selectedFilePath.length() - 4));
                                     Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
 
                                 } catch (PGPException e) {
