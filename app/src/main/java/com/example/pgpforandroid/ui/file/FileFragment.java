@@ -1,8 +1,11 @@
 package com.example.pgpforandroid.ui.file;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -12,6 +15,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -36,7 +40,7 @@ import java.util.Vector;
  * @author AztecCodes
  * @version 1.0
  * @date 10.07.2020
- * Fragment zur Bearbeitung von Dateien
+ * Fragment to handle files
  */
 public class FileFragment extends Fragment {
 
@@ -45,15 +49,18 @@ public class FileFragment extends Fragment {
     private Spinner keySelect;
     private KeyStore keyStore;
     private String folderPath;
+    private String pw;
     private PGPLib lib;
     private Button encButton;
     private Button decButton;
     private Button expButton;
     private MenuItem copyClip;
+    private EditText one;
+    private EditText passwordField;
 
     /**
      * FileFragment
-     * @return Instanz
+     * @return Instance
      */
     public static FileFragment newInstance() {
         return new FileFragment();
@@ -82,6 +89,8 @@ public class FileFragment extends Fragment {
         encButton = root.findViewById(R.id.fileButtonEnc);
         decButton = root.findViewById(R.id.fileButtenDec);
         expButton = root.findViewById(R.id.fileExplorer);
+        passwordField = root.findViewById(R.id.filePassword);
+
         setHasOptionsMenu(true);
 
 
@@ -180,24 +189,7 @@ public class FileFragment extends Fragment {
         decButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String string = keySelect.getSelectedItem().toString();
-                String[] parts = string.split("<");
-                String part2 = parts[1]; // 034556
-                part2 = part2.substring(0, part2.length() - 1);
-                lib = new PGPLib();
-
-                /*
-                try {
-                   // lib.decryptFile(folderPath, keyStore, part2, folderPath + ".pgp", false, false);
-                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-
-                } catch (PGPException e) {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                } */
+                showPassDialog();
 
             }
         });
@@ -210,15 +202,7 @@ public class FileFragment extends Fragment {
         keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
-                KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
-
-                if(selectedTemp.hasPrivateKey()){
-                    decButton.setEnabled(true);
-                }
-
-                else{
-                    decButton.setEnabled(false);
-                }
+               checkKeyStatus();
             }
 
             @Override
@@ -230,6 +214,27 @@ public class FileFragment extends Fragment {
 
     }
 
+
+
+    public void checkKeyStatus(){
+
+        KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
+
+        if(selectedTemp.hasPrivateKey()){
+
+            decButton.setEnabled(true);
+            passwordField.setEnabled(false);
+            passwordField.setHint("Password");
+
+        }
+
+        else{
+            decButton.setEnabled(false);
+            passwordField.setEnabled(false);
+            passwordField.setHint("No Private Key");
+        }
+    }
+
     public String giveIDSpinner(Spinner selectSpinner){
         String string = selectSpinner.getSelectedItem().toString();
         String[] parts = string.split("<");
@@ -237,6 +242,46 @@ public class FileFragment extends Fragment {
         part2 = part2.substring(0, part2.length() - 1);
 
         return part2;
+    }
+
+
+    /**
+     * Creates Password Dialogue
+     */
+    private void showPassDialog() {
+        one = new EditText(getContext());
+        AlertDialog dialog = new AlertDialog.Builder(getContext())
+                .setTitle("Verify")
+                .setMessage("Enter your Password")
+                .setView(one)
+                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        String editTextInput = one.getText().toString();
+                        Log.d("onclick", "editext value is: " + editTextInput);
+                        pw = editTextInput;
+
+                        String part2 = giveIDSpinner(keySelect);
+                        lib = new PGPLib();
+
+                        /*
+                        try {
+                           // lib.decryptFile(folderPath, keyStore, part2, folderPath + ".pgp", false, false);
+                            Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+
+                        } catch (PGPException e) {
+                            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                            e.printStackTrace();
+                        } catch (IOException e) {
+                            Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
+                            e.printStackTrace();
+                        } */
+
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.show();
     }
 
 
@@ -255,6 +300,7 @@ public class FileFragment extends Fragment {
                     android.R.layout.simple_spinner_item, keys);
 
             keySelect.setAdapter(adapterKeySelect);
+            checkKeyStatus();
         }
     }
 

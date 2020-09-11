@@ -38,7 +38,7 @@ import java.util.Vector;
  * @author AztecCodes
  * @version 1.0
  * @date 10.07.2020
- * Fragment zur Signierung von Nachrichten und Dateien.
+ * Fragment to Sign/Verify
  */
 public class SignFragment extends Fragment {
 
@@ -57,8 +57,8 @@ public class SignFragment extends Fragment {
 
 
     /**
-     * Gibt Instanz zurück
-     * @return Instanz
+     * Returns instance
+     * @return Instance
      */
     public static SignFragment newInstance() {
         return new SignFragment();
@@ -68,7 +68,7 @@ public class SignFragment extends Fragment {
      * View Listener
      * @param inflater Inflater
      * @param container Container
-     * @param savedInstanceState Instanz
+     * @param savedInstanceState Instance
      * @return View
      */
     @Override
@@ -128,7 +128,7 @@ public class SignFragment extends Fragment {
 
     /**
      * ActivityListener
-     * @param savedInstanceState Instanz
+     * @param savedInstanceState Instance
      */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
@@ -137,7 +137,7 @@ public class SignFragment extends Fragment {
         SignViewModel mViewModel = ViewModelProviders.of(this).get(SignViewModel.class);
 
         /*
-         * Button schaltet Textfeld frei
+         * Button unlocks text field
          */
         textButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -154,7 +154,7 @@ public class SignFragment extends Fragment {
         });
 
         /*
-         * Schaltet Dateifeld frei
+         * Button unlocks file explorer
          */
         fileButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -172,7 +172,7 @@ public class SignFragment extends Fragment {
         });
 
         /*
-         * Button zur Signierung
+         * Button to sign
          */
         signButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -188,7 +188,7 @@ public class SignFragment extends Fragment {
         });
 
         /*
-         * Button zur Verifizierung
+         * Button to verify
          */
         verifyButton.setOnClickListener(new View.OnClickListener() {
             @SuppressLint("SetTextI18n")
@@ -215,7 +215,7 @@ public class SignFragment extends Fragment {
     }
 
     /**
-     * Füllt Spinner mit Schlüsselwerten
+     * Fills spinner with data
      */
     private void fillSpinner() {
 
@@ -233,7 +233,7 @@ public class SignFragment extends Fragment {
     }
 
     /**
-     * Erstellt Passwortdialog
+     * Creates password dialogue
      */
     private void showPassDialog() {
         one = new EditText(getContext());
@@ -258,9 +258,9 @@ public class SignFragment extends Fragment {
     }
 
     /**
-     * Methode zur Signierung von Nachrichten
-     * @param string Zu signierende Nachricht
-     * @return Signierte Nachricht
+     * Method to sign messages
+     * @param string The message to sign
+     * @return The signed message
      */
     private String signMessage(String string) {
         String[] parts = string.split("<");
@@ -283,9 +283,9 @@ public class SignFragment extends Fragment {
     }
 
     /**
-     * Methode zur Verifizierung von signierten Nachrichten
-     * @param string Zu verifizierende Nachricht
-     * @return true/false ob Signierung erfolgreich war
+     * Method to verify messages
+     * @param string Message to verify
+     * @return true/false if verified
      */
     private boolean verifyMessage(String string) {
 

@@ -47,7 +47,7 @@ import static android.app.Activity.RESULT_OK;
  * @author AztecCodes
  * @version 1.0
  * @date 10.07.2020
- * Fragment zur Importierung von Schlüsselbunden
+ * Fragment for the import option of keys
  */
 public class ImportFragment extends Fragment {
 
@@ -74,7 +74,7 @@ public class ImportFragment extends Fragment {
      * View Listener
      * @param inflater Inflater
      * @param container Container
-     * @param savedInstanceState Instanz
+     * @param savedInstanceState Instance
      * @return View
      */
     @Override

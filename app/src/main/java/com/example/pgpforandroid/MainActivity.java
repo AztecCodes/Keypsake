@@ -27,7 +27,7 @@ import com.google.android.material.navigation.NavigationView;
  * @author AztecCodes
  * @version 1.0
  * @date 10.07.2020
- * Hauptsteuerelement
+ * MainActivity
  */
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
@@ -112,14 +112,15 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     /**
-     * Navigation | Ausgewähltes Feld
+     * Navigation | Selected field
      *
-     * @param item Objekt
-     * @return Navigationsobjekt
+     * @param item Object
+     * @return Navigationsobject
      */
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
-        // Erkennt welches Navigationsfeld benutzt wurde
+
+        // Knows which navigation field was selected
         int id = item.getItemId();
 
         ft = getSupportFragmentManager().beginTransaction();
@@ -172,7 +173,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }*/
 
     /**
-     * Navigiert auf anderes Feld
+     * Navigates on other field
      */
     private void setNavigationViewListener() {
         NavigationView navigationView = findViewById(R.id.nav_view);
@@ -180,9 +181,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     /**
-     * Fragt nach Zugriff auf externen Speicher
+     * Asks for access to external memory (if SD-Card is needed)
      *
-     * @throws Exception Allgemeiner Fehler
+     * @throws Exception Unspecific exception
      */
     public void requestPermissionForReadExternalStorage() {
         try {
