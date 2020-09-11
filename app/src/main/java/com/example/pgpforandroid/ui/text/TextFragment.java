@@ -61,9 +61,12 @@ public class TextFragment extends Fragment {
 
     private MenuItem copyClip;
 
+    private Button decButton;
+    private Button encButton;
+
     /**
-     * Neue Instanz
-     * @return Instanz
+     * New Instance
+     * @return Instance
      */
     public static TextFragment newInstance() {
         return new TextFragment();
@@ -73,7 +76,7 @@ public class TextFragment extends Fragment {
      * View-Listener
      * @param inflater Inflater
      * @param container Container
-     * @param savedInstanceState Instanz
+     * @param savedInstanceState Instance
      * @return View
      */
     @Override
@@ -96,15 +99,15 @@ public class TextFragment extends Fragment {
 
     /**
      * Activity-Listener
-     * @param savedInstanceState Instanz
+     * @param savedInstanceState Instance
      */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         TextViewModel mViewModel = ViewModelProviders.of(this).get(TextViewModel.class);
 
-        Button encButton = root.findViewById(R.id.buttonTextEncrypt);
-        final Button decButton = root.findViewById(R.id.buttonTextDecrypt);
+        encButton = root.findViewById(R.id.buttonTextEncrypt);
+        decButton = root.findViewById(R.id.buttonTextDecrypt);
 
         toEncrypt = root.findViewById(R.id.textTextfield);
 
@@ -167,15 +170,7 @@ public class TextFragment extends Fragment {
         keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
-                KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
-
-                if(selectedTemp.hasPrivateKey()){
-                    decButton.setEnabled(true);
-                }
-
-                else{
-                    decButton.setEnabled(false);
-                }
+             checkKeyStatus();
             }
 
             @Override
@@ -195,6 +190,22 @@ public class TextFragment extends Fragment {
 
         return part2;
     }
+
+
+    public void checkKeyStatus() {
+
+        KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
+
+        if(selectedTemp.hasPrivateKey()){
+            decButton.setEnabled(true);
+        }
+
+        else{
+            decButton.setEnabled(false);
+        }
+    }
+
+
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
@@ -288,6 +299,9 @@ public class TextFragment extends Fragment {
                     android.R.layout.simple_spinner_item, keys);
 
             keySelect.setAdapter(adapterKeySelect);
+
+            checkKeyStatus();
+
         }
     }
 

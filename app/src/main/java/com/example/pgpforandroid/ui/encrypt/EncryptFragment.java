@@ -24,19 +24,19 @@ import com.example.pgpforandroid.R;
  * @author Mattia Trottmann
  * @version 1.0
  * @date 10.07.2020
- * Verschlüsselungsfragment
+ * Fragment to select
  */
 public class EncryptFragment extends Fragment {
 
     private MenuItem copyClip;
 
     /**
-     * Erstellt das Sichtfenster
+     * Creates the view
      *
      * @param inflater Inflater
      * @param container Container
-     * @param savedInstanceState Instanz
-     * @return Die View
+     * @param savedInstanceState Instance
+     * @return The view
      */
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
@@ -57,7 +57,7 @@ public class EncryptFragment extends Fragment {
         });
 
         /*
-         * Listener für Verschlüsselungsknopf
+         * Listener for Encryption-Button
          */
         buttonEncrypt.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -70,7 +70,7 @@ public class EncryptFragment extends Fragment {
         });
 
         /*
-         * Listener für File-Knopf
+         * Listener for File-Button
          */
         buttonFile.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -83,7 +83,7 @@ public class EncryptFragment extends Fragment {
         });
 
         /*
-         * Listener für Signierknopf
+         * Listener für Sign-Button
          */
         buttonSign.setOnClickListener(new View.OnClickListener() {
             @Override

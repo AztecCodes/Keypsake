@@ -15,7 +15,7 @@ public class ListItem {
 
     /**
      * Name-Getter
-     * @return Gibt Namen zurück
+     * @return Returns name
      */
     public String getName() {
         return name;
@@ -23,23 +23,23 @@ public class ListItem {
 
     /**
      * Name-Setter
-     * @param name Gewollter Name
+     * @param name Sets name
      */
     public void setName(String name) {
         this.name = name;
     }
 
     /**
-     * Ortschaft-Getter
-     * @return Die Ortschaft
+     * Location-Getter
+     * @return location
      */
     public String getDesignation() {
         return designation;
     }
 
     /**
-     * Ortschaft-Setter
-     * @param designation Die gewollte Ortschaft
+     * location-Setter
+     * @param designation the wanted location
      */
     public void setDesignation(String designation) {
         this.designation = designation;
@@ -47,7 +47,7 @@ public class ListItem {
 
     /**
      * Location-Getter
-     * @return die Location
+     * @return the location
      */
     public String getLocation() {
         return location;
@@ -55,7 +55,7 @@ public class ListItem {
 
     /**
      * Location-Setter
-     * @param location Die gewollte Location
+     * @param location The wanted location
      */
     public void setLocation(String location) {
         this.location = location;

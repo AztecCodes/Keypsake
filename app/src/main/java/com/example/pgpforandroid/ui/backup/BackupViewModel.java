@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModel;
  * @author Mattia Trottmann
  * @version 1.0
  * @date 10.07.2020
- * ViewModel der Backup-Klasse
+ * ViewModel of the BackupClass
  */
 public class BackupViewModel extends ViewModel {
 
@@ -17,7 +17,7 @@ public class BackupViewModel extends ViewModel {
     private final MutableLiveData<String> mText;
 
     /**
-     * Konstruktor
+     * Constructor
      */
     public BackupViewModel() {
         mText = new MutableLiveData<>();

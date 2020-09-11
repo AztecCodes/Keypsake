@@ -23,7 +23,7 @@ import com.example.pgpforandroid.R;
  * @author Mattia Trottmann
  * @version 1.0
  * @date 26.08.2020
- * Fragment für die Einstellungen
+ * Fragment for the settings
  */
 
 public class SettingsFragment extends Fragment {

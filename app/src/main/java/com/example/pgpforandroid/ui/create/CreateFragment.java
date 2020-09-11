@@ -38,7 +38,7 @@ import static java.lang.Integer.parseInt;
  * @author Mattia Trottmann
  * @version 1.0
  * @date 10.07.2020
- * Methode zur Erstellung von Schlüsselpaaren
+ * Class to create key pairs
  */
 
 public class CreateFragment extends Fragment {
@@ -67,7 +67,7 @@ public class CreateFragment extends Fragment {
      * @param inflater Inflater
      * @param container Container
      * @param savedInstanceState View
-     * @return Die View
+     * @return The View
      */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable final ViewGroup container,
@@ -144,14 +144,14 @@ public class CreateFragment extends Fragment {
     /**
      * Activity-Listener
      *
-     * @param savedInstanceState Die Instanz
+     * @param savedInstanceState The Instance
      */
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         CreateViewModel mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
 
-        //Validiert die Eingabe der Daten im Formular wenn der Submit-Knopf gedrückt wird, Schlüssel wird generiert
+        //Validates the form entries of the user when button is pressed
         generateButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -214,7 +214,7 @@ public class CreateFragment extends Fragment {
 
 
     /**
-     * Generiert Schlüsselpaar
+     * Generates the Key Pair
      */
     public void doKeyGen() {
 
@@ -237,7 +237,7 @@ public class CreateFragment extends Fragment {
 
 
     /**
-     * Überprüft ob Email im richtigen Format ist
+     * Checks if Email is in the right format
      *
      * @param email Die Email
      * @return boolean true for valid false for invalid
@@ -251,7 +251,7 @@ public class CreateFragment extends Fragment {
 
 
     /**
-     * Validiert die Eingaben im Formular
+     * Validates User Data
      */
     public void validateForm() {
         userUserId = (nameEdit.getText().toString() + " " + "<" + emailEdit.getText().toString() + ">");
@@ -263,7 +263,7 @@ public class CreateFragment extends Fragment {
     }
 
     /**
-     * Konvertiert Bits
+     * Converts bits
      *
      * @param bit Ein Bit
      * @return Ergebnis
@@ -273,10 +273,10 @@ public class CreateFragment extends Fragment {
     }
 
     /**
-     * Errechnet die Angabe der Gültigkeit des Schlüsselpaars
+     * Calculates the expiration date of the key
      *
-     * @param exp Die Gültigkeit
-     * @return exp Die Gültigkeit des Schlüsselpaars
+     * @param exp The Expiration Date
+     * @return exp The Expiration Date of the Key Pair
      */
     public long getExpiration(String exp) {
 
@@ -297,11 +297,11 @@ public class CreateFragment extends Fragment {
     }
 
     /**
-     * Überprüft ob Feld leer ist
+     * Checks if the field is empty
      *
      * @param string Text
-     * @param field Eingabefeld
-     * @return true/false Wert
+     * @param field Entry
+     * @return true/false value
      */
     public boolean isEmpty(String string, EditText field) {
 

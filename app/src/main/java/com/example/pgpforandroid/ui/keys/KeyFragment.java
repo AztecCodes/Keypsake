@@ -38,7 +38,7 @@ import java.util.Vector;
  * @author Mattia Trottmann
  * @version 1.0
  * @date 10.07.2020
- * Fragment zur Verwaltung von Schlüsseln
+ * Fragment to manage key pairs
  */
 
 public class KeyFragment extends Fragment {
@@ -47,7 +47,7 @@ public class KeyFragment extends Fragment {
      * View Listener
      * @param inflater Inflater
      * @param container Container
-     * @param savedInstanceState Instanz
+     * @param savedInstanceState Instance
      * @return View
      */
 
@@ -75,7 +75,7 @@ public class KeyFragment extends Fragment {
         });
 
         /*
-         * Öffnet Formular zur Erstellung eines Schlüsselpaares
+         * Opens form to create new key pair
          */
         btnCreate.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -88,7 +88,7 @@ public class KeyFragment extends Fragment {
         });
 
         /*
-         * Öffnet Fragment zur Importierung von Schlüsseln
+         * Opens fragment to import keys
          */
         btnImport.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -149,10 +149,10 @@ public class KeyFragment extends Fragment {
     }
 
     /**
-     * Liest Schlüsseldaten aus und stellt diese dar
-     * @return Schlüsselpaare
-     * @throws IOException Input/Output-Fehler
-     * @throws PGPException PGP-Fehler
+     * Reads Key Data
+     * @return Key Pair
+     * @throws IOException Input/Output-Exception
+     * @throws PGPException PGP-Exception
      */
     private ArrayList getListData() throws IOException, PGPException {
         ArrayList<ListItem> results = new ArrayList<>();
@@ -181,10 +181,10 @@ public class KeyFragment extends Fragment {
 
 
     /**
-     * Teilt User-ID in Name und Email auf
-     * @param name Die UserID
-     * @param oneortwo boolean Email oder Name
-     * @return Name oder Email-Adresse
+     * Splits Email and UserID
+     * @param name The UserID
+     * @param oneortwo boolean email or name
+     * @return Name or email address
      */
     private String splitName(String name, boolean oneortwo) {
         String[] parts = name.split("<");
