@@ -2,6 +2,7 @@ package com.example.pgpforandroid.ui.backup;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.util.Log;
@@ -54,6 +55,9 @@ import static android.content.ContentValues.TAG;
 public class BackupFragment extends Fragment {
 
     //Variablen
+
+    private static final int FILE_REQUEST_CODE = 50;
+
     private Spinner backupSpinner;
     private KeyStore keyStore;
 
@@ -213,6 +217,12 @@ public class BackupFragment extends Fragment {
 
             backupSpinner.setAdapter(adapterKeySelect);
         }
+    }
+
+    public void chooseDirectory(){
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addCategory(Intent.CATEGORY_DEFAULT);
+        startActivityForResult(Intent.createChooser(i, "Choose directory"), FILE_REQUEST_CODE);
     }
 
     /**
