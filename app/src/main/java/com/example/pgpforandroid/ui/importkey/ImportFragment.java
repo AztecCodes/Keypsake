@@ -1,8 +1,13 @@
 package com.example.pgpforandroid.ui.importkey;
 
+import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.provider.MediaStore;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -10,6 +15,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,7 +24,19 @@ import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
+import com.didisoft.pgp.KeyStore;
+import com.didisoft.pgp.PGPException;
 import com.example.pgpforandroid.R;
+import com.example.pgpforandroid.helper.FileChooser;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStream;
+
+import static android.app.Activity.RESULT_OK;
 
 /**
  * @author AztecCodes
@@ -33,6 +51,8 @@ public class ImportFragment extends Fragment {
     private Button buttonQR;
     private Button buttonFile;
     private MenuItem copyClip;
+    private KeyStore keyStore;
+    private InputStream keyStream;
 
     /**
      * Konstruktor
@@ -57,8 +77,17 @@ public class ImportFragment extends Fragment {
 
         setHasOptionsMenu(true);
 
+
+        try {
+            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
+        } catch (IOException | PGPException e) {
+            e.printStackTrace();
+        }
+
         buttonQR = root.findViewById(R.id.buttonQR);
         buttonFile = root.findViewById(R.id.chooseFile);
+
+
 
         return root;
     }
@@ -93,36 +122,87 @@ public class ImportFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 performFileSearch();
-
-
             }
         });
 
 }
 
 
+
+
     public void performFileSearch() {
+        Intent fileintent = new Intent(Intent.ACTION_GET_CONTENT);
+        fileintent.setType("*/*");
+        try {
+            startActivityForResult(fileintent, READ_REQUEST_CODE);
+        } catch (ActivityNotFoundException e) {
+            Log.e("tag", "No activity can handle picking a file. Showing alternatives.");
+        }
+    }
 
-        // ACTION_OPEN_DOCUMENT is the intent to choose a file via the system's file
-        // browser.
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        // TODO Fix no activity available
 
-        // Filter to only show results that can be "opened", such as a
-        // file (as opposed to a list of contacts or timezones)
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        if (data == null)
+        return;
 
-        // Filter to show only images, using the image MIME data type.
-        // If one wanted to search for ogg vorbis files, the type would be "audio/ogg".
-        // To search for all documents available via installed storage providers,
-        // it would be "*/*".
-        intent.setType("*/*");
+        switch (requestCode) {
+            case READ_REQUEST_CODE:
+                if (resultCode == RESULT_OK) {
 
-        startActivityForResult(intent, READ_REQUEST_CODE);
+                    Uri selectedFile = data.getData();
+                //    File file = new File(selectedFile.getPath());
 
+                    try {
+                        keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
+                    } catch (FileNotFoundException e) {
+                        System.out.println("Stream fail" + keyStream.toString());
+                        e.printStackTrace();
+                    }
+
+                    try {
+
+                       // System.out.println(Environment.getRootDirectory().getAbsolutePath());
+
+                    //    writeFileOnInternalStorage(getContext(), temppubkey.asc, String );
+                        keyStore.importPublicKey(keyStream);
+                        Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_SHORT).show();
+
+                    }
+
+                    catch (IOException e) {
+
+                        Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
+
+                        e.printStackTrace();
+
+                    }
+
+                    catch (PGPException e) {
+
+                        Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
+
+                        e.printStackTrace();
+                    }
+                }
+        }
 
     }
 
 
+
+    public void writeFileOnInternalStorage(Context mcoContext, String sFileName, String sBody){
+
+        try {
+            File gpxfile = new File(mcoContext.toString(), sFileName);
+            FileWriter writer = new FileWriter(gpxfile);
+            writer.append(sBody);
+            writer.flush();
+            writer.close();
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+    }
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {

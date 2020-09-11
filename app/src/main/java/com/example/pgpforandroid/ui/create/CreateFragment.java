@@ -213,7 +213,6 @@ public class CreateFragment extends Fragment {
     }
 
 
-
     /**
      * Generiert Schlüsselpaar
      */
@@ -227,11 +226,13 @@ public class CreateFragment extends Fragment {
             NavController navController = Navigation.findNavController(getView());
             navController.navigate(R.id.actionFragmentKeys);
 
+        }
 
-        } catch (PGPException e) {
-            System.out.println("Couldn't generate key :(");
+        catch (PGPException e) {
+        //    System.out.println("Key generation failed");
             e.printStackTrace();
         }
+
     }
 
 
@@ -258,7 +259,7 @@ public class CreateFragment extends Fragment {
         userKeySize = bitConverter(keySize.getSelectedItem().toString());
         userKeyExpiration = getExpiration(keyExp.getSelectedItem().toString());
 
-        System.out.println(userKeyExpiration);
+       // System.out.println(userKeyExpiration);
     }
 
     /**
