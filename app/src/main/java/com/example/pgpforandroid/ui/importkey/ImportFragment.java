@@ -37,6 +37,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UnsupportedEncodingException;
 import java.util.stream.Collectors;
 
 import static android.app.Activity.RESULT_OK;
@@ -56,8 +58,9 @@ public class ImportFragment extends Fragment {
     private MenuItem copyClip;
     private KeyStore keyStore;
     private InputStream keyStream;
-    private  Uri selectedFile;
+    private Uri selectedFile;
     private BufferedReader brTest;
+    private InputStream dataStream;
 
     /**
      * Konstruktor
@@ -151,12 +154,15 @@ public class ImportFragment extends Fragment {
                      selectedFile = data.getData();
                 //    File file = new File(selectedFile.getPath());
 
-                    /**
-                     * Gets real file path
-                     */
+
+
                     try {
+
+                        dataStream = getContext().getContentResolver().openInputStream(data.getData());
                         keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
-                    } catch (FileNotFoundException e) {
+                    }
+
+                    catch (FileNotFoundException e) {
 
                         Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
                         e.printStackTrace();
@@ -167,9 +173,7 @@ public class ImportFragment extends Fragment {
 
                     try {
                         brTest = new BufferedReader(new FileReader(FileChooser.getPath(getContext(), selectedFile)));
-
                     } catch (FileNotFoundException e) {
-                        Toast.makeText(getActivity(), "File not readable", Toast.LENGTH_LONG).show();
                         e.printStackTrace();
                     }
 
@@ -182,15 +186,14 @@ public class ImportFragment extends Fragment {
                             System.out.println("This is a PUBLIC KEY");
 
                           //  keyStore.importPublicKey(keyStream);
-                            importPubKey(keyStore, keyStream);
-                            Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
+                            importPubKey(keyStore, dataStream);
 
                         }
 
                         //Imports Private Key
                         else if(text.matches(".*PRIVATE KEY.*")){
 
-                            importPrivKey(keyStore, keyStream);
+                            importPrivKey(keyStore, dataStream);
                             System.out.println("This is a PRIVATE KEY");
 
                         }
@@ -198,7 +201,7 @@ public class ImportFragment extends Fragment {
                         //Imports Key Pair
                         else if(text.matches(".*PRIVATE KEY.*") && text.matches(".*PUBLIC KEY.*")){
 
-                            importKeyPair(keyStore, keyStream);
+                            importKeyPair(keyStore, dataStream);
                             System.out.println("This is a Key Pair");
 
                         }
@@ -207,7 +210,7 @@ public class ImportFragment extends Fragment {
                         else{
                             Toast.makeText(getActivity(), "No Key Data found", Toast.LENGTH_SHORT).show();
                         }
-                        
+
                 }
         }
 
@@ -216,6 +219,8 @@ public class ImportFragment extends Fragment {
     public void importPubKey(KeyStore store, InputStream data){
         try {
             store.importPublicKey(data);
+            Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
+
         } catch (IOException e) {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
 
@@ -230,6 +235,8 @@ public class ImportFragment extends Fragment {
     public void importPrivKey(KeyStore store, InputStream data){
         try {
             store.importPrivateKey(data);
+            Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
+
         } catch (IOException e) {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
             e.printStackTrace();
@@ -242,6 +249,8 @@ public class ImportFragment extends Fragment {
     public void importKeyPair(KeyStore store, InputStream data){
         try {
             store.importKeyRing(data);
+            Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
+
         } catch (IOException e) {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
             e.printStackTrace();
