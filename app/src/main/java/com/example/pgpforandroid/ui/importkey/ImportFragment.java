@@ -53,6 +53,7 @@ public class ImportFragment extends Fragment {
     private MenuItem copyClip;
     private KeyStore keyStore;
     private InputStream keyStream;
+    private  Uri selectedFile;
 
     /**
      * Konstruktor
@@ -87,12 +88,8 @@ public class ImportFragment extends Fragment {
         buttonQR = root.findViewById(R.id.buttonQR);
         buttonFile = root.findViewById(R.id.chooseFile);
 
-
-
         return root;
     }
-
-
 
     /*
      * Activity Listener
@@ -127,9 +124,6 @@ public class ImportFragment extends Fragment {
 
 }
 
-
-
-
     public void performFileSearch() {
         Intent fileintent = new Intent(Intent.ACTION_GET_CONTENT);
         fileintent.setType("*/*");
@@ -150,20 +144,20 @@ public class ImportFragment extends Fragment {
             case READ_REQUEST_CODE:
                 if (resultCode == RESULT_OK) {
 
-                    Uri selectedFile = data.getData();
+                     selectedFile = data.getData();
                 //    File file = new File(selectedFile.getPath());
 
                     try {
                         keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
                     } catch (FileNotFoundException e) {
-                        System.out.println("Stream fail" + keyStream.toString());
+
+                        Toast.makeText(getActivity(), "File not found", Toast.LENGTH_SHORT).show();
                         e.printStackTrace();
                     }
 
                     try {
 
                        // System.out.println(Environment.getRootDirectory().getAbsolutePath());
-
                     //    writeFileOnInternalStorage(getContext(), temppubkey.asc, String );
                         keyStore.importPublicKey(keyStream);
                         Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_SHORT).show();
@@ -188,21 +182,7 @@ public class ImportFragment extends Fragment {
         }
 
     }
-
-
-
-    public void writeFileOnInternalStorage(Context mcoContext, String sFileName, String sBody){
-
-        try {
-            File gpxfile = new File(mcoContext.toString(), sFileName);
-            FileWriter writer = new FileWriter(gpxfile);
-            writer.append(sBody);
-            writer.flush();
-            writer.close();
-        } catch (Exception e){
-            e.printStackTrace();
-        }
-    }
+    
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
