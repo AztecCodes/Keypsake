@@ -9,7 +9,9 @@ import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 
-
+/**
+ * External FileChooser Class
+ */
 public class FileChooser {
 
     /**
