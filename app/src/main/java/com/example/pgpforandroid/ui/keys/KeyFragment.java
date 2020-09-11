@@ -138,7 +138,6 @@ public class KeyFragment extends Fragment {
 
             case R.id.toolbar_copy:
 
-
             case R.id.toolbar_settings:
                 NavController navController = Navigation.findNavController(getView());
                 navController.navigate(R.id.actionSettingsFragment);
@@ -179,7 +178,6 @@ public class KeyFragment extends Fragment {
 
         return results;
     }
-
 
 
     /**
