@@ -29,12 +29,15 @@ import com.didisoft.pgp.PGPException;
 import com.example.pgpforandroid.R;
 import com.example.pgpforandroid.helper.FileChooser;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.stream.Collectors;
 
 import static android.app.Activity.RESULT_OK;
 
@@ -54,6 +57,7 @@ public class ImportFragment extends Fragment {
     private KeyStore keyStore;
     private InputStream keyStream;
     private  Uri selectedFile;
+    private BufferedReader brTest;
 
     /**
      * Konstruktor
@@ -147,42 +151,105 @@ public class ImportFragment extends Fragment {
                      selectedFile = data.getData();
                 //    File file = new File(selectedFile.getPath());
 
+                    /**
+                     * Gets real file path
+                     */
                     try {
                         keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
                     } catch (FileNotFoundException e) {
 
-                        Toast.makeText(getActivity(), "File not found", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
                         e.printStackTrace();
                     }
-
-                    try {
 
                        // System.out.println(Environment.getRootDirectory().getAbsolutePath());
-                    //    writeFileOnInternalStorage(getContext(), temppubkey.asc, String );
-                        keyStore.importPublicKey(keyStream);
-                        Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_SHORT).show();
+                       //  writeFileOnInternalStorage(getContext(), temppubkey.asc, String );
 
-                    }
+                    try {
+                        brTest = new BufferedReader(new FileReader(FileChooser.getPath(getContext(), selectedFile)));
 
-                    catch (IOException e) {
-
-                        Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
-
-                        e.printStackTrace();
-
-                    }
-
-                    catch (PGPException e) {
-
-                        Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
-
+                    } catch (FileNotFoundException e) {
+                        Toast.makeText(getActivity(), "File not readable", Toast.LENGTH_LONG).show();
                         e.printStackTrace();
                     }
+
+                    // Converts File to String
+                    String text = brTest.lines().collect(Collectors.joining());
+                        System.out.println(text);
+
+                        //Imports Public Key
+                        if(text.matches(".*PUBLIC KEY.*")){
+                            System.out.println("This is a PUBLIC KEY");
+
+                          //  keyStore.importPublicKey(keyStream);
+                            importPubKey(keyStore, keyStream);
+                            Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
+
+                        }
+
+                        //Imports Private Key
+                        else if(text.matches(".*PRIVATE KEY.*")){
+
+                            importPrivKey(keyStore, keyStream);
+                            System.out.println("This is a PRIVATE KEY");
+
+                        }
+
+                        //Imports Key Pair
+                        else if(text.matches(".*PRIVATE KEY.*") && text.matches(".*PUBLIC KEY.*")){
+
+                            importKeyPair(keyStore, keyStream);
+                            System.out.println("This is a Key Pair");
+
+                        }
+
+                        //If there is no Key Data
+                        else{
+                            Toast.makeText(getActivity(), "No Key Data found", Toast.LENGTH_SHORT).show();
+                        }
+                        
                 }
         }
 
     }
-    
+
+    public void importPubKey(KeyStore store, InputStream data){
+        try {
+            store.importPublicKey(data);
+        } catch (IOException e) {
+            Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
+
+            e.printStackTrace();
+        } catch (PGPException e) {
+            Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
+
+            e.printStackTrace();
+        }
+    }
+
+    public void importPrivKey(KeyStore store, InputStream data){
+        try {
+            store.importPrivateKey(data);
+        } catch (IOException e) {
+            Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
+            e.printStackTrace();
+        } catch (PGPException e) {
+            Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
+            e.printStackTrace();
+        }
+    }
+
+    public void importKeyPair(KeyStore store, InputStream data){
+        try {
+            store.importKeyRing(data);
+        } catch (IOException e) {
+            Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
+            e.printStackTrace();
+        } catch (PGPException e) {
+            Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
+            e.printStackTrace();
+        }
+    }
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
