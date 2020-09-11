@@ -10,6 +10,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -23,6 +24,7 @@ import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
+import com.didisoft.pgp.KeyPairInformation;
 import com.didisoft.pgp.KeyStore;
 import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.PGPLib;
@@ -102,7 +104,7 @@ public class TextFragment extends Fragment {
         TextViewModel mViewModel = ViewModelProviders.of(this).get(TextViewModel.class);
 
         Button encButton = root.findViewById(R.id.buttonTextEncrypt);
-        Button decButton = root.findViewById(R.id.buttonTextDecrypt);
+        final Button decButton = root.findViewById(R.id.buttonTextDecrypt);
 
         toEncrypt = root.findViewById(R.id.textTextfield);
 
@@ -115,10 +117,7 @@ public class TextFragment extends Fragment {
         encButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String string = keySelect.getSelectedItem().toString();
-                String[] parts = string.split("<");
-                String part2 = parts[1]; // 034556
-                part2 = part2.substring(0, part2.length() - 1);
+
                 lib = new PGPLib();
 
                 if (toEncrypt.getText().toString().isEmpty()) {
@@ -127,7 +126,8 @@ public class TextFragment extends Fragment {
 
                 } else {
                     try {
-                        encString = lib.encryptString(toEncrypt.getText().toString(), keyStore, part2);
+                        encString = lib.encryptString(toEncrypt.getText().toString(), keyStore,giveIDSpinner(keySelect));
+
                         Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
                         toEncrypt.setText(encString);
 
@@ -159,6 +159,37 @@ public class TextFragment extends Fragment {
                 }
             }
         });
+
+        keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
+                KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
+
+                if(selectedTemp.hasPrivateKey()){
+                    decButton.setEnabled(true);
+                }
+
+                else{
+                    decButton.setEnabled(false);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parentView) {
+                return;
+            }
+
+        });
+
+    }
+
+    public String giveIDSpinner(Spinner selectSpinner){
+        String string = selectSpinner.getSelectedItem().toString();
+        String[] parts = string.split("<");
+        String part2 = parts[1]; // 034556
+        part2 = part2.substring(0, part2.length() - 1);
+
+        return part2;
     }
 
     @Override
@@ -183,6 +214,7 @@ public class TextFragment extends Fragment {
             default:
                 return super.onOptionsItemSelected(item);
         }
+
     }
 
     /**
