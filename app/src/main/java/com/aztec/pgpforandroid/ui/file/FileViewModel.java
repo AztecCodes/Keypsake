@@ -1,0 +1,13 @@
+package com.aztec.pgpforandroid.ui.file;
+
+import androidx.lifecycle.ViewModel;
+
+/**
+ * @author Mattia Trottmann
+ * @version 1.0
+ * @date 10.07.2020
+ * ViewModel to handle files
+ */
+public class FileViewModel extends ViewModel {
+    // TODO: Implement the ViewModel
+}
