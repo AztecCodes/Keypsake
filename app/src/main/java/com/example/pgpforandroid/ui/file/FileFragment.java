@@ -126,9 +126,7 @@ public class FileFragment extends Fragment{
         encButton.setEnabled(false);
         decButton.setEnabled(false);
 
-
         setHasOptionsMenu(true);
-
 
 
 
@@ -256,8 +254,8 @@ public class FileFragment extends Fragment{
                 // intent.setType("*/*");
                 // startActivityForResult(intent, REQUEST_CODE);
 
-                encButton.setEnabled(true);
                 performFileSearch();
+
 
             }
         });
@@ -272,12 +270,16 @@ public class FileFragment extends Fragment{
         selectedFile = data.getData();
         selectedFilePath = FileChooser.getPath(getContext(), selectedFile);
 
+
         if (requestCode == READ_REQUEST_CODE) {
 
             try {
                 fileStream = getContext().getContentResolver().openInputStream(selectedFile);
                 keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
                 mDirectoryTextView.setText(selectedFilePath);
+                encButton.setEnabled(true);
+                checkKeyStatus();
+
 
             } catch (FileNotFoundException e) {
                 Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
@@ -320,10 +322,10 @@ public class FileFragment extends Fragment{
 
         KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
 
-        if(selectedTemp.hasPrivateKey()){
+        if(selectedTemp.hasPrivateKey() && !mDirectoryTextView.getText().equals("File Path")){
 
             decButton.setEnabled(true);
-
+            System.out.println("WE ARE HERE");
         }
 
         else{
@@ -331,6 +333,12 @@ public class FileFragment extends Fragment{
             decButton.setEnabled(false);
 
         }
+
+        if(mDirectoryTextView.equals("File Path")){
+            encButton.setEnabled(false);
+            decButton.setEnabled(false);
+        }
+
     }
 
     public String giveIDSpinner(Spinner selectSpinner){
