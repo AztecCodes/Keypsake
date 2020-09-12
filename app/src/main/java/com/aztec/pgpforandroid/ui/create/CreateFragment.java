@@ -77,11 +77,10 @@ public class CreateFragment extends Fragment {
         root = inflater.inflate(R.layout.fragment_create, container, false);
 
         setHasOptionsMenu(true);
-        
+
         return root;
 
     }
-
 
     /**
      * Activity-Listener
@@ -132,10 +131,10 @@ public class CreateFragment extends Fragment {
 
 
         ArrayAdapter<String> adapterKeysize = new ArrayAdapter<>(getContext(),
-                android.R.layout.simple_spinner_item, mViewModel.arrayKeysize);
+                android.R.layout.simple_spinner_item, mViewModel.getKeySizes());
 
         ArrayAdapter<String> adapterExp = new ArrayAdapter<>(getContext(),
-                android.R.layout.simple_spinner_item, mViewModel.arrayExp);
+                android.R.layout.simple_spinner_item, mViewModel.getExpirations());
 
 
         keySize.setAdapter(adapterKeysize);

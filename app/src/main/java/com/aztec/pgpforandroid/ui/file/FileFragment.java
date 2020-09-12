@@ -156,7 +156,7 @@ public class FileFragment extends Fragment{
             e.printStackTrace();
         }
 
-        fillSpinner();
+        fillSpinner(keySelect);
 
 
         /*
@@ -380,7 +380,7 @@ public class FileFragment extends Fragment{
     /**
      * Fills Spinner with Data
      */
-    private void fillSpinner() {
+    private void fillSpinner(Spinner spinner) {
 
         //Überprüft ob KeyFile leer ist
         if (keyStore.getUserIds() != null) {
@@ -391,7 +391,7 @@ public class FileFragment extends Fragment{
             ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
                     android.R.layout.simple_spinner_item, keys);
 
-            keySelect.setAdapter(adapterKeySelect);
+            spinner.setAdapter(adapterKeySelect);
             checkKeyStatus();
         }
     }

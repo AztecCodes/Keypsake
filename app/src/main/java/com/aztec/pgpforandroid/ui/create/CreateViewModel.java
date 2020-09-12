@@ -21,14 +21,22 @@ public class CreateViewModel extends ViewModel {
     // TODO: Implement the ViewModel
 
     //Auswahl der Schlüsselstärke
-    public static final String[] arrayKeysize = new String[]{
+    private static final String[] arrayKeysize = new String[]{
             "1024-Bit", "2048-Bit", "4096-Bit"
     };
 
     //Auswahl der Ablaufzeit
-    public static final String[] arrayExp = new String[]{
+    private static final String[] arrayExp = new String[]{
             "90 Days", "180 Days", "1 Year", "2 Years", "5 Years", "Never"
     };
+
+    public String[] getKeySizes(){
+        return arrayKeysize;
+    }
+
+    public String[] getExpirations(){
+        return arrayExp;
+    }
 
     /**
      * Checks if Email is in the right format
