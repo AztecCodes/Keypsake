@@ -59,6 +59,8 @@ public class CreateFragment extends Fragment {
     private CypherAlgorithm[] cyphers;
     private CompressionAlgorithm[] compressions;
     private MenuItem copyClip;
+    private CreateViewModel mViewModel;
+    private View root;
 
 
     /**
@@ -72,27 +74,30 @@ public class CreateFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable final ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_create, container, false);
+        root = inflater.inflate(R.layout.fragment_create, container, false);
 
         setHasOptionsMenu(true);
+        
+        return root;
+
+    }
 
 
+    /**
+     * Activity-Listener
+     *
+     * @param savedInstanceState The Instance
+     */
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+        mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
 
         try {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
         } catch (IOException | PGPException e) {
             e.printStackTrace();
         }
-
-        //Auswahl der Schlüsselstärke
-        String[] arrayKeysize = new String[]{
-                "1024-Bit", "2048-Bit", "4096-Bit"
-        };
-
-        //Auswahl der Ablaufzeit
-        String[] arrayExp = new String[]{
-                "90 Days", "180 Days", "1 Year", "2 Years", "5 Years", "Never"
-        };
 
         // preferred hashing algorithms
         hashingAlgorithms = new HashAlgorithm[]
@@ -125,31 +130,18 @@ public class CreateFragment extends Fragment {
 
         generateButton = root.findViewById(R.id.submitButton);
 
+
         ArrayAdapter<String> adapterKeysize = new ArrayAdapter<>(getContext(),
-                android.R.layout.simple_spinner_item, arrayKeysize);
+                android.R.layout.simple_spinner_item, mViewModel.arrayKeysize);
 
         ArrayAdapter<String> adapterExp = new ArrayAdapter<>(getContext(),
-                android.R.layout.simple_spinner_item, arrayExp);
+                android.R.layout.simple_spinner_item, mViewModel.arrayExp);
+
 
         keySize.setAdapter(adapterKeysize);
         keySize.setSelection(1);
         keyExp.setAdapter(adapterExp);
         keyExp.setSelection(5);
-
-        return root;
-
-    }
-
-
-    /**
-     * Activity-Listener
-     *
-     * @param savedInstanceState The Instance
-     */
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        CreateViewModel mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
 
         //Validates the form entries of the user when button is pressed
         generateButton.setOnClickListener(new View.OnClickListener() {
@@ -158,7 +150,8 @@ public class CreateFragment extends Fragment {
 
                 validateForm();
 
-                if (isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit) || !isEmailValid(emailEdit.getText().toString())) {
+
+                if (isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit) || !mViewModel.isEmailValid(emailEdit.getText().toString())) {
 
                     if (isEmpty(nameEdit.getText().toString(), nameEdit)) {
                         nameEdit.setError("First name is required!");
@@ -170,7 +163,7 @@ public class CreateFragment extends Fragment {
 
                     }
 
-                    if (!isEmailValid(emailEdit.getText().toString()) && !isEmpty(emailEdit.getText().toString(), emailEdit)) {
+                    if (!mViewModel.isEmailValid(emailEdit.getText().toString()) && !isEmpty(emailEdit.getText().toString(), emailEdit)) {
                         emailEdit.setError("Please in Email format!");
 
                     }
@@ -180,7 +173,7 @@ public class CreateFragment extends Fragment {
 
                     }
                 } else {
-                    doKeyGen();
+                    doKeyGen(userUserId, userPassword, userKeySize, userKeyExpiration);
                 }
 
             }
@@ -216,12 +209,12 @@ public class CreateFragment extends Fragment {
     /**
      * Generates the Key Pair
      */
-    public void doKeyGen() {
+    public void doKeyGen(String keyID, String keyPassword, int keySize, long keyExpiration) {
 
         try {
 
-            keyStore.generateKeyPair(userKeySize, userUserId, KeyAlgorithm.RSA, userPassword,
-                    compressions, hashingAlgorithms, cyphers, userKeyExpiration);
+            keyStore.generateKeyPair(keySize, keyID, KeyAlgorithm.RSA, keyPassword,
+                    compressions, hashingAlgorithms, cyphers, keyExpiration);
 
             NavController navController = Navigation.findNavController(getView());
             navController.navigate(R.id.actionFragmentKeys);
@@ -236,18 +229,6 @@ public class CreateFragment extends Fragment {
     }
 
 
-    /**
-     * Checks if Email is in the right format
-     *
-     * @param email Die Email
-     * @return boolean true for valid false for invalid
-     */
-    public boolean isEmailValid(String email) {
-        String expression = "^[\\w\\.-]+@([\\w\\-]+\\.)+[A-Z]{2,4}$";
-        Pattern pattern = Pattern.compile(expression, Pattern.CASE_INSENSITIVE);
-        Matcher matcher = pattern.matcher(email);
-        return matcher.matches();
-    }
 
 
     /**
@@ -256,45 +237,13 @@ public class CreateFragment extends Fragment {
     public void validateForm() {
         userUserId = (nameEdit.getText().toString() + " " + "<" + emailEdit.getText().toString() + ">");
         userPassword = passwordEdit.getText().toString();
-        userKeySize = bitConverter(keySize.getSelectedItem().toString());
-        userKeyExpiration = getExpiration(keyExp.getSelectedItem().toString());
+        userKeySize = mViewModel.bitConverter(keySize.getSelectedItem().toString());
+        userKeyExpiration = mViewModel.getExpiration(keyExp.getSelectedItem().toString());
 
        // System.out.println(userKeyExpiration);
     }
 
-    /**
-     * Converts bits
-     *
-     * @param bit Ein Bit
-     * @return Ergebnis
-     */
-    public int bitConverter(String bit) {
-        return parseInt(bit.substring(0, bit.length() - 4));
-    }
 
-    /**
-     * Calculates the expiration date of the key
-     *
-     * @param exp The Expiration Date
-     * @return exp The Expiration Date of the Key Pair
-     */
-    public long getExpiration(String exp) {
-
-        switch (exp) {
-            case "90 Days":
-                return 90;
-            case "180 Days":
-                return 180;
-            case "1 Year":
-                return 365;
-            case "2 Years":
-                return 730;
-            case "5 Years":
-                return 1825;
-            default:
-                return 0;
-        }
-    }
 
     /**
      * Checks if the field is empty
