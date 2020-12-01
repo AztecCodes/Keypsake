@@ -64,7 +64,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         try
         {
-          //  requestPermissionForReadExternalStorage();
             requestPermissionForWriteExternalStorage();
         }
 
@@ -188,6 +187,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
      * @throws Exception Unspecific exception
      */
     public void requestPermissionForWriteExternalStorage() {
+        
         try
         {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
