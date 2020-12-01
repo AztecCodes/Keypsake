@@ -104,7 +104,7 @@ public class ImportFragment extends Fragment {
         ImportViewModel mViewModel = ViewModelProviders.of(this).get(ImportViewModel.class);
 
         /*
-         * Button generates QR-Code and shows it
+         * Button opens camera to scan QR-Code
          */
         buttonQR.setOnClickListener(new View.OnClickListener() {
             private static final int REQUEST_IMAGE_CAPTURE = 1;
@@ -249,7 +249,6 @@ public class ImportFragment extends Fragment {
         {
             store.importPrivateKey(data);
             Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
-
         }
 
         catch (IOException e)
@@ -276,7 +275,6 @@ public class ImportFragment extends Fragment {
         {
             store.importKeyRing(data);
             Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
-
         }
 
         catch (IOException e)
