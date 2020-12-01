@@ -1,7 +1,7 @@
 <resources>
 
     <!-- For Navigation -->
-    <string name="app_name">PGP for Android</string>
+    <string name="app_name">PGP4Android</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="nav_header_title">PGP for Android</string>
