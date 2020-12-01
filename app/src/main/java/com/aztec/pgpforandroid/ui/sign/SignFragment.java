@@ -149,7 +149,6 @@ public class SignFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 textButton.setEnabled(false);
-
                 signButton.setEnabled(true);
                 verifyButton.setEnabled(true);
                 signText.setEnabled(true);
@@ -167,7 +166,6 @@ public class SignFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 fileButton.setEnabled(false);
-
                 textButton.setEnabled(true);
                 signButton.setEnabled(true);
                 verifyButton.setEnabled(true);
@@ -223,7 +221,6 @@ public class SignFragment extends Fragment {
 
                         signText.setText("Verification failed!");
                     }
-
                 }
 
             }
@@ -340,12 +337,10 @@ public class SignFragment extends Fragment {
 
         try
         {
-
             keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
             String clearSigned = lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/sign_privatepgp.asc", pw, HashAlgorithm.SHA1);
             Toast.makeText(getActivity(), "Signature successful", Toast.LENGTH_SHORT).show();
             return clearSigned;
-
         }
 
         catch (PGPException | IOException e)
@@ -355,8 +350,6 @@ public class SignFragment extends Fragment {
             return "ERROR";
         }
     }
-
-
 
     /**
      * Method to verify messages
