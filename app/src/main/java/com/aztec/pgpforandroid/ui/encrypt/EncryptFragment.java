@@ -65,7 +65,6 @@ public class EncryptFragment extends Fragment {
 
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionTextFragment);
-
             }
         });
 
@@ -78,7 +77,6 @@ public class EncryptFragment extends Fragment {
 
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionFileFragment);
-
             }
         });
 
@@ -91,7 +89,6 @@ public class EncryptFragment extends Fragment {
 
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionSignFragment);
-
             }
         });
 
@@ -120,5 +117,4 @@ public class EncryptFragment extends Fragment {
                 return super.onOptionsItemSelected(item);
         }
     }
-
 }

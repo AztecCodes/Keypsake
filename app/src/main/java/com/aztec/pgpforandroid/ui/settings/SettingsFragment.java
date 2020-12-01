@@ -67,11 +67,9 @@ public class SettingsFragment extends Fragment {
             case R.id.toolbar_copy:
 
             case R.id.toolbar_settings:
-  
 
             default:
                 return super.onOptionsItemSelected(item);
         }
     }
-
 }

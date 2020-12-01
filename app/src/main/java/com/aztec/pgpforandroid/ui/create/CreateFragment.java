@@ -62,7 +62,6 @@ public class CreateFragment extends Fragment {
     private CreateViewModel mViewModel;
     private View root;
 
-
     /**
      * Erstellt View
      *
@@ -79,7 +78,6 @@ public class CreateFragment extends Fragment {
         setHasOptionsMenu(true);
 
         return root;
-
     }
 
     /**
@@ -92,9 +90,13 @@ public class CreateFragment extends Fragment {
         super.onActivityCreated(savedInstanceState);
         mViewModel = ViewModelProviders.of(this).get(CreateViewModel.class);
 
-        try {
+        try
+        {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
-        } catch (IOException | PGPException e) {
+        }
+
+        catch (IOException | PGPException e)
+        {
             e.printStackTrace();
         }
 
@@ -136,7 +138,6 @@ public class CreateFragment extends Fragment {
         ArrayAdapter<String> adapterExp = new ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_item, mViewModel.getExpirations());
 
-
         keySize.setAdapter(adapterKeysize);
         keySize.setSelection(1);
         keyExp.setAdapter(adapterExp);
@@ -149,35 +150,35 @@ public class CreateFragment extends Fragment {
 
                 validateForm();
 
+                if (isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit) || !mViewModel.isEmailValid(emailEdit.getText().toString()))
+                {
 
-                if (isEmpty(nameEdit.getText().toString(), nameEdit) || isEmpty(emailEdit.getText().toString(), emailEdit) || isEmpty(passwordEdit.getText().toString(), passwordEdit) || !mViewModel.isEmailValid(emailEdit.getText().toString())) {
-
-                    if (isEmpty(nameEdit.getText().toString(), nameEdit)) {
+                    if (isEmpty(nameEdit.getText().toString(), nameEdit))
+                    {
                         nameEdit.setError("First name is required!");
-
                     }
 
-                    if (isEmpty(emailEdit.getText().toString(), emailEdit)) {
+                    if (isEmpty(emailEdit.getText().toString(), emailEdit))
+                    {
                         emailEdit.setError("Email is required!");
-
                     }
 
-                    if (!mViewModel.isEmailValid(emailEdit.getText().toString()) && !isEmpty(emailEdit.getText().toString(), emailEdit)) {
+                    if (!mViewModel.isEmailValid(emailEdit.getText().toString()) && !isEmpty(emailEdit.getText().toString(), emailEdit))
+                    {
                         emailEdit.setError("Please in Email format!");
-
                     }
 
-                    if (isEmpty(passwordEdit.getText().toString(), passwordEdit)) {
+                    if (isEmpty(passwordEdit.getText().toString(), passwordEdit))
+                    {
                         passwordEdit.setError("Password is required!");
-
                     }
-                } else {
-                    doKeyGen(userUserId, userPassword, userKeySize, userKeyExpiration);
                 }
 
+                else {
+                    doKeyGen(userUserId, userPassword, userKeySize, userKeyExpiration);
+                }
             }
         });
-
     }
 
     @Override
@@ -204,31 +205,26 @@ public class CreateFragment extends Fragment {
         }
     }
 
-
     /**
      * Generates the Key Pair
      */
     public void doKeyGen(String keyID, String keyPassword, int keySize, long keyExpiration) {
 
-        try {
-
+        try
+        {
             keyStore.generateKeyPair(keySize, keyID, KeyAlgorithm.RSA, keyPassword,
                     compressions, hashingAlgorithms, cyphers, keyExpiration);
 
             NavController navController = Navigation.findNavController(getView());
             navController.navigate(R.id.actionFragmentKeys);
-
         }
 
-        catch (PGPException e) {
+        catch (PGPException e)
+        {
         //    System.out.println("Key generation failed");
             e.printStackTrace();
         }
-
     }
-
-
-
 
     /**
      * Validates User Data
@@ -242,8 +238,6 @@ public class CreateFragment extends Fragment {
        // System.out.println(userKeyExpiration);
     }
 
-
-
     /**
      * Checks if the field is empty
      *
@@ -255,5 +249,4 @@ public class CreateFragment extends Fragment {
 
         return TextUtils.isEmpty(field.getText());
     }
-
 }

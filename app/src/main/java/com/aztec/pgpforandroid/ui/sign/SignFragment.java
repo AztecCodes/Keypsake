@@ -78,9 +78,13 @@ public class SignFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_sign, container, false);
 
-        try {
+        try
+        {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
-        } catch (IOException | PGPException e) {
+        }
+
+        catch (IOException | PGPException e)
+        {
             e.printStackTrace();
         }
 
@@ -181,10 +185,13 @@ public class SignFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
-                if (signText.getText().toString().isEmpty()) {
+                if (signText.getText().toString().isEmpty())
+                {
                     signText.setError("Text is empty!");
 
-                } else {
+                }
+
+                else {
                     showPassDialog();
                 }
             }
@@ -198,15 +205,21 @@ public class SignFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
-                if (signText.getText().toString().isEmpty()) {
+                if (signText.getText().toString().isEmpty())
+                {
                     signText.setError("Text is empty!");
 
-                } else {
+                }
 
-                    if (verifyMessage(keySelect.getSelectedItem().toString())) {
+                else {
+
+                    if (verifyMessage(keySelect.getSelectedItem().toString()))
+                    {
 
                         signText.setText("Successfully verified!");
-                    } else {
+                    }
+
+                    else {
 
                         signText.setText("Verification failed!");
                     }
@@ -241,10 +254,14 @@ public class SignFragment extends Fragment {
 
         KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
 
-        if(!fileButton.isEnabled() || !textButton.isEnabled()) {
-            if (selectedTemp.hasPrivateKey()) {
+        if(!fileButton.isEnabled() || !textButton.isEnabled())
+        {
+            if (selectedTemp.hasPrivateKey())
+            {
                 signButton.setEnabled(true);
-            } else {
+            }
+
+            else {
                 signButton.setEnabled(false);
             }
         }
@@ -271,7 +288,8 @@ public class SignFragment extends Fragment {
     private void fillSpinner() {
 
         //Überprüft ob KeyFile leer ist
-        if (keyStore.getUserIds() != null) {
+        if (keyStore.getUserIds() != null)
+        {
             String[] keyData = keyStore.getUserIds();
 
             Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
@@ -320,14 +338,18 @@ public class SignFragment extends Fragment {
 
         PGPLib lib = new PGPLib();
 
-        try {
+        try
+        {
 
             keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
             String clearSigned = lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/sign_privatepgp.asc", pw, HashAlgorithm.SHA1);
             Toast.makeText(getActivity(), "Signature successful", Toast.LENGTH_SHORT).show();
             return clearSigned;
 
-        } catch (PGPException | IOException e) {
+        }
+
+        catch (PGPException | IOException e)
+        {
             Toast.makeText(getActivity(), "Signature failed", Toast.LENGTH_SHORT).show();
             e.printStackTrace();
             return "ERROR";
@@ -348,16 +370,18 @@ public class SignFragment extends Fragment {
         part5 = part5.substring(0, part5.length() - 1);
         PGPLib libOne = new PGPLib();
 
-        try {
-
+        try
+        {
             StringBuffer decryptedMessage = new StringBuffer();
-
             keyStore.exportPublicKey(getActivity().getCacheDir() + "/verify_publicpgp.asc", part5, false);
             boolean validSignature = libOne.verifyString(signText.getText().toString(), getActivity().getCacheDir() + "/verify_publicpgp.asc", decryptedMessage);
             Toast.makeText(getActivity(), "Verification successful", Toast.LENGTH_SHORT).show();
-            return validSignature;
 
-        } catch (PGPException | IOException | NullPointerException e) {
+            return validSignature;
+        }
+
+        catch (PGPException | IOException | NullPointerException e)
+        {
             Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
             e.printStackTrace();
             return false;

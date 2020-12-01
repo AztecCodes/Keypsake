@@ -73,16 +73,21 @@ public class CustomListAdapter extends BaseAdapter {
     @SuppressLint("InflateParams")
     public View getView(int position, View v, ViewGroup vg) {
         ViewHolder holder;
-        if (v == null) {
+
+        if (v == null)
+        {
             v = layoutInflater.inflate(R.layout.list_row, null);
             holder = new ViewHolder();
             holder.uName = v.findViewById(R.id.name);
             holder.uDesignation = v.findViewById(R.id.designation);
             holder.uLocation = v.findViewById(R.id.location);
             v.setTag(holder);
-        } else {
+        }
+
+        else {
             holder = (ViewHolder) v.getTag();
         }
+
         holder.uName.setText(listData.get(position).getName());
         holder.uDesignation.setText(listData.get(position).getDesignation());
         holder.uLocation.setText(listData.get(position).getLocation());
