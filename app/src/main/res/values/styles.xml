@@ -3,7 +3,7 @@
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
         <!-- Customize your theme here. -->
         <item name="colorPrimary">#5785CA</item>
-        <item name="colorPrimaryDark">#5785CA</item>
+        <item name="colorPrimaryDark">#39609C</item>
         <item name="colorAccent">#5785CA</item>
 
     </style>
