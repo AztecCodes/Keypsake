@@ -31,6 +31,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     //Variablen
     private static final int READ_STORAGE_PERMISSION_REQUEST_CODE = 1;
+    private static final int WRITE_STORAGE_PERMISSION_REQUEST_CODE = 15;
     private AppBarConfiguration mAppBarConfiguration;
     private KeyFragment thisFrag;
     private Toolbar toolbar;
@@ -61,13 +62,17 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
 
-        try {
-            requestPermissionForReadExternalStorage();
-        } catch (Exception e) {
+        try
+        {
+          //  requestPermissionForReadExternalStorage();
+            requestPermissionForWriteExternalStorage();
+        }
+        
+        catch (Exception e)
+        {
             System.out.println("Couldn't request Permission");
             e.printStackTrace();
         }
-
     }
 
 
@@ -183,15 +188,17 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
      *
      * @throws Exception Unspecific exception
      */
-    public void requestPermissionForReadExternalStorage() {
-        try {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
-                    READ_STORAGE_PERMISSION_REQUEST_CODE);
-        } catch (Exception e) {
+    public void requestPermissionForWriteExternalStorage() {
+        try
+        {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    WRITE_STORAGE_PERMISSION_REQUEST_CODE);
+        }
+
+        catch (Exception e)
+        {
             e.printStackTrace();
             throw e;
         }
     }
-
-
 }
