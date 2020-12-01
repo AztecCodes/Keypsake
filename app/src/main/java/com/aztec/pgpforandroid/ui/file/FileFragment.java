@@ -82,7 +82,6 @@ public class FileFragment extends Fragment{
             Manifest.permission.WRITE_EXTERNAL_STORAGE
     };
 
-
     /**
      * FileFragment
      * @return Instance
@@ -150,14 +149,17 @@ public class FileFragment extends Fragment{
         super.onActivityCreated(savedInstanceState);
         FileViewModel mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
 
-        try {
+        try
+        {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
-        } catch (IOException | PGPException e) {
+        }
+
+        catch (IOException | PGPException e)
+        {
             e.printStackTrace();
         }
 
         fillSpinner(keySelect);
-
 
         /*
          * Button to encrypt files
@@ -174,18 +176,19 @@ public class FileFragment extends Fragment{
 
                 System.out.println(selectedFilePath + " | " + userID + " | " + fileNameEx);
 
-                try {
+                try
+                {
                     lib.encryptFile(selectedFilePath, keyStore, userID, selectedFilePath + ".pgp", false, false);
                     Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
+                }
 
-                } catch (PGPException | IOException e) {
+                catch (PGPException | IOException e)
+                {
                     Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
                     e.printStackTrace();
                 }
             }
         });
-
-
 
         /*
          * Button to decrypt files
@@ -197,7 +200,6 @@ public class FileFragment extends Fragment{
 
             }
         });
-
 
         /*
          * Checks if selected Key Pair has private Key
@@ -224,12 +226,9 @@ public class FileFragment extends Fragment{
             public void onClick(View v) {
 
                 performFileSearch();
-
             }
         });
-
     }
-
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -239,22 +238,23 @@ public class FileFragment extends Fragment{
         selectedFilePath = FileChooser.getPath(getContext(), selectedFile);
 
 
-        if (requestCode == READ_REQUEST_CODE) {
+        if (requestCode == READ_REQUEST_CODE)
+        {
 
-            try {
+            try
+            {
                 fileStream = getContext().getContentResolver().openInputStream(selectedFile);
                 keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
                 mDirectoryTextView.setText(selectedFilePath);
                 encButton.setEnabled(true);
                 checkKeyStatus();
+            }
 
-
-            } catch (FileNotFoundException e) {
+            catch (FileNotFoundException e)
+            {
                 Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
                 e.printStackTrace();
             }
-
-
         }
     }
 
@@ -264,9 +264,14 @@ public class FileFragment extends Fragment{
     public void performFileSearch() {
         Intent fileintent = new Intent(Intent.ACTION_GET_CONTENT);
         fileintent.setType("*/*");
-        try {
+
+        try
+        {
             startActivityForResult(fileintent, READ_REQUEST_CODE);
-        } catch (ActivityNotFoundException e) {
+        }
+
+        catch (ActivityNotFoundException e)
+        {
             Log.e("tag", "No activity can handle picking a file. Showing alternatives.");
         }
     }
@@ -278,23 +283,21 @@ public class FileFragment extends Fragment{
 
         KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
 
-        if(selectedTemp.hasPrivateKey() && !mDirectoryTextView.getText().equals("File Path")){
-
+        if(selectedTemp.hasPrivateKey() && !mDirectoryTextView.getText().equals("File Path"))
+        {
             decButton.setEnabled(true);
             System.out.println("WE ARE HERE");
         }
 
         else{
-
             decButton.setEnabled(false);
-
         }
 
-        if(mDirectoryTextView.equals("File Path")){
+        if(mDirectoryTextView.equals("File Path"))
+        {
             encButton.setEnabled(false);
             decButton.setEnabled(false);
         }
-
     }
 
     /**
@@ -310,7 +313,6 @@ public class FileFragment extends Fragment{
 
         return part2;
     }
-
 
     /**
      * Creates Password Dialogue
@@ -332,43 +334,62 @@ public class FileFragment extends Fragment{
                         lib = new PGPLib();
                         String tempName = "/temp_private_key.asc";
 
-                        try {
+                        try
+                        {
                             keyStore.getKey(userID).exportPrivateKey(getActivity().getCacheDir() + tempName, true);
-                        } catch (NoPrivateKeyFoundException e) {
+                        }
+
+                        catch (NoPrivateKeyFoundException e)
+                        {
                             e.printStackTrace();
-                        } catch (IOException e) {
+                        }
+
+                        catch (IOException e)
+                        {
                             Toast.makeText(getActivity(), "Export of Private Key failed", Toast.LENGTH_LONG).show();
 
                             e.printStackTrace();
                         }
+
                         String tempPrivKey = getActivity().getCacheDir() + tempName;
 
-                        try {
+                        try
+                        {
 
-                            if((keyStore.getKey(userID).checkPassword(pw))) {
+                            if((keyStore.getKey(userID).checkPassword(pw)))
+                            {
 
-                                try {
+                                try
+                                {
                                     System.out.println(selectedFilePath + " | " +  tempPrivKey + " | " + pw);
                                     lib.decryptFile(selectedFilePath, tempPrivKey, pw, selectedFilePath.substring(0, selectedFilePath.length() - 4));
                                     Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
 
-                                } catch (PGPException e) {
+                                }
+
+                                catch (PGPException e)
+                                {
                                     Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_LONG).show();
                                     e.printStackTrace();
-                                } catch (IOException e) {
+                                }
+
+                                catch (IOException e)
+                                {
                                     Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_LONG).show();
                                     e.printStackTrace();
                                 }
                             }
+
                             else {
                                 Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_LONG).show();
                             }
+                        }
 
-                        } catch (NoPrivateKeyFoundException e) {
+                        catch (NoPrivateKeyFoundException e)
+                        {
                             Toast.makeText(getActivity(), "No Private Key Found", Toast.LENGTH_LONG).show();
                             e.printStackTrace();
                         }
-
                     }
                 })
                 .setNegativeButton("Cancel", null)
@@ -376,14 +397,14 @@ public class FileFragment extends Fragment{
         dialog.show();
     }
 
-
     /**
      * Fills Spinner with Data
      */
     private void fillSpinner(Spinner spinner) {
 
         //Überprüft ob KeyFile leer ist
-        if (keyStore.getUserIds() != null) {
+        if (keyStore.getUserIds() != null)
+        {
             String[] keyData = keyStore.getUserIds();
 
             Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
@@ -395,6 +416,4 @@ public class FileFragment extends Fragment{
             checkKeyStatus();
         }
     }
-
-
 }

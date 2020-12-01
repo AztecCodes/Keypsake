@@ -79,10 +79,12 @@ public class ImportFragment extends Fragment {
 
         setHasOptionsMenu(true);
 
-
-        try {
+        try
+        {
             keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
-        } catch (IOException | PGPException e) {
+        }
+
+        catch (IOException | PGPException e) {
             e.printStackTrace();
         }
 
@@ -110,19 +112,19 @@ public class ImportFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                if (takePictureIntent.resolveActivity(getActivity().getPackageManager()) != null) {
+
+                if (takePictureIntent.resolveActivity(getActivity().getPackageManager()) != null)
+                {
                     startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE);
                 }
             }
         });
-
         buttonFile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 performFileSearch();
             }
         });
-
 }
 
     /**
@@ -146,25 +148,30 @@ public class ImportFragment extends Fragment {
 
         switch (requestCode) {
             case READ_REQUEST_CODE:
-                if (resultCode == RESULT_OK) {
 
+                if (resultCode == RESULT_OK)
+                {
                      selectedFile = data.getData();
 
-                    try {
-
+                    try
+                    {
                         dataStream = getContext().getContentResolver().openInputStream(data.getData());
                         keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
                     }
 
-                    catch (FileNotFoundException e) {
-
+                    catch (FileNotFoundException e)
+                    {
                         Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
                         e.printStackTrace();
                     }
 
-                    try {
+                    try
+                    {
                         brTest = new BufferedReader(new FileReader(FileChooser.getPath(getContext(), selectedFile)));
-                    } catch (FileNotFoundException e) {
+                    }
+
+                    catch (FileNotFoundException e)
+                    {
                         e.printStackTrace();
                     }
 
@@ -173,38 +180,34 @@ public class ImportFragment extends Fragment {
                         System.out.println(text);
 
                         //Imports Public Key
-                        if(text.matches(".*PUBLIC KEY.*")){
+                        if(text.matches(".*PUBLIC KEY.*"))
+                        {
                             System.out.println("This is a PUBLIC KEY");
 
                           //  keyStore.importPublicKey(keyStream);
                             importPubKey(keyStore, dataStream);
-
                         }
 
                         //Imports Private Key
-                        else if(text.matches(".*PRIVATE KEY.*")){
-
+                        else if(text.matches(".*PRIVATE KEY.*"))
+                        {
                             importPrivKey(keyStore, dataStream);
                             System.out.println("This is a PRIVATE KEY");
-
                         }
 
                         //Imports Key Pair
-                        else if(text.matches(".*PRIVATE KEY.*") && text.matches(".*PUBLIC KEY.*")){
-
+                        else if(text.matches(".*PRIVATE KEY.*") && text.matches(".*PUBLIC KEY.*"))
+                        {
                             importKeyPair(keyStore, dataStream);
                             System.out.println("This is a Key Pair");
-
                         }
 
                         //If there is no Key Data
                         else{
                             Toast.makeText(getActivity(), "No Key Data found", Toast.LENGTH_SHORT).show();
                         }
-
                 }
         }
-
     }
 
     /**
@@ -213,15 +216,22 @@ public class ImportFragment extends Fragment {
      * @param data The data to import
      */
     public void importPubKey(KeyStore store, InputStream data){
-        try {
+
+        try
+        {
             store.importPublicKey(data);
             Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
+        }
 
-        } catch (IOException e) {
+        catch (IOException e)
+        {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
 
             e.printStackTrace();
-        } catch (PGPException e) {
+        }
+
+        catch (PGPException e)
+        {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_SHORT).show();
 
             e.printStackTrace();
@@ -234,14 +244,22 @@ public class ImportFragment extends Fragment {
      * @param data The data to import
      */
     public void importPrivKey(KeyStore store, InputStream data){
-        try {
+
+        try
+        {
             store.importPrivateKey(data);
             Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
 
-        } catch (IOException e) {
+        }
+
+        catch (IOException e)
+        {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
             e.printStackTrace();
-        } catch (PGPException e) {
+        }
+
+        catch (PGPException e)
+        {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
@@ -253,14 +271,22 @@ public class ImportFragment extends Fragment {
      * @param data The data to import
      */
     public void importKeyPair(KeyStore store, InputStream data){
-        try {
+
+        try
+        {
             store.importKeyRing(data);
             Toast.makeText(getActivity(), "Import successful", Toast.LENGTH_LONG).show();
 
-        } catch (IOException e) {
+        }
+
+        catch (IOException e)
+        {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
             e.printStackTrace();
-        } catch (PGPException e) {
+        }
+
+        catch (PGPException e)
+        {
             Toast.makeText(getActivity(), "Import failed", Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
@@ -289,6 +315,5 @@ public class ImportFragment extends Fragment {
                 return super.onOptionsItemSelected(item);
         }
     }
-
 }
 

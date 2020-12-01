@@ -65,7 +65,6 @@ public class KeyFragment extends Fragment {
 
         CreateFragment createFrag = new CreateFragment();
 
-
         keyViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
             public void onChanged(@Nullable String s) {
@@ -82,7 +81,6 @@ public class KeyFragment extends Fragment {
 
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionCreateFragment);
-
             }
         });
 
@@ -95,17 +93,22 @@ public class KeyFragment extends Fragment {
 
                 NavController navController = Navigation.findNavController(container);
                 navController.navigate(R.id.actionImportFragment);
-
             }
         });
 
 
         ArrayList userList = null;
-        try {
+
+        try
+        {
             userList = getListData();
-        } catch (IOException | PGPException e) {
+        }
+
+        catch (IOException | PGPException e)
+        {
             e.printStackTrace();
         }
+
         @SuppressLint("CutPasteId") final ListView lv = root.findViewById(R.id.listView);
         lv.setAdapter(new CustomListAdapter(getContext(), userList));
         lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -114,12 +117,8 @@ public class KeyFragment extends Fragment {
                 ListItem user = (ListItem) lv.getItemAtPosition(position);
                 Toast.makeText(getActivity(), "Selected :" + " " + user.getName() + ", " + user.getLocation(), Toast.LENGTH_SHORT).show();
                 copyClip.setVisible(true);
-
             }
         });
-
-
-
         return root;
     }
 
@@ -158,7 +157,8 @@ public class KeyFragment extends Fragment {
 
         KeyStore keyHere = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
 
-        if (keyHere.getUserIds() != null) {
+        if (keyHere.getUserIds() != null)
+        {
             KeyPairInformation[] keyPairs = keyHere.getKeys();
 
             Vector<ListItem> v = new Vector<>();
@@ -172,12 +172,9 @@ public class KeyFragment extends Fragment {
                 v.get(i).setLocation(((Integer) keyPairs[i].getKeySize()).toString() + "-Bit");
                 results.add(v.get(i));
             }
-
         }
-
         return results;
     }
-
 
     /**
      * Splits Email and UserID
@@ -190,16 +187,13 @@ public class KeyFragment extends Fragment {
         String userId = parts[0]; // Name
         String emailId = "<" + parts[1]; // Email
 
-        if (oneortwo) {
+        if (oneortwo)
+        {
             return userId;
-        } else {
-            return emailId;
         }
 
+        else {
+            return emailId;
+        }
     }
-
-
-
-
-
 }

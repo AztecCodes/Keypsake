@@ -123,25 +123,34 @@ public class TextFragment extends Fragment {
 
                 lib = new PGPLib();
 
-                if (toEncrypt.getText().toString().isEmpty()) {
+                if (toEncrypt.getText().toString().isEmpty())
+                {
 
                     toEncrypt.setError("Text is empty!");
 
-                } else {
-                    try {
+                }
+
+                else {
+                    try
+                    {
                         encString = lib.encryptString(toEncrypt.getText().toString(), keyStore,giveIDSpinner(keySelect));
 
                         Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
                         toEncrypt.setText(encString);
 
-                    } catch (PGPException e) {
+                    }
+
+                    catch (PGPException e)
+                    {
                         Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                        e.printStackTrace();
-                    } catch (IOException e) {
-                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
                         e.printStackTrace();
                     }
 
+                    catch (IOException e)
+                    {
+                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
+                        e.printStackTrace();
+                    }
                 }
             }
         });
@@ -153,12 +162,13 @@ public class TextFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
-                if (toEncrypt.getText().toString().isEmpty()) {
-
+                if (toEncrypt.getText().toString().isEmpty())
+                {
                     toEncrypt.setError("Text is empty!");
+                }
 
-                } else {
-                    showPassDialog();
+                else {
+                       showPassDialog();
                 }
             }
         });
@@ -177,9 +187,7 @@ public class TextFragment extends Fragment {
             public void onNothingSelected(AdapterView<?> parentView) {
                 return;
             }
-
         });
-
     }
 
     public String giveIDSpinner(Spinner selectSpinner){
@@ -196,11 +204,12 @@ public class TextFragment extends Fragment {
 
         KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
 
-        if(selectedTemp.hasPrivateKey()){
+        if(selectedTemp.hasPrivateKey())
+        {
             decButton.setEnabled(true);
         }
 
-        else{
+        else {
             decButton.setEnabled(false);
         }
     }
@@ -254,25 +263,36 @@ public class TextFragment extends Fragment {
                         part3 = part3.substring(0, part3.length() - 1);
                         libDec = new PGPLib();
 
-                        try {
-                            if (keyStore.getKey(part3).checkPassword(pw)) {
-                                try {
+                        try
+                        {
+                            if (keyStore.getKey(part3).checkPassword(pw))
+                            {
+                                try
+                                {
                                     keyStore.exportPrivateKey(getActivity().getCacheDir() + "/decrypt_privatepgp.asc", part3, false);
                                     decString = libDec.decryptString(toEncrypt.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", pw, "UTF-8");
                                     Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
                                     toEncrypt.setText(decString);
 
 
-                                } catch (PGPException | IOException e) {
+                                }
+
+                                catch (PGPException | IOException e)
+                                {
                                     Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
                                     e.printStackTrace();
                                 }
 
-                            } else {
+                            }
+
+                            else {
                                 Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_SHORT).show();
 
                             }
-                        } catch (NoPrivateKeyFoundException e) {
+                        }
+
+                        catch (NoPrivateKeyFoundException e)
+                        {
                             e.printStackTrace();
                         }
                     }
@@ -290,7 +310,8 @@ public class TextFragment extends Fragment {
         keySelect = root.findViewById(R.id.textKeySpinner);
 
         //Überprüft ob KeyFile leer ist
-        if (keyStore.getUserIds() != null) {
+        if (keyStore.getUserIds() != null)
+        {
             String[] keyData = keyStore.getUserIds();
 
             Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
@@ -301,8 +322,6 @@ public class TextFragment extends Fragment {
             keySelect.setAdapter(adapterKeySelect);
 
             checkKeyStatus();
-
         }
     }
-
 }

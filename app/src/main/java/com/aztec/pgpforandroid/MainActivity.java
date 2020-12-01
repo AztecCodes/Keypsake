@@ -67,14 +67,13 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
           //  requestPermissionForReadExternalStorage();
             requestPermissionForWriteExternalStorage();
         }
-        
+
         catch (Exception e)
         {
             System.out.println("Couldn't request Permission");
             e.printStackTrace();
         }
     }
-
 
     /**
      * Optionsmenu
