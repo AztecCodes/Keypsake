@@ -7,6 +7,9 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+import android.widget.SpinnerAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,6 +17,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProviders;
 
 import com.aztec.pgpforandroid.R;
+
+import java.util.Arrays;
+import java.util.Vector;
 
 /**
  * @author Mattia Trottmann
@@ -27,6 +33,7 @@ public class SettingsFragment extends Fragment {
     private SettingsViewModel mViewModel;
     private MenuItem copyClip;
     private MenuItem settingsIcon;
+    private Spinner spinnerLanguages;
 
     public static SettingsFragment newInstance() {
         return new SettingsFragment();
@@ -37,6 +44,10 @@ public class SettingsFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         View root = inflater.inflate(R.layout.fragment_settings, container, false);
+
+        spinnerLanguages = root.findViewById(R.id.spinner_settings);
+        fillSpinner(spinnerLanguages);
+
 
         setHasOptionsMenu(true);
 
@@ -71,5 +82,20 @@ public class SettingsFragment extends Fragment {
             default:
                 return super.onOptionsItemSelected(item);
         }
+    }
+
+    /**
+     * Fills Spinner with Data
+     */
+    private void fillSpinner(Spinner spinner) {
+
+            String[] keyData = {"English"};
+
+            Vector<String> keys = new Vector<>(Arrays.asList(keyData));
+
+            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
+                    android.R.layout.simple_spinner_item, keys);
+
+            spinner.setAdapter(adapterKeySelect);
     }
 }
