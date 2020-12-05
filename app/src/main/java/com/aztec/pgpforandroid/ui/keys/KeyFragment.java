@@ -1,7 +1,10 @@
 package com.aztec.pgpforandroid.ui.keys;
 
 import android.annotation.SuppressLint;
+import android.content.ClipData;
+import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -12,6 +15,8 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.Toast;
+
+import android.content.ClipboardManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -28,10 +33,15 @@ import com.aztec.pgpforandroid.R;
 import com.aztec.pgpforandroid.ui.create.CreateFragment;
 import com.aztec.pgpforandroid.ui.list.CustomListAdapter;
 import com.aztec.pgpforandroid.ui.list.ListItem;
+import com.didisoft.pgp.exceptions.NoPublicKeyFoundException;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Vector;
+
+import static androidx.core.content.ContextCompat.getSystemService;
 
 /**
  * @author AztecCodes
@@ -52,6 +62,8 @@ public class KeyFragment extends Fragment {
 
     MenuItem copyClip;
     View root;
+    ListView lv;
+    ListItem selectedItem;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              final ViewGroup container, Bundle savedInstanceState) {
@@ -110,11 +122,13 @@ public class KeyFragment extends Fragment {
         }
 
         @SuppressLint("CutPasteId") final ListView lv = root.findViewById(R.id.listView);
+        this.lv = lv;
         lv.setAdapter(new CustomListAdapter(getContext(), userList));
         lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> a, View v, int position, long id) {
                 ListItem user = (ListItem) lv.getItemAtPosition(position);
+                selectedItem = user;
                 Toast.makeText(getActivity(), "Selected :" + " " + user.getName() + ", " + user.getLocation(), Toast.LENGTH_SHORT).show();
                 copyClip.setVisible(true);
             }
@@ -135,6 +149,36 @@ public class KeyFragment extends Fragment {
         switch (item.getItemId()) {
 
             case R.id.toolbar_copy:
+                /*
+                 * Copy Public Key To Clipboard
+                 */
+                Log.d("ToolBar Copy", String.valueOf(selectedItem.getLocation()));
+                KeyStore keyHere = null;
+                try {
+                    keyHere = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
+                    OutputStream stream = new ByteArrayOutputStream();
+                    KeyPairInformation keyPair = keyHere.getKey(selectedItem.getName());
+                    try {
+                        keyHere.exportPublicKey(stream, keyPair.getUserID(), true);
+                        ClipboardManager clipboard = (ClipboardManager) getActivity().getSystemService(Context.CLIPBOARD_SERVICE);
+                        ClipData clip = ClipData.newPlainText("PGP Public Key", stream.toString());
+                        clipboard.setPrimaryClip(clip);
+
+                        Toast.makeText(getActivity(), "Copied: " + " " + selectedItem.getName() + ", " + selectedItem.getLocation(), Toast.LENGTH_SHORT).show();
+
+                        return true;
+                    } catch (NoPublicKeyFoundException e) {
+                        e.printStackTrace();
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                } catch (IOException e) {
+                    e.printStackTrace();
+                } catch (PGPException e) {
+                    e.printStackTrace();
+                }
+                Toast.makeText(getActivity(), "Error: " + " " + "Could not copy public key", Toast.LENGTH_SHORT).show();
+                return true;
 
             case R.id.toolbar_settings:
                 NavController navController = Navigation.findNavController(getView());
