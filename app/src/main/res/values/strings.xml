@@ -43,6 +43,7 @@
     <string name="generate_password">Password</string>
     <string name="generate_keysize">Keysize</string>
     <string name="generate_expdate">Key Expiration</string>
+    <string name="exp_date">Date</string>
     <string name="generate_submit">Submit</string>
     <string name="generate_title">Keychain Generation</string>
 
