@@ -277,17 +277,9 @@ public class BackupFragment extends Fragment {
 
         QRGEncoder qrgEncoder = new QRGEncoder(value, null, QRGContents.Type.TEXT, 1000);
 
-        try
-        {
-            // Getting QR-Code as Bitmap
-            Bitmap bm = qrgEncoder.encodeAsBitmap();
-            qrImage.setImageBitmap(bm);
-        }
-
-        catch (WriterException e)
-        {
-            Log.v(TAG, e.toString());
-        }
+        // Getting QR-Code as Bitmap
+        Bitmap bm = qrgEncoder.getBitmap();
+        qrImage.setImageBitmap(bm);
     }
 
     /**
