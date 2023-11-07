@@ -48,6 +48,8 @@ public class CreateFragment extends Fragment {
     private Button generateButton;
     private Spinner keySize;
     private Spinner keyExp;
+
+    private EditText keyExpDate;
     private EditText nameEdit;
     private EditText emailEdit;
     private EditText passwordEdit;
@@ -61,6 +63,8 @@ public class CreateFragment extends Fragment {
     private MenuItem copyClip;
     private CreateViewModel mViewModel;
     private View root;
+
+
 
     /**
      * Erstellt View
@@ -124,6 +128,7 @@ public class CreateFragment extends Fragment {
 
         keySize = root.findViewById(R.id.spinnerKeysize);
         keyExp = root.findViewById(R.id.generateKeysizefield);
+        keyExpDate = root.findViewById(R.id.keyExpDate);
 
         nameEdit = root.findViewById(R.id.generateNamefield);
         emailEdit = root.findViewById(R.id.generateEmailfield);

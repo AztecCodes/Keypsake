@@ -2,6 +2,7 @@ package com.aztec.pgpforandroid.ui.keys;
 
 import android.annotation.SuppressLint;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
@@ -16,8 +17,6 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.Toast;
 
-import android.content.ClipboardManager;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -26,13 +25,13 @@ import androidx.lifecycle.ViewModelProviders;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
-import com.didisoft.pgp.KeyPairInformation;
-import com.didisoft.pgp.KeyStore;
-import com.didisoft.pgp.PGPException;
 import com.aztec.pgpforandroid.R;
 import com.aztec.pgpforandroid.ui.create.CreateFragment;
 import com.aztec.pgpforandroid.ui.list.CustomListAdapter;
 import com.aztec.pgpforandroid.ui.list.ListItem;
+import com.didisoft.pgp.KeyPairInformation;
+import com.didisoft.pgp.KeyStore;
+import com.didisoft.pgp.PGPException;
 import com.didisoft.pgp.exceptions.NoPublicKeyFoundException;
 
 import java.io.ByteArrayOutputStream;
@@ -40,8 +39,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Vector;
-
-import static androidx.core.content.ContextCompat.getSystemService;
 
 /**
  * @author Mattia Trottmann

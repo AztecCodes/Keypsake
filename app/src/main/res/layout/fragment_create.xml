@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/ConstraintLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -10,7 +11,7 @@
         android:layout_width="92dp"
         android:layout_height="30dp"
         android:text="@string/generate_keysize"
-        app:layout_constraintBottom_toTopOf="@+id/generateKeysize"
+        app:layout_constraintBottom_toTopOf="@+id/keyExpString"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.213"
         app:layout_constraintStart_toStartOf="parent"
@@ -22,7 +23,7 @@
         android:layout_width="92dp"
         android:layout_height="30dp"
         android:text="@string/generate_password"
-        app:layout_constraintBottom_toTopOf="@+id/generateKeysize"
+        app:layout_constraintBottom_toTopOf="@+id/keyExpString"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.213"
         app:layout_constraintStart_toStartOf="parent"
@@ -44,7 +45,7 @@
         app:layout_constraintVertical_bias="0.0" />
 
     <TextView
-        android:id="@+id/generateKeysize"
+        android:id="@+id/keyExpString"
         android:layout_width="92dp"
         android:layout_height="30dp"
         android:text="@string/generate_expdate"
@@ -62,10 +63,10 @@
         android:layout_marginBottom="188dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.341"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/generateKeysize"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintTop_toBottomOf="@+id/keyExpString"
+        app:layout_constraintVertical_bias="1.0" />
 
     <EditText
         android:id="@+id/generateNamefield"
@@ -122,11 +123,11 @@
         android:id="@+id/submitButton"
         android:layout_width="115dp"
         android:layout_height="51dp"
-        android:layout_marginBottom="40dp"
+        android:layout_marginBottom="32dp"
         android:text="@string/generate_submit"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.814"
+        app:layout_constraintHorizontal_bias="0.851"
         app:layout_constraintStart_toStartOf="parent" />
 
     <TextView
@@ -146,11 +147,27 @@
         android:id="@+id/spinnerKeysize"
         android:layout_width="210dp"
         android:layout_height="35dp"
-        app:layout_constraintBottom_toTopOf="@+id/generateKeysize"
+        app:layout_constraintBottom_toTopOf="@+id/keyExpString"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.338"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/generateExp"
         app:layout_constraintVertical_bias="0.0" />
+
+    <EditText
+        android:id="@+id/keyExpDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ems="10"
+        android:hint="@string/exp_date"
+        android:inputType="date"
+        android:visibility="visible"
+        app:layout_constraintBottom_toTopOf="@+id/submitButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.338"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/keyExpString"
+        app:layout_constraintVertical_bias="0.0"
+        tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

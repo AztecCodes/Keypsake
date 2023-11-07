@@ -1,14 +1,14 @@
 apply plugin: 'com.android.application'
 
 android {
-    compileSdkVersion 30
-    buildToolsVersion "30.0.0"
-
+    compileSdkVersion 34 // Update to the desired compileSdkVersion
+    buildToolsVersion '34.0.0'
+    namespace 'com.aztec.pgpforandroid' // Replace with your desired namespace
 
     defaultConfig {
         applicationId "com.aztec.pgpforandroid"
         minSdkVersion 25
-        targetSdkVersion 30
+        targetSdkVersion 33 // Update to match the compileSdkVersion
         versionCode 1
         versionName "1.0"
 
@@ -21,25 +21,30 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
+    allprojects {
+        tasks.withType(JavaCompile) {
+        options.compilerArgs += ["-Xlint:-deprecation,-unchecked,-options"]
+    }
+
+    }
 }
 
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
-    implementation 'androidx.appcompat:appcompat:1.1.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation 'com.google.android.material:material:1.1.0'
-    compile fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'com.google.android.material:material:1.10.0'
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
 
-    implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
-    implementation 'androidmads.library.qrgenearator:QRGenearator:1.0.3'
-    compile 'com.google.zxing:core:3.3.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.google.zxing:core:3.5.2'
 
-
-    implementation 'androidx.navigation:navigation-fragment:2.3.0'
-    implementation 'androidx.navigation:navigation-ui:2.3.0'
+    implementation 'androidx.navigation:navigation-fragment:2.7.5' // Update to the latest version
+    implementation 'androidx.navigation:navigation-ui:2.7.5' // Update to the latest version
     implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
-    testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.1'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
-
+    implementation 'com.github.androidmads:QRGenerator:1.0.1'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
 }
