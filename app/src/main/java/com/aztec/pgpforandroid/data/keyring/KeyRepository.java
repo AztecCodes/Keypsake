@@ -170,6 +170,25 @@ public final class KeyRepository implements KeyLookup {
     }
 
     /**
+     * Replaces a key pair after it was edited (expiration, passphrase, revocation). The public
+     * key is merged with the stored copy, so signatures by others are kept.
+     *
+     * @param secret the edited secret key ring
+     * @return its fingerprint
+     * @throws IOException if the keyring can't be written
+     */
+    public synchronized String updateKeyPair(PGPSecretKeyRing secret) throws IOException {
+        load();
+        String fp = KeyRings.fingerprintOf(secret.getPublicKey());
+        PGPPublicKeyRing pub = KeyRings.publicRingOf(secret);
+        PGPPublicKeyRing existing = publicRings.get(fp);
+        secretRings.put(fp, secret);
+        publicRings.put(fp, existing != null ? merge(existing, pub) : pub);
+        save();
+        return fp;
+    }
+
+    /**
      * Imports all public and/or secret keys found in the data (ASCII armored or binary, several
      * keys/blocks allowed). Existing public keys are merged with the imported copy.
      *

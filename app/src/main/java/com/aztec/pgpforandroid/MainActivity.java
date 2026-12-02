@@ -1,5 +1,6 @@
 package com.aztec.pgpforandroid;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -20,14 +21,23 @@ import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
 import com.aztec.pgpforandroid.databinding.ActivityMainBinding;
+import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
+import com.aztec.pgpforandroid.ui.common.UiText;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
+import com.aztec.pgpforandroid.ui.incoming.IncomingRequest;
+import com.aztec.pgpforandroid.ui.incoming.IncomingRoute;
+import com.aztec.pgpforandroid.ui.incoming.IncomingViewModel;
+import com.google.android.material.snackbar.Snackbar;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
 /**
  * Single activity hosting all screens (Navigation component). Top-level screens are reached via
- * the bottom navigation; settings via the toolbar menu.
+ * the bottom navigation; settings via the toolbar menu. Also receives text and files from other
+ * apps (share, "Open with", text selection menu) and routes them to the right screen.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -35,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
             R.id.nav_keys, R.id.nav_text, R.id.nav_files, R.id.nav_sign));
 
     private ActivityMainBinding binding;
+    private IncomingViewModel incoming;
     private NavController navController;
     private boolean topLevel = true;
     private boolean imeVisible;
@@ -63,6 +74,55 @@ public class MainActivity extends AppCompatActivity {
 
         addMenuProvider(new SettingsMenu(), this);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> onInsets(v, insets));
+
+        incoming = ViewModels.of(this, IncomingViewModel.class);
+        incoming.navigation().observe(this, event -> {
+            IncomingRoute route = event.consume();
+            if (route != null) navigateTo(route);
+        });
+        incoming.messages().observe(this, event -> {
+            UiText text = event.consume();
+            if (text != null) Snackbar.make(binding.navHost, text.resolve(this), Snackbar.LENGTH_LONG).show();
+        });
+        if (savedInstanceState == null) handleIntent(getIntent());
+    }
+
+    /**
+     * Handles content shared with the app while it is already running.
+     *
+     * @param intent the new intent
+     */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+    }
+
+    /**
+     * Passes text or files from other apps ("Share", "Open with", text selection) on for routing.
+     *
+     * @param intent the intent that started the activity
+     */
+    private void handleIntent(Intent intent) {
+        IncomingRequest request = IncomingRequest.parse(intent);
+        if (request != null) incoming.handle(request);
+    }
+
+    /**
+     * Opens the screen for incoming content; key imports are started right away.
+     *
+     * @param route where the content goes
+     */
+    private void navigateTo(IncomingRoute route) {
+        binding.bottomNav.setSelectedItemId(route.action.destination);
+        if (route.action != IncomingRoute.Action.IMPORT_KEY) return;
+        KeyringViewModel keyring = ViewModels.of(this, KeyringViewModel.class);
+        if (route.uri != null) {
+            keyring.importDocument(route.uri);
+        } else if (route.text != null) {
+            keyring.importBytes(route.text.getBytes(StandardCharsets.UTF_8));
+        }
     }
 
     /**

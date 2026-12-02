@@ -9,22 +9,35 @@ import com.aztec.pgpforandroid.R;
 import com.aztec.pgpforandroid.data.documents.DocumentRepository;
 import com.aztec.pgpforandroid.data.keyring.KeyRepository;
 import com.aztec.pgpforandroid.di.AppExecutors;
+import com.aztec.pgpforandroid.domain.crypto.KeyEditor;
 import com.aztec.pgpforandroid.domain.model.KeyInfo;
 import com.aztec.pgpforandroid.domain.model.PgpUserException;
+import com.aztec.pgpforandroid.domain.model.RevocationReason;
 import com.aztec.pgpforandroid.ui.common.Event;
 import com.aztec.pgpforandroid.ui.common.TaskViewModel;
+
+import org.bouncycastle.openpgp.PGPSecretKeyRing;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.concurrent.Callable;
 
 /** State and actions of the key details screen. */
 public class KeyDetailsViewModel extends TaskViewModel {
 
     private final KeyRepository keys;
+    private final KeyEditor editor;
     private final DocumentRepository documents;
     private final MutableLiveData<KeyInfo> key = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> deleted = new MutableLiveData<>();
+    private final MutableLiveData<Event<Boolean>> changed = new MutableLiveData<>();
+    /** Expiration chosen by the user while the passphrase is asked for ({@code null} = never). */
+    Date pendingExpiration;
+    /** Revocation reason chosen by the user while the passphrase is asked for. */
+    RevocationReason pendingRevocation = RevocationReason.RETIRED;
     private String fingerprint;
     /** ASCII armored public key, loaded together with the key info (for copy/share). */
     private volatile String publicArmored;
@@ -33,13 +46,25 @@ public class KeyDetailsViewModel extends TaskViewModel {
      * Creates the ViewModel with its dependencies (see {@code ViewModels}).
      *
      * @param keys      keyring
+     * @param editor    key editing (expiration, passphrase, revocation)
      * @param documents document access for exports
      * @param executors threads
      */
-    public KeyDetailsViewModel(KeyRepository keys, DocumentRepository documents, AppExecutors executors) {
+    public KeyDetailsViewModel(KeyRepository keys, KeyEditor editor, DocumentRepository documents,
+                               AppExecutors executors) {
         super(executors);
         this.keys = keys;
+        this.editor = editor;
         this.documents = documents;
+    }
+
+    /**
+     * Returns an event that fires after the key was changed (so the key list can refresh).
+     *
+     * @return change events
+     */
+    public LiveData<Event<Boolean>> changed() {
+        return changed;
     }
 
     /**
@@ -102,6 +127,71 @@ public class KeyDetailsViewModel extends TaskViewModel {
             write(uri, keys.exportSecretArmored(fp));
             return uri;
         }, u -> message(R.string.saved_backup));
+    }
+
+    /**
+     * Sets {@link #pendingExpiration} as the new expiration date of the key pair.
+     *
+     * @param passphrase passphrase of the key; wiped afterwards
+     */
+    void changeExpiration(char[] passphrase) {
+        Date expires = pendingExpiration;
+        String fp = fingerprint;
+        edit(() -> editor.setExpiration(keys.secretRing(fp), passphrase, expires),
+                passphrase, R.string.expiration_changed);
+    }
+
+    /**
+     * Re-protects the private key with a new passphrase.
+     *
+     * @param current current passphrase; wiped afterwards
+     * @param next    new passphrase; wiped afterwards
+     */
+    void changePassphrase(char[] current, char[] next) {
+        String fp = fingerprint;
+        launch(() -> {
+            try {
+                return keys.updateKeyPair(editor.changePassphrase(keys.secretRing(fp), current, next));
+            } finally {
+                Arrays.fill(current, '\0');
+                Arrays.fill(next, '\0');
+            }
+        }, done -> message(R.string.passphrase_changed));
+    }
+
+    /**
+     * Revokes the key with {@link #pendingRevocation} as reason.
+     *
+     * @param passphrase passphrase of the key; wiped afterwards
+     */
+    void revoke(char[] passphrase) {
+        RevocationReason reason = pendingRevocation;
+        String fp = fingerprint;
+        edit(() -> editor.revoke(keys.secretRing(fp), passphrase, reason), passphrase, R.string.key_revoked);
+    }
+
+    /**
+     * Runs a key edit in the background, stores the result and reloads the key.
+     *
+     * @param change     produces the edited key pair
+     * @param passphrase passphrase used by {@code change}; wiped afterwards
+     * @param doneText   message shown on success
+     */
+    private void edit(Callable<PGPSecretKeyRing> change, char[] passphrase, int doneText) {
+        String fp = fingerprint;
+        launch(() -> {
+            try {
+                keys.updateKeyPair(change.call());
+                publicArmored = keys.exportPublicArmored(fp);
+                return keys.info(fp);
+            } finally {
+                Arrays.fill(passphrase, '\0');
+            }
+        }, info -> {
+            key.setValue(info);
+            changed.setValue(new Event<>(true));
+            message(doneText);
+        });
     }
 
     /** Deletes the key from the keyring. */

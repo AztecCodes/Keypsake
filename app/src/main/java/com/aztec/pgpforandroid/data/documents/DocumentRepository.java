@@ -18,6 +18,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Arrays;
 
 /**
  * Access to user documents through the Storage Access Framework (no storage permission needed,
@@ -95,6 +96,25 @@ public final class DocumentRepository {
         OutputStream out = resolver.openOutputStream(uri, "wt");
         if (out == null) throw new PgpUserException(PgpError.CANNOT_WRITE_FILE);
         return new BufferedOutputStream(out, BUFFER);
+    }
+
+    /**
+     * Reads the beginning of a document, e.g. to detect what kind of OpenPGP data it is.
+     *
+     * @param uri      document to read
+     * @param maxBytes maximum number of bytes
+     * @return up to {@code maxBytes} bytes (fewer if the document is shorter)
+     * @throws IOException      on read errors
+     * @throws PgpUserException {@link PgpError#CANNOT_OPEN_FILE}
+     */
+    public byte[] readHead(Uri uri, int maxBytes) throws IOException, PgpUserException {
+        try (InputStream in = open(uri)) {
+            byte[] buf = new byte[maxBytes];
+            int len = 0;
+            int n;
+            while (len < maxBytes && (n = in.read(buf, len, maxBytes - len)) != -1) len += n;
+            return len == maxBytes ? buf : Arrays.copyOf(buf, len);
+        }
     }
 
     /**

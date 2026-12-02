@@ -213,4 +213,23 @@
     <string name="qr_error_damaged">Damaged key QR code, please scan again</string>
     <string name="qr_error_checksum">Checksum mismatch, please scan again</string>
     <string name="qr_error_version">This QR code was made by a newer app version</string>
+
+    <!-- Key management and other apps -->
+    <string name="detail_change_expiration">Change expiration date</string>
+    <string name="detail_change_passphrase">Change passphrase</string>
+    <string name="detail_revoke">Revoke key</string>
+    <string name="expiration_dialog_title">Valid from today for</string>
+    <string name="expiration_changed">Expiration date updated. Share your public key again so your contacts get the change.</string>
+    <string name="passphrase_current">Current passphrase</string>
+    <string name="passphrase_new">New passphrase</string>
+    <string name="passphrase_changed">Passphrase changed</string>
+    <string name="revoke_title">Revoke this key?</string>
+    <string name="revoke_message">Nobody should use a revoked key any more. Afterwards, share your public key again so your contacts learn about it. This can\'t be undone.</string>
+    <string name="revoke_reason_compromised">The private key was lost or stolen</string>
+    <string name="revoke_reason_superseded">I replaced it with a new key</string>
+    <string name="revoke_reason_retired">I no longer use it</string>
+    <string name="revoke_action">Revoke</string>
+    <string name="key_revoked">Key revoked. Share your public key so your contacts learn about it.</string>
+    <string name="error_key_edit_failed">Changing the key failed</string>
+    <string name="replace_text">Replace text</string>
 </resources>

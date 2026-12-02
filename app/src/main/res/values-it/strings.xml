@@ -185,4 +185,21 @@
     <string name="qr_error_damaged">Codice QR della chiave danneggiato, scansiona di nuovo</string>
     <string name="qr_error_checksum">Checksum non corrispondente, scansiona di nuovo</string>
     <string name="qr_error_version">Questo codice QR è stato creato da una versione più recente dell\'app</string>
+    <string name="detail_change_expiration">Modifica data di scadenza</string>
+    <string name="detail_change_passphrase">Modifica passphrase</string>
+    <string name="detail_revoke">Revoca chiave</string>
+    <string name="expiration_dialog_title">Valida da oggi per</string>
+    <string name="expiration_changed">Data di scadenza aggiornata. Condividi di nuovo la tua chiave pubblica affinché i tuoi contatti ricevano la modifica.</string>
+    <string name="passphrase_current">Passphrase attuale</string>
+    <string name="passphrase_new">Nuova passphrase</string>
+    <string name="passphrase_changed">Passphrase modificata</string>
+    <string name="revoke_title">Revocare questa chiave?</string>
+    <string name="revoke_message">Nessuno dovrebbe più usare una chiave revocata. In seguito condividi di nuovo la tua chiave pubblica per informare i tuoi contatti. L\'operazione non può essere annullata.</string>
+    <string name="revoke_reason_compromised">La chiave privata è stata persa o rubata</string>
+    <string name="revoke_reason_superseded">L\'ho sostituita con una nuova chiave</string>
+    <string name="revoke_reason_retired">Non la uso più</string>
+    <string name="revoke_action">Revoca</string>
+    <string name="key_revoked">Chiave revocata. Condividi la tua chiave pubblica per informare i tuoi contatti.</string>
+    <string name="error_key_edit_failed">Modifica della chiave non riuscita</string>
+    <string name="replace_text">Sostituisci testo</string>
 </resources>

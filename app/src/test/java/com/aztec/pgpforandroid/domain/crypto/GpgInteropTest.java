@@ -180,6 +180,41 @@ public class GpgInteropTest {
     }
 
     @Test
+    public void gnupgUnderstandsEditedKeys() throws Exception {
+        KeyEditor editor = new KeyEditor();
+        PGPSecretKeyRing ring = new KeyGenerator().generate("Edit Me <edit@example.org>", PASS.toCharArray(),
+                KeyType.ED25519, 365L * 86400);
+        String fp = repo.addKeyPair(ring);
+
+        // New expiration date is visible to GnuPG (field 7 of the "pub" line).
+        long expires = System.currentTimeMillis() / 1000 + 3 * 365L * 86400;
+        repo.updateKeyPair(editor.setExpiration(repo.secretRing(fp), PASS.toCharArray(), new java.util.Date(expires * 1000)));
+        gpg(repo.exportPublicArmored(fp).getBytes(StandardCharsets.US_ASCII), "--import");
+        String pub = pubLine(fp);
+        assertEquals(pub, expires, Long.parseLong(pub.split(":")[6]), 2);
+
+        // A changed passphrase protects the exported private key, GnuPG can use it to decrypt.
+        repo.updateKeyPair(editor.changePassphrase(repo.secretRing(fp), PASS.toCharArray(), "brand new pass".toCharArray()));
+        gpg(repo.exportSecretArmored(fp).getBytes(StandardCharsets.US_ASCII), "--passphrase", "brand new pass", "--import");
+        String msg = ops.encryptText("to edited key", Collections.singletonList(fp), null);
+        assertEquals("to edited key", gpg(msg.getBytes(StandardCharsets.US_ASCII),
+                "--passphrase", "brand new pass", "--decrypt"));
+
+        // Revocation is recognized (validity "r").
+        repo.updateKeyPair(editor.revoke(repo.secretRing(fp), "brand new pass".toCharArray(),
+                com.aztec.pgpforandroid.domain.model.RevocationReason.RETIRED));
+        gpg(repo.exportPublicArmored(fp).getBytes(StandardCharsets.US_ASCII), "--import");
+        assertEquals("r", pubLine(fp).split(":")[1]);
+    }
+
+    private static String pubLine(String fp) throws Exception {
+        for (String line : gpg(null, "--with-colons", "--list-keys", fp).split("\n")) {
+            if (line.startsWith("pub:")) return line;
+        }
+        throw new AssertionError("key not in GnuPG");
+    }
+
+    @Test
     public void inlineSignedMessageFromGnupgVerifies() throws Exception {
         String signed = gpg("inline signed".getBytes(StandardCharsets.UTF_8),
                 "--armor", "--passphrase", PASS, "--local-user", gpgFp, "--sign");

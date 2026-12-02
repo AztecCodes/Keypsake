@@ -22,6 +22,8 @@ import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
 import com.aztec.pgpforandroid.ui.common.SignatureStatusBinder;
 import com.aztec.pgpforandroid.ui.common.Snackbars;
 import com.aztec.pgpforandroid.ui.common.ViewModels;
+import com.aztec.pgpforandroid.ui.incoming.IncomingRoute;
+import com.aztec.pgpforandroid.ui.incoming.IncomingScreens;
 
 import java.util.List;
 
@@ -89,6 +91,10 @@ public class FileFragment extends Fragment {
         getChildFragmentManager().setFragmentResultListener(REQ_DECRYPT, getViewLifecycleOwner(), (k, b) ->
                 vm.decrypt(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
         observeViewModel();
+        IncomingScreens.observe(this, R.id.nav_files, route -> {
+            vm.setFile(route.uri);
+            if (route.action == IncomingRoute.Action.DECRYPT_FILE) vm.prepareDecrypt();
+        });
     }
 
     /** {@inheritDoc} */

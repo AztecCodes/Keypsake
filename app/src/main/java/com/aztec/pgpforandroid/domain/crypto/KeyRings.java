@@ -10,8 +10,6 @@ import org.bouncycastle.openpgp.PGPPublicKeyRing;
 import org.bouncycastle.openpgp.PGPSecretKey;
 import org.bouncycastle.openpgp.PGPSecretKeyRing;
 import org.bouncycastle.openpgp.PGPSignature;
-import org.bouncycastle.openpgp.operator.bc.BcPBESecretKeyDecryptorBuilder;
-import org.bouncycastle.openpgp.operator.bc.BcPGPDigestCalculatorProvider;
 import org.bouncycastle.util.encoders.Hex;
 
 import java.util.ArrayList;
@@ -96,8 +94,7 @@ public final class KeyRings {
     public static PGPPrivateKey unlock(PGPSecretKey key, char[] passphrase) throws PgpUserException {
         if (key.isPrivateKeyEmpty()) throw new PgpUserException(PgpError.STUB_KEY);
         try {
-            PGPPrivateKey priv = key.extractPrivateKey(
-                    new BcPBESecretKeyDecryptorBuilder(new BcPGPDigestCalculatorProvider()).build(passphrase));
+            PGPPrivateKey priv = key.extractPrivateKey(KeyProtection.decryptor(passphrase));
             if (priv == null) throw new PgpUserException(PgpError.WRONG_PASSPHRASE);
             return priv;
         } catch (PGPException | IllegalArgumentException e) {

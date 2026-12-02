@@ -68,6 +68,7 @@ public final class ErrorTexts {
             case SIGNING_FAILED: return R.string.error_signing_failed;
             case CANNOT_OPEN_FILE: return R.string.error_cannot_open_file;
             case CANNOT_WRITE_FILE: return R.string.error_cannot_write_file;
+            case KEY_EDIT_FAILED: return R.string.error_key_edit_failed;
             default: throw new IllegalArgumentException("No text for " + error);
         }
     }

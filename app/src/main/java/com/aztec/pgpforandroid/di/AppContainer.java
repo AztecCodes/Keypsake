@@ -5,6 +5,7 @@ import android.content.Context;
 import com.aztec.pgpforandroid.data.documents.DocumentRepository;
 import com.aztec.pgpforandroid.data.keyring.KeyRepository;
 import com.aztec.pgpforandroid.data.settings.SettingsRepository;
+import com.aztec.pgpforandroid.domain.crypto.KeyEditor;
 import com.aztec.pgpforandroid.domain.crypto.KeyGenerator;
 import com.aztec.pgpforandroid.domain.crypto.PgpService;
 
@@ -22,6 +23,8 @@ public final class AppContainer {
     public final PgpService pgp;
     /** Key generation. */
     public final KeyGenerator keyGenerator;
+    /** Expiration, passphrase and revocation changes. */
+    public final KeyEditor keyEditor;
     /** User documents and temp files. */
     public final DocumentRepository documents;
     /** Language and theme. */
@@ -39,6 +42,7 @@ public final class AppContainer {
         keys = new KeyRepository(new File(app.getFilesDir(), "keyring"));
         pgp = new PgpService(keys);
         keyGenerator = new KeyGenerator();
+        keyEditor = new KeyEditor();
         documents = new DocumentRepository(app);
         settings = new SettingsRepository(app);
         executors = new AppExecutors();

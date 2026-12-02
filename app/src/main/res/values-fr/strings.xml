@@ -185,4 +185,21 @@
     <string name="qr_error_damaged">Code QR de clé endommagé, veuillez scanner à nouveau</string>
     <string name="qr_error_checksum">Somme de contrôle incorrecte, veuillez scanner à nouveau</string>
     <string name="qr_error_version">Ce code QR a été créé par une version plus récente de l\'application</string>
+    <string name="detail_change_expiration">Modifier la date d\'expiration</string>
+    <string name="detail_change_passphrase">Modifier la phrase secrète</string>
+    <string name="detail_revoke">Révoquer la clé</string>
+    <string name="expiration_dialog_title">Valide à partir d\'aujourd\'hui pendant</string>
+    <string name="expiration_changed">Date d\'expiration mise à jour. Partagez à nouveau votre clé publique pour que vos contacts reçoivent la modification.</string>
+    <string name="passphrase_current">Phrase secrète actuelle</string>
+    <string name="passphrase_new">Nouvelle phrase secrète</string>
+    <string name="passphrase_changed">Phrase secrète modifiée</string>
+    <string name="revoke_title">Révoquer cette clé ?</string>
+    <string name="revoke_message">Plus personne ne devrait utiliser une clé révoquée. Partagez ensuite à nouveau votre clé publique pour en informer vos contacts. Cette action est irréversible.</string>
+    <string name="revoke_reason_compromised">La clé privée a été perdue ou volée</string>
+    <string name="revoke_reason_superseded">Je l\'ai remplacée par une nouvelle clé</string>
+    <string name="revoke_reason_retired">Je ne l\'utilise plus</string>
+    <string name="revoke_action">Révoquer</string>
+    <string name="key_revoked">Clé révoquée. Partagez votre clé publique pour en informer vos contacts.</string>
+    <string name="error_key_edit_failed">La modification de la clé a échoué</string>
+    <string name="replace_text">Remplacer le texte</string>
 </resources>
