@@ -1,0 +1,60 @@
+package com.aztec.pgpforandroid.ui.qr;
+
+import androidx.annotation.NonNull;
+import androidx.camera.core.ImageAnalysis;
+import androidx.camera.core.ImageProxy;
+import androidx.core.util.Consumer;
+
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
+import com.google.zxing.PlanarYUVLuminanceSource;
+import com.google.zxing.ReaderException;
+import com.google.zxing.Result;
+import com.google.zxing.common.HybridBinarizer;
+import com.google.zxing.qrcode.QRCodeReader;
+
+import java.nio.ByteBuffer;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+/** CameraX analyzer that decodes QR codes from the luminance (Y) plane with ZXing. */
+final class QrAnalyzer implements ImageAnalysis.Analyzer {
+
+    private final QRCodeReader reader = new QRCodeReader();
+    private final Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
+    private final Consumer<String> onResult;
+    private byte[] buffer;
+
+    QrAnalyzer(Consumer<String> onResult) {
+        this.onResult = onResult;
+        hints.put(DecodeHintType.POSSIBLE_FORMATS, Collections.singletonList(BarcodeFormat.QR_CODE));
+    }
+
+    @Override
+    public void analyze(@NonNull ImageProxy image) {
+        try {
+            ImageProxy.PlaneProxy y = image.getPlanes()[0];
+            ByteBuffer buf = y.getBuffer();
+            int size = buf.remaining();
+            if (buffer == null || buffer.length != size) buffer = new byte[size];
+            buf.get(buffer);
+            int width = image.getWidth();
+            int height = image.getHeight();
+            // Only look at the centered square (matches the on-screen viewfinder, faster).
+            int side = Math.min(width, height);
+            int left = (width - side) / 2;
+            int top = (height - side) / 2;
+            PlanarYUVLuminanceSource source = new PlanarYUVLuminanceSource(buffer, y.getRowStride(), height,
+                    left, top, side, side, false);
+            Result result = reader.decode(new BinaryBitmap(new HybridBinarizer(source)), hints);
+            onResult.accept(result.getText());
+        } catch (ReaderException | IllegalArgumentException ignored) {
+            // No (readable) code in this frame.
+        } finally {
+            reader.reset();
+            image.close();
+        }
+    }
+}

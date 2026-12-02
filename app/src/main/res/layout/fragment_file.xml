@@ -1,91 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/ConstraintLayoutFile"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.file.FileFragment">
+    style="@style/ScreenScroll">
 
-    <TextView
-        android:id="@+id/fileTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/file_title"
-        android:textSize="20dp"
-        app:layout_constraintBottom_toTopOf="@+id/fileExplorer"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.837" />
+    <LinearLayout style="@style/ScreenColumn">
 
-    <TextView
-        android:id="@+id/fileKey"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="36dp"
-        android:text="@string/file_key"
-        android:textSize="20dp"
-        app:layout_constraintBottom_toTopOf="@+id/fileKeySpinner"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent" />
+        <include
+            android:id="@+id/file"
+            layout="@layout/view_file_picker" />
 
-    <Spinner
-        android:id="@+id/fileKeySpinner"
-        android:layout_width="160dp"
-        android:layout_height="46dp"
-        android:layout_marginBottom="248dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/recipient_layout"
+            style="@style/Widget.PGP4Android.Dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_spacing"
+            android:hint="@string/text_recipient">
 
-    <Button
-        android:id="@+id/fileExplorer"
-        android:layout_width="160dp"
-        android:layout_height="46dp"
-        android:layout_marginBottom="44dp"
-        android:text="@string/file_button"
-        app:layout_constraintBottom_toTopOf="@+id/fileKey"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent" />
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-    <Button
-        android:id="@+id/fileButtonEnc"
-        android:layout_width="130dp"
-        android:layout_height="52dp"
-        android:layout_marginStart="44dp"
-        android:text="@string/file_encbutton"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/fileButtenDec"
-        app:layout_constraintHorizontal_bias="0.063"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.905" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/signer_layout"
+            style="@style/Widget.PGP4Android.Dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:hint="@string/text_sign_with"
+            app:helperText="@string/text_sign_with_helper">
 
-    <Button
-        android:id="@+id/fileButtenDec"
-        android:layout_width="130dp"
-        android:layout_height="52dp"
-        android:layout_marginEnd="52dp"
-        android:text="@string/file_decbutton"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.905" />
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-    <TextView
-        android:id="@+id/textDirectory"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/file_path"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.72" />
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/armor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:text="@string/file_armor" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_spacing"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/encrypt"
+                style="@style/Widget.Material3.Button.Icon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:minHeight="52dp"
+                android:text="@string/encrypt"
+                app:icon="@drawable/ic_lock" />
+
+            <Button
+                android:id="@+id/decrypt"
+                style="@style/Widget.Material3.Button.TonalButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:minHeight="52dp"
+                android:text="@string/decrypt"
+                app:icon="@drawable/ic_lock_open" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:indeterminate="true"
+            android:visibility="invisible" />
+
+        <TextView
+            android:id="@+id/result_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/signature"
+            layout="@layout/view_signature_status" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

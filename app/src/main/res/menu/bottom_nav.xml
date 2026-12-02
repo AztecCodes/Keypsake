@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_keys"
+        android:icon="@drawable/ic_key"
+        android:title="@string/nav_keys" />
+    <item
+        android:id="@+id/nav_text"
+        android:icon="@drawable/ic_lock"
+        android:title="@string/nav_text" />
+    <item
+        android:id="@+id/nav_files"
+        android:icon="@drawable/ic_file"
+        android:title="@string/nav_files" />
+    <item
+        android:id="@+id/nav_sign"
+        android:icon="@drawable/ic_sign"
+        android:title="@string/nav_sign" />
+</menu>
