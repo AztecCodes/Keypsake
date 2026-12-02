@@ -6,6 +6,11 @@
          picker (Storage Access Framework), which needs no storage permission. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
+    <!-- Added by a media library that CameraX depends on; the app never uses the network. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
     <uses-feature
         android:name="android.hardware.camera.any"
         android:required="false" />

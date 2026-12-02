@@ -1,0 +1,1 @@
+Encrypt, decrypt and sign messages and files with OpenPGP. Works fully offline.

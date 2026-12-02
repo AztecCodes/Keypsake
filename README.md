@@ -6,11 +6,11 @@ An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign an
 exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP software.
 
 <p>
-  <img src="docs/screenshots/keys.png" width="180" alt="Key list">
-  <img src="docs/screenshots/key_details.png" width="180" alt="Key details">
-  <img src="docs/screenshots/qr_animated.png" width="180" alt="Animated QR code">
-  <img src="docs/screenshots/text.png" width="180" alt="Decrypted message with valid signature">
-  <img src="docs/screenshots/files_dark.png" width="180" alt="Files screen, dark theme">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_keys.png" width="160" alt="Key list">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_key_details.png" width="160" alt="Key details">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_text.png" width="160" alt="Decrypted message with valid signature">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_files.png" width="160" alt="File encryption for two recipients">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_qr_animated.png" width="160" alt="Animated QR code">
 </p>
 
 ## Features
@@ -58,6 +58,8 @@ accepts plain armored keys from other apps. Frame format:
 
 ## Security notes
 
+The app has **no network permission**; see the [privacy policy](PRIVACY.md).
+
 - Crypto: [Bouncy Castle](https://www.bouncycastle.org/) 1.87 (lightweight API). Messages are
   encrypted with AES-256 and an integrity check (MDC); messages without integrity protection
   are rejected. Signatures use SHA-512. All self-signatures of imported keys are verified.
@@ -95,6 +97,41 @@ Every push to `master` and every pull request is built and tested by GitHub Acti
 
 The tests include interoperability checks against GnuPG (`GpgInteropTest`); they are skipped
 automatically if `gpg` is not installed.
+
+## Releasing
+
+Release builds are signed with a key that never goes into the repository.
+
+1. Create the release key once and keep it safe (losing it means you can't update the app on
+   Google Play under the same signing key unless you use Play App Signing):
+
+   ```bash
+   keytool -genkeypair -v -keystore release.jks -alias pgp4android -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Local signed builds: create `keystore.properties` in the project root (git-ignored):
+
+   ```properties
+   storeFile=/absolute/path/to/release.jks
+   storePassword=...
+   keyAlias=pgp4android
+   keyPassword=...
+   ```
+
+   Then `./gradlew assembleRelease` (APK) or `./gradlew bundleRelease` (app bundle for Google
+   Play). Without `keystore.properties` the release APK is unsigned, which is what F-Droid
+   expects.
+
+3. Releases from GitHub Actions: add the repository secrets `SIGNING_KEYSTORE_BASE64`
+   (`base64 -w0 release.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
+   `SIGNING_KEY_PASSWORD`. Raise `versionCode`/`versionName` in `app/build.gradle.kts`, add
+   `fastlane/metadata/android/*/changelogs/<versionCode>.txt`, then push a tag matching the
+   version, e.g. `git tag v2.3 && git push origin v2.3`. The workflow tests, builds and signs,
+   publishes a GitHub release with the APK and its SHA-256, and keeps the app bundle as a
+   workflow artifact for uploading to Google Play.
+
+Store texts, screenshots and the icon are in `fastlane/metadata/android/` (the layout used by
+F-Droid and by fastlane for Google Play).
 
 ## Architecture
 

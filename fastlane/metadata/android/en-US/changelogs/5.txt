@@ -1,0 +1,5 @@
+• Unlock keys with your fingerprint instead of typing the passphrase (optional, per key)
+• Encrypt text and files for several recipients at once
+• Copied decrypted text is removed from the clipboard after 1 minute (adjustable in Settings)
+• Change expiration date, passphrase or revoke your keys
+• Share and open keys, messages and files from other apps
