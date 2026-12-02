@@ -27,6 +27,7 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Collections;
 import java.util.Random;
 
 /** Encrypt a file, decrypt it again and save the result, like the Files screen does. */
@@ -67,7 +68,7 @@ public class FileViewModelTest {
 
         FileViewModel vm = newViewModel();
         vm.setFile(Uri.fromFile(plain));
-        vm.recipient = fp;
+        vm.recipients = Collections.singletonList(fp);
         vm.signer = fp;
         vm.armor = true;
         assertEquals("report.pdf.asc", vm.encryptedName());
@@ -110,7 +111,7 @@ public class FileViewModelTest {
 
         FileViewModel vm = newViewModel();
         vm.setFile(Uri.fromFile(plain));
-        vm.recipient = fp;
+        vm.recipients = Collections.singletonList(fp);
         vm.encrypt(Uri.fromFile(enc));
         waitFor(() -> vm.resultText().getValue() != null, "encryption");
         lastMessage(vm); // consume "encrypted"
@@ -130,7 +131,7 @@ public class FileViewModelTest {
         Files.write(plain.toPath(), "x".getBytes(StandardCharsets.UTF_8));
         FileViewModel vm = newViewModel();
         vm.setFile(Uri.fromFile(plain));
-        vm.recipient = fp;
+        vm.recipients = Collections.singletonList(fp);
         vm.signer = fp;
 
         vm.requestSignedEncrypt("wrong".toCharArray());

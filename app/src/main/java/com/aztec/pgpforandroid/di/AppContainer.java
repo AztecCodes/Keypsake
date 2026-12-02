@@ -2,6 +2,7 @@ package com.aztec.pgpforandroid.di;
 
 import android.content.Context;
 
+import com.aztec.pgpforandroid.data.clipboard.ClipboardRepository;
 import com.aztec.pgpforandroid.data.documents.DocumentRepository;
 import com.aztec.pgpforandroid.data.keyring.KeyRepository;
 import com.aztec.pgpforandroid.data.settings.SettingsRepository;
@@ -29,6 +30,8 @@ public final class AppContainer {
     public final DocumentRepository documents;
     /** Language and theme. */
     public final SettingsRepository settings;
+    /** Clipboard with auto-clear of sensitive text. */
+    public final ClipboardRepository clipboard;
     /** Background and main thread executors. */
     public final AppExecutors executors;
 
@@ -45,6 +48,7 @@ public final class AppContainer {
         keyEditor = new KeyEditor();
         documents = new DocumentRepository(app);
         settings = new SettingsRepository(app);
+        clipboard = new ClipboardRepository(app, settings);
         executors = new AppExecutors();
     }
 }

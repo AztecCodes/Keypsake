@@ -25,8 +25,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * File encryption/decryption. Files are streamed through the Storage Access Framework, so
@@ -65,8 +67,8 @@ public class FileViewModel extends TaskViewModel {
     private final MutableLiveData<Integer> resultText = new MutableLiveData<>();
     private final MutableLiveData<SignatureResult> signature = new MutableLiveData<>();
 
-    /** Selected recipient (form state). */
-    String recipient;
+    /** Chosen recipient fingerprints, {@code null} until the key list was shown (form state). */
+    List<String> recipients;
     /** Selected signer, {@code null} = don't sign (form state). */
     String signer;
     /** ASCII armored output (form state). */
@@ -192,7 +194,7 @@ public class FileViewModel extends TaskViewModel {
      */
     void encrypt(Uri output) {
         DocumentInfo in = file.getValue();
-        String to = recipient;
+        List<String> to = recipients == null ? Collections.emptyList() : new ArrayList<>(recipients);
         char[] pass = pendingSignPassphrase;
         String from = pass != null ? signer : null;
         pendingSignPassphrase = null;
@@ -203,7 +205,7 @@ public class FileViewModel extends TaskViewModel {
         launch(() -> {
             try (InputStream is = documents.open(in.uri); OutputStream os = documents.create(output)) {
                 UnlockedSigningKey s = from != null ? pgp.unlockSigner(from, pass) : null;
-                pgp.encrypt(is, os, Collections.singletonList(to), s, asciiArmor, false, in.name);
+                pgp.encrypt(is, os, to, s, asciiArmor, false, in.name);
                 return output;
             } catch (Exception e) {
                 documents.deleteQuietly(output);

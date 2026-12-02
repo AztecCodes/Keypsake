@@ -12,8 +12,10 @@ import com.aztec.pgpforandroid.ui.common.Event;
 import com.aztec.pgpforandroid.ui.common.Output;
 import com.aztec.pgpforandroid.ui.common.TaskViewModel;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 /** State and actions of the text encryption screen. */
 public class TextViewModel extends TaskViewModel {
@@ -23,8 +25,8 @@ public class TextViewModel extends TaskViewModel {
     private final MutableLiveData<Output> output = new MutableLiveData<>();
     private final MutableLiveData<Event<KeyInfo>> passphraseNeeded = new MutableLiveData<>();
 
-    /** Selected recipient fingerprint (form state). */
-    String recipient;
+    /** Chosen recipient fingerprints, {@code null} until the key list was shown (form state). */
+    List<String> recipients;
     /** Selected signer fingerprint, {@code null} = don't sign (form state). */
     String signer;
 
@@ -65,18 +67,18 @@ public class TextViewModel extends TaskViewModel {
     }
 
     /**
-     * Encrypts text for {@link #recipient}, signed by {@link #signer} if a passphrase is given.
+     * Encrypts text for {@link #recipients}, signed by {@link #signer} if a passphrase is given.
      *
      * @param text             plaintext
      * @param signerPassphrase passphrase of the signer, or {@code null} to not sign; wiped afterwards
      */
     void encrypt(String text, char[] signerPassphrase) {
-        String to = recipient;
+        List<String> to = recipients == null ? Collections.emptyList() : new ArrayList<>(recipients);
         String from = signerPassphrase != null ? signer : null;
         launch(() -> {
             try {
                 UnlockedSigningKey s = from != null ? pgp.unlockSigner(from, signerPassphrase) : null;
-                return pgp.encryptText(text, Collections.singletonList(to), s);
+                return pgp.encryptText(text, to, s);
             } finally {
                 if (signerPassphrase != null) Arrays.fill(signerPassphrase, '\0');
             }

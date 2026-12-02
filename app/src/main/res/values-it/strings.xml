@@ -17,6 +17,12 @@
     <string name="import_action">Importa</string>
     <string name="delete">Elimina</string>
     <string name="copied">Copiato negli appunti</string>
+    <string name="copied_clears_in">Copiato. Gli appunti verranno svuotati tra %1$s.</string>
+    <plurals name="seconds">
+        <item quantity="one">%d secondo</item>
+        <item quantity="many">%d secondi</item>
+        <item quantity="other">%d secondi</item>
+    </plurals>
     <string name="clipboard_empty">Gli appunti sono vuoti</string>
     <string name="result">Risultato</string>
     <string name="text_empty">Inserisci prima un testo</string>
@@ -110,7 +116,9 @@
     <string name="scan_permission_needed">Per scansionare i codici QR è necessaria l\'autorizzazione alla fotocamera</string>
     <string name="scan_grant">Concedi autorizzazione</string>
     <string name="scan_no_camera">Questo dispositivo non ha una fotocamera utilizzabile</string>
-    <string name="text_recipient">Destinatario</string>
+    <string name="text_recipient">Destinatari</string>
+    <string name="add_recipient">Aggiungi destinatario</string>
+    <string name="remove_recipient">Rimuovi %1$s</string>
     <string name="text_sign_with">Firma con</string>
     <string name="text_sign_with_helper">La firma cifra il messaggio anche per la tua chiave, così potrai leggerlo in seguito.</string>
     <string name="text_input">Messaggio</string>
@@ -150,6 +158,12 @@
     <string name="settings_theme_system">Predefinito di sistema</string>
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_clipboard_clear">Cancella il testo decifrato dagli appunti</string>
+    <string name="clear_30s">30 secondi</string>
+    <string name="clear_1min">1 minuto</string>
+    <string name="clear_5min">5 minuti</string>
+    <string name="clear_never">Mai</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_version">Versione</string>
     <string name="settings_licenses">Licenze open source</string>

@@ -25,6 +25,21 @@
 
     <PreferenceCategory
         app:iconSpaceReserved="false"
+        app:title="@string/settings_privacy">
+
+        <ListPreference
+            app:defaultValue="60"
+            app:dialogTitle="@string/settings_clipboard_clear"
+            app:entries="@array/clipboard_clear_entries"
+            app:entryValues="@array/clipboard_clear_values"
+            app:iconSpaceReserved="false"
+            app:key="clipboard_clear"
+            app:title="@string/settings_clipboard_clear"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
         app:title="@string/settings_about">
 
         <Preference

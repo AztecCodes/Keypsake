@@ -98,10 +98,12 @@ public final class KeyDropdown {
     }
 
     /**
+     * Returns the label shown for a key in pickers.
+     *
      * @param k a key
      * @return "Name · 1A2B3C4D" (the short key ID tells apart keys with the same name)
      */
-    private static String label(KeyInfo k) {
+    static String label(KeyInfo k) {
         String id = k.keyId();
         String who = !k.name.isEmpty() ? k.name : k.email;
         return who + "  ·  " + id.substring(id.length() - 8);
