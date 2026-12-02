@@ -1,16 +1,38 @@
-*.iml
-.gradle
+# Gradle / build output
+.gradle/
+.kotlin/
+build/
 /local.properties
-.idea
-/.idea/*
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+/captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# Other IDEs and editors
+.vscode/
+.fleet/
+.settings/
+.project
+.classpath
+.factorypath
+*.swp
+*~
+
+# OS files
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+Thumbs.db
+desktop.ini
+
+# Signing keys and secrets (never commit these)
+*.jks
+*.keystore
+keystore.properties
+
+# Logs
+*.log
