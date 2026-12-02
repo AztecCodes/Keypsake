@@ -1,0 +1,46 @@
+package com.aztec.pgpforandroid.di;
+
+import android.content.Context;
+
+import com.aztec.pgpforandroid.data.documents.DocumentRepository;
+import com.aztec.pgpforandroid.data.keyring.KeyRepository;
+import com.aztec.pgpforandroid.data.settings.SettingsRepository;
+import com.aztec.pgpforandroid.domain.crypto.KeyGenerator;
+import com.aztec.pgpforandroid.domain.crypto.PgpService;
+
+import java.io.File;
+
+/**
+ * Manual dependency injection: creates every app-wide object once and hands it to the
+ * ViewModels (see {@code ui.common.ViewModels}). Replaces singletons and lets tests swap parts.
+ */
+public final class AppContainer {
+
+    /** The keyring. */
+    public final KeyRepository keys;
+    /** OpenPGP operations on the keyring. */
+    public final PgpService pgp;
+    /** Key generation. */
+    public final KeyGenerator keyGenerator;
+    /** User documents and temp files. */
+    public final DocumentRepository documents;
+    /** Language and theme. */
+    public final SettingsRepository settings;
+    /** Background and main thread executors. */
+    public final AppExecutors executors;
+
+    /**
+     * Builds the object graph.
+     *
+     * @param context application context
+     */
+    public AppContainer(Context context) {
+        Context app = context.getApplicationContext();
+        keys = new KeyRepository(new File(app.getFilesDir(), "keyring"));
+        pgp = new PgpService(keys);
+        keyGenerator = new KeyGenerator();
+        documents = new DocumentRepository(app);
+        settings = new SettingsRepository(app);
+        executors = new AppExecutors();
+    }
+}

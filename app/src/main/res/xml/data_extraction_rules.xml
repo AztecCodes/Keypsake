@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keys never go to cloud backups. A direct device-to-device transfer (new phone setup) is
+     allowed; private keys stay protected by their passphrase. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+    </cloud-backup>
+</data-extraction-rules>

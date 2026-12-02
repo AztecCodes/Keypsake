@@ -1,2 +1,109 @@
-# PGP_for_Android
-A PGP-Tool for Android.
+# PGP for Android
+
+An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign and verify, and
+exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP software.
+
+<p>
+  <img src="docs/screenshots/keys.png" width="180" alt="Key list">
+  <img src="docs/screenshots/key_details.png" width="180" alt="Key details">
+  <img src="docs/screenshots/qr_animated.png" width="180" alt="Animated QR code">
+  <img src="docs/screenshots/text.png" width="180" alt="Decrypted message with valid signature">
+  <img src="docs/screenshots/files_dark.png" width="180" alt="Files screen, dark theme">
+</p>
+
+## Features
+
+- **Keys**: generate **Ed25519/Cv25519** keys (the GnuPG default) or RSA 2048/3072/4096; import
+  from file, clipboard or QR code (armored or binary, public and private keys); export, share,
+  back up and delete keys.
+- **Text**: encrypt for a recipient (optionally signed), decrypt received messages, with
+  signature verification.
+- **Files**: encrypt/decrypt files of any size (streamed), binary `.pgp` or armored `.asc`.
+- **Sign**: cleartext signatures for text, detached signatures (`.asc`) for files; verification
+  of cleartext, inline-signed and detached signatures.
+- **QR codes**: share a public key by showing a QR code; large keys are shown as an animated
+  sequence that the built-in scanner collects (see below).
+- **Languages**: English, Deutsch, Français, Italiano, Español, switchable in Settings (on
+  Android 13+ also in the system's per-app language settings).
+- Material 3 design with light/dark theme (selectable in Settings), bottom navigation, edge-to-edge.
+
+## Sharing large keys via QR code
+
+No common 2D code can hold an ASCII-armored RSA-4096 key (~3.1 KB): QR is already the
+highest-capacity symbology phone cameras read reliably (max. 2953 bytes); Data Matrix (1556),
+Aztec (1914) and PDF417 (~1100) hold *less*, and a maximum-size QR (177×177 modules) is hard to
+scan. So instead the app
+
+1. exports the key in compact binary form without third-party signatures
+   (RSA-4096 ≈ 2.2 KB, Ed25519 ≈ 370 bytes),
+2. compresses it when that helps,
+3. encodes it as Base45, which uses the dense QR alphanumeric mode,
+4. splits it into moderate-density frames (≤ 89×89 modules) shown as an animated sequence.
+
+Ed25519 keys fit into a single static code; an RSA-4096 key needs about 6 frames. The scanner
+accepts frames in any order, detects duplicates, checks a CRC32 over the whole key and also
+accepts plain armored keys from other apps. Frame format:
+`P4A:<index>/<count>:<CRC32>:<Base45 data>` (see `qr/KeyQrCodec.java`).
+
+## Security notes
+
+- Crypto: [Bouncy Castle](https://www.bouncycastle.org/) 1.87 (lightweight API). Messages are
+  encrypted with AES-256 and an integrity check (MDC); messages without integrity protection
+  are rejected. Signatures use SHA-512. All self-signatures of imported keys are verified.
+- Private keys are stored in app-private storage, encrypted with the passphrase
+  (AES-256, iterated+salted SHA-256 S2K), and are excluded from cloud backups.
+- Passphrases are never logged or stored and are wiped from memory after use.
+- Decrypted files are first written to a private temp file and only saved to the chosen
+  location after the integrity check passed.
+
+## Building
+
+Requirements: JDK 17+ and the Android SDK (platform 37).
+
+```bash
+./gradlew assembleDebug        # debug APK
+./gradlew assembleRelease      # minified release APK (unsigned)
+./gradlew testDebugUnitTest    # unit + Robolectric UI tests
+./gradlew lintDebug
+```
+
+The tests include interoperability checks against GnuPG (`GpgInteropTest`); they are skipped
+automatically if `gpg` is not installed.
+
+## Architecture
+
+MVVM with repositories and manual dependency injection, following Google's
+[guide to app architecture](https://developer.android.com/topic/architecture):
+
+```
+app/src/main/java/com/aztec/pgpforandroid/
+├── PgpApp, MainActivity
+├── di/          AppContainer (creates all dependencies once), AppExecutors
+├── domain/      pure Java, no Android dependencies, unit-tested
+│   ├── model/   KeyInfo, SignatureResult, PgpError (translatable error codes), ...
+│   ├── keyring/ KeyLookup (interface the crypto layer needs)
+│   └── crypto/  PgpService (facade) → MessageEncryptor, MessageDecryptor,
+│                SignatureCreator, SignatureVerifier, KeyGenerator, KeyAnalyzer
+├── data/        KeyRepository (keyring files), DocumentRepository (Storage Access
+│                Framework), SettingsRepository (language, theme)
+├── qr/          QR transport codec (Base45, multi-frame)
+└── ui/          Fragments (views) + ViewModels (state, background work)
+    └── common/  shared UI building blocks, ViewModels factory, UiText/ErrorTexts
+```
+
+- Fragments only render state and forward user actions; ViewModels get their dependencies via
+  the constructor (`ui/common/ViewModels`) and run blocking work on a background thread.
+- The domain layer reports errors as `PgpError` codes; the UI maps them to translated strings.
+- Every class and method has Javadoc. `javac -Xdoclint` runs on every build and warns about
+  malformed Javadoc anywhere and missing comments on public/protected members.
+
+## Translations
+
+Strings live in `app/src/main/res/values*/strings.xml`. To add a language, add a
+`values-<lang>/strings.xml` with all strings and the language tag to
+`SettingsRepository.LANGUAGES`; lint reports missing translations.
+
+## Upgrading from version 1.x
+
+Version 1.x stored keys with the proprietary DidiSoft library, which has been removed. Keys from
+version 1.x are **not migrated** automatically.

@@ -1,203 +1,126 @@
 package com.aztec.pgpforandroid;
 
-import android.Manifest;
 import android.os.Bundle;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
 
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import androidx.core.app.ActivityCompat;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.fragment.app.FragmentTransaction;
+import androidx.core.graphics.Insets;
+import androidx.core.view.MenuProvider;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
+import androidx.navigation.NavDestination;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
-import com.aztec.pgpforandroid.ui.backup.BackupFragment;
-import com.aztec.pgpforandroid.ui.encrypt.EncryptFragment;
-import com.aztec.pgpforandroid.ui.keys.KeyFragment;
-import com.google.android.material.navigation.NavigationView;
+import com.aztec.pgpforandroid.databinding.ActivityMainBinding;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
- * @author AztecCodes
- * @version 1.0
- * @date 10.07.2020
- * MainActivity
+ * Single activity hosting all screens (Navigation component). Top-level screens are reached via
+ * the bottom navigation; settings via the toolbar menu.
  */
-public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
+public class MainActivity extends AppCompatActivity {
 
-    //Variablen
-    private static final int READ_STORAGE_PERMISSION_REQUEST_CODE = 1;
-    private static final int WRITE_STORAGE_PERMISSION_REQUEST_CODE = 15;
-    private AppBarConfiguration mAppBarConfiguration;
-    private KeyFragment thisFrag;
-    private Toolbar toolbar;
-    private FragmentTransaction ft;
+    private static final Set<Integer> TOP_LEVEL = new HashSet<>(Arrays.asList(
+            R.id.nav_keys, R.id.nav_text, R.id.nav_files, R.id.nav_sign));
 
-    /**
-     * View-Listener
-     * @param savedInstanceState Instanz
-     */
+    private ActivityMainBinding binding;
+    private NavController navController;
+    private boolean topLevel = true;
+    private boolean imeVisible;
+    private Insets systemBars = Insets.NONE;
+    private int imeBottom;
+
+    /** {@inheritDoc} Sets up edge-to-edge layout, navigation and the toolbar menu. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        setSupportActionBar(binding.toolbar);
 
-        DrawerLayout drawer = findViewById(R.id.drawer_layout);
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
+        navController = host.getNavController();
+        NavigationUI.setupActionBarWithNavController(this, navController,
+                new AppBarConfiguration.Builder(TOP_LEVEL).build());
+        NavigationUI.setupWithNavController(binding.bottomNav, navController);
+        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+            topLevel = TOP_LEVEL.contains(destination.getId());
+            updateChrome();
+            invalidateOptionsMenu();
+        });
 
-        NavigationView navigationView = findViewById(R.id.nav_view);
+        addMenuProvider(new SettingsMenu(), this);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> onInsets(v, insets));
+    }
 
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
-        mAppBarConfiguration = new AppBarConfiguration.Builder(R.id.nav_keys, R.id.nav_encrypt, R.id.nav_backup
-        )
-                .setDrawerLayout(drawer)
+    /**
+     * Edge-to-edge: the app bar pads the status bar, the bottom navigation pads the navigation
+     * bar. When the bottom navigation is hidden (detail screens, keyboard open) the content area
+     * takes over the bottom inset.
+     *
+     * @param root   root view
+     * @param insets window insets
+     * @return insets for the children (horizontal insets consumed here)
+     */
+    private WindowInsetsCompat onInsets(View root, WindowInsetsCompat insets) {
+        systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+        imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+        imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+        root.setPadding(systemBars.left, 0, systemBars.right, 0);
+        updateChrome();
+        return new WindowInsetsCompat.Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, systemBars.top, 0, systemBars.bottom))
                 .build();
-        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment);
-        NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
-        NavigationUI.setupWithNavController(navigationView, navController);
-
-        try
-        {
-            requestPermissionForWriteExternalStorage();
-        }
-
-        catch (Exception e)
-        {
-            System.out.println("Couldn't request Permission");
-            e.printStackTrace();
-        }
     }
 
-    /**
-     * Optionsmenu
-     *
-     * @param menu Das Menu
-     * @return true/false
-     */
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.main, menu);
-        return true;
+    /** Shows the bottom navigation only on top-level screens without keyboard. */
+    private void updateChrome() {
+        boolean showNav = topLevel && !imeVisible;
+        binding.bottomNav.setVisibility(showNav ? View.VISIBLE : View.GONE);
+        int bottom = imeVisible ? imeBottom : (showNav ? 0 : systemBars.bottom);
+        binding.navHost.setPadding(0, 0, 0, bottom);
     }
 
-    /*
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        // Handle item selection
-        switch (item.getItemId()) {
-            case R.id.toolbar_settings:
-              //  openSettings();
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
-        }
-    }
-
-    /**
-     * Mavigation
-     *
-     * @return Navigation
-     */
+    /** {@inheritDoc} */
     @Override
     public boolean onSupportNavigateUp() {
-        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment);
-        return NavigationUI.navigateUp(navController, mAppBarConfiguration)
-                || super.onSupportNavigateUp();
+        return navController.navigateUp() || super.onSupportNavigateUp();
     }
 
-    /**
-     * Navigation | Selected field
-     *
-     * @param item Object
-     * @return Navigationsobject
-     */
-    @Override
-    public boolean onNavigationItemSelected(MenuItem item) {
+    /** Toolbar overflow menu with the "Settings" entry (top-level screens only). */
+    private final class SettingsMenu implements MenuProvider {
 
-        // Knows which navigation field was selected
-        int id = item.getItemId();
-
-        ft = getSupportFragmentManager().beginTransaction();
-
-        if (id == R.id.nav_keys) {
-            thisFrag = new KeyFragment();
-
-            ft.add(R.id.nav_host_fragment, thisFrag, "findThisFragment")
-                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    .addToBackStack(null)
-                    .commit();
-
-        } else if (id == R.id.nav_encrypt) {
-
-            EncryptFragment encryptFrag = new EncryptFragment();
-
-            ft.remove(thisFrag)
-                    .add(R.id.nav_host_fragment, encryptFrag, "findThisFragment")
-                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    .addToBackStack(null)
-                    .commit();
-
-        } else if (id == R.id.nav_backup) {
-
-            BackupFragment thisFrag = new BackupFragment();
-
-            ft.replace(R.id.nav_host_fragment, thisFrag, "findThisFragment")
-                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                    .addToBackStack(null)
-                    .commit();
-
+        /** {@inheritDoc} */
+        @Override
+        public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+            inflater.inflate(R.menu.main, menu);
         }
 
-        DrawerLayout drawer = findViewById(R.id.drawer_layout);
-        drawer.closeDrawer(GravityCompat.START);
-        return true;
-    }
-
-    /*
-    private void openSettings() {
-        ft = getSupportFragmentManager().beginTransaction();
-
-        SettingsFragment settingsFrag = new SettingsFragment();
-
-        ft.remove(thisFrag)
-                .add(R.id.nav_host_fragment, settingsFrag, "findThisFragment")
-                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                .addToBackStack(null)
-                .commit();
-    }*/
-
-    /**
-     * Navigates on other field
-     */
-    private void setNavigationViewListener() {
-        NavigationView navigationView = findViewById(R.id.nav_view);
-        navigationView.setNavigationItemSelectedListener(this);
-    }
-
-    /**
-     * Asks for access to external memory (if SD-Card is needed)
-     *
-     * @throws Exception Unspecific exception
-     */
-    public void requestPermissionForWriteExternalStorage() {
-        
-        try
-        {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    WRITE_STORAGE_PERMISSION_REQUEST_CODE);
+        /** {@inheritDoc} */
+        @Override
+        public void onPrepareMenu(@NonNull Menu menu) {
+            NavDestination current = navController.getCurrentDestination();
+            menu.findItem(R.id.action_settings).setVisible(current == null || TOP_LEVEL.contains(current.getId()));
         }
 
-        catch (Exception e)
-        {
-            e.printStackTrace();
-            throw e;
+        /** {@inheritDoc} */
+        @Override
+        public boolean onMenuItemSelected(@NonNull MenuItem item) {
+            if (item.getItemId() != R.id.action_settings) return false;
+            navController.navigate(R.id.settings);
+            return true;
         }
     }
 }

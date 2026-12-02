@@ -1,327 +1,142 @@
 package com.aztec.pgpforandroid.ui.text;
 
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProviders;
-import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
 
-import com.didisoft.pgp.KeyPairInformation;
-import com.didisoft.pgp.KeyStore;
-import com.didisoft.pgp.PGPException;
-import com.didisoft.pgp.PGPLib;
-import com.didisoft.pgp.exceptions.NoPrivateKeyFoundException;
 import com.aztec.pgpforandroid.R;
+import com.aztec.pgpforandroid.databinding.FragmentTextBinding;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.ui.common.ClipboardHelper;
+import com.aztec.pgpforandroid.ui.common.KeyDropdown;
+import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
+import com.aztec.pgpforandroid.ui.common.OutputCard;
+import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Vector;
+import java.util.List;
 
-/**
- * @author AztecCodes
- * @version 1.0
- * @date 10.07.2020
- * Fragment to encrypt and decrypt messages
- */
+/** Encrypt text for a recipient (optionally signed) and decrypt received messages. */
 public class TextFragment extends Fragment {
 
-    //Variablen
-    private Spinner keySelect;
-    private KeyStore keyStore;
+    private static final String REQ_SIGN = "text_sign";
+    private static final String REQ_DECRYPT = "text_decrypt";
 
-    private PGPLib lib;
-    private PGPLib libDec;
+    private FragmentTextBinding binding;
+    private TextViewModel vm;
+    private KeyringViewModel keyring;
 
-    private String encString;
-    private String decString;
-    private String pw;
-
-    private View root;
-
-    private EditText toEncrypt;
-    private EditText one;
-
-    private MenuItem copyClip;
-
-    private Button decButton;
-    private Button encButton;
-
-    /**
-     * New Instance
-     * @return Instance
-     */
-    public static TextFragment newInstance() {
-        return new TextFragment();
+    /** Creates the TextFragment; fragments need a public no-argument constructor. */
+    public TextFragment() {
     }
 
-    /**
-     * View-Listener
-     * @param inflater Inflater
-     * @param container Container
-     * @param savedInstanceState Instance
-     * @return View
-     */
+    /** {@inheritDoc} */
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-
-        root = inflater.inflate(R.layout.fragment_text, container, false);
-
-        setHasOptionsMenu(true);
-
-
-        try {
-            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
-        } catch (IOException | PGPException e) {
-            e.printStackTrace();
-        }
-
-        return root;
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        binding = FragmentTextBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
-    /**
-     * Activity-Listener
-     * @param savedInstanceState Instance
-     */
+    /** {@inheritDoc} */
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        TextViewModel mViewModel = ViewModelProviders.of(this).get(TextViewModel.class);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        vm = ViewModels.of(this, TextViewModel.class);
+        keyring = ViewModels.shared(this, KeyringViewModel.class);
+        bindKeyPickers();
 
-        encButton = root.findViewById(R.id.buttonTextEncrypt);
-        decButton = root.findViewById(R.id.buttonTextDecrypt);
-
-        toEncrypt = root.findViewById(R.id.textTextfield);
-
-        fillSpinner();
-
-
-        /*
-         * Button Listener to decrypt messages
-         */
-        encButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                lib = new PGPLib();
-
-                if (toEncrypt.getText().toString().isEmpty())
-                {
-
-                    toEncrypt.setError("Text is empty!");
-
-                }
-
-                else {
-                    try
-                    {
-                        encString = lib.encryptString(toEncrypt.getText().toString(), keyStore,giveIDSpinner(keySelect));
-
-                        Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-                        toEncrypt.setText(encString);
-
-                    }
-
-                    catch (PGPException e)
-                    {
-                        Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                        e.printStackTrace();
-                    }
-
-                    catch (IOException e)
-                    {
-                        Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                        e.printStackTrace();
-                    }
-                }
-            }
+        binding.paste.setOnClickListener(v -> paste());
+        binding.encrypt.setOnClickListener(v -> encrypt());
+        binding.decrypt.setOnClickListener(v -> {
+            if (requireInput()) vm.prepareDecrypt(input());
         });
 
-        /*
-         * Button Listener to encrypt messages
-         */
-        decButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        getChildFragmentManager().setFragmentResultListener(REQ_SIGN, getViewLifecycleOwner(),
+                (k, b) -> vm.encrypt(input(), b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        getChildFragmentManager().setFragmentResultListener(REQ_DECRYPT, getViewLifecycleOwner(),
+                (k, b) -> vm.decrypt(input(), b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
 
-                if (toEncrypt.getText().toString().isEmpty())
-                {
-                    toEncrypt.setError("Text is empty!");
-                }
-
-                else {
-                       showPassDialog();
-                }
-            }
+        vm.passphraseNeeded().observe(getViewLifecycleOwner(), e -> {
+            KeyInfo key = e.consume();
+            if (key != null) PassphraseDialogFragment.show(this, REQ_DECRYPT, key.label());
         });
+        vm.output().observe(getViewLifecycleOwner(), out -> {
+            OutputCard.bind(this, binding.output, out, vm::clearOutput);
+            if (out != null) binding.scroll.post(() -> {
+                if (binding != null) binding.scroll.smoothScrollTo(0, binding.output.getRoot().getTop());
+            });
+        });
+        vm.busy().observe(getViewLifecycleOwner(), busy -> {
+            binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            binding.encrypt.setEnabled(!busy);
+            binding.decrypt.setEnabled(!busy);
+        });
+        Snackbars.observe(this, vm.messages());
+    }
 
-        /*
-         * Checks if selected Key Pair has private Key
-         *
-         */
-        keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
-             checkKeyStatus();
-            }
+    /** {@inheritDoc} */
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> parentView) {
-                return;
-            }
+    /** Connects the recipient and signer dropdowns to the key list and the ViewModel. */
+    private void bindKeyPickers() {
+        KeyDropdown recipient = new KeyDropdown(binding.recipientLayout, null, fp -> vm.recipient = fp);
+        KeyDropdown signer = new KeyDropdown(binding.signerLayout, getString(R.string.sign_with_none),
+                fp -> vm.signer = fp);
+        keyring.keys().observe(getViewLifecycleOwner(), keys -> {
+            List<KeyInfo> enc = KeyringViewModel.encryptionKeys(keys);
+            recipient.setKeys(enc, vm.recipient);
+            vm.recipient = recipient.selected();
+            binding.recipientLayout.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
+            List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
+            signer.setKeys(sign, vm.signer);
+            vm.signer = signer.selected();
+            binding.signerLayout.setVisibility(sign.isEmpty() ? View.GONE : View.VISIBLE);
         });
     }
 
-    public String giveIDSpinner(Spinner selectSpinner){
-        String string = selectSpinner.getSelectedItem().toString();
-        String[] parts = string.split("<");
-        String part2 = parts[1]; // 034556
-        part2 = part2.substring(0, part2.length() - 1);
-
-        return part2;
+    /** Replaces the input with the clipboard's text. */
+    private void paste() {
+        String clip = ClipboardHelper.read(requireContext());
+        if (clip == null || clip.isEmpty()) Snackbars.show(this, getString(R.string.clipboard_empty));
+        else binding.input.setText(clip);
     }
 
-
-    public void checkKeyStatus() {
-
-        KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
-
-        if(selectedTemp.hasPrivateKey())
-        {
-            decButton.setEnabled(true);
+    /** Encrypts directly, or first asks for the signer's passphrase. */
+    private void encrypt() {
+        if (!requireInput()) return;
+        if (vm.recipient == null) {
+            binding.recipientLayout.setError(getString(R.string.choose_recipient));
+            return;
         }
-
-        else {
-            decButton.setEnabled(false);
+        if (vm.signer != null) {
+            PassphraseDialogFragment.show(this, REQ_SIGN, keyring.labelOf(vm.signer));
+        } else {
+            vm.encrypt(input(), null);
         }
-    }
-
-
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.fragments_main, menu);
-        copyClip = menu.findItem(R.id.toolbar_copy);
-        copyClip.setVisible(false);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-
-            case R.id.toolbar_copy:
-
-            case R.id.toolbar_settings:
-                NavController navController = Navigation.findNavController(getView());
-                navController.navigate(R.id.actionSettingsText);
-                return true;
-
-            default:
-                return super.onOptionsItemSelected(item);
-        }
-
     }
 
     /**
-     * Creates password dialogue
+     * @return {@code true} if there is input; otherwise shows an error on the field
      */
-    private void showPassDialog() {
-        one = new EditText(getContext());
-        AlertDialog dialog = new AlertDialog.Builder(getContext())
-                .setTitle("Verify")
-                .setMessage("Enter your Password")
-                .setView(one)
-                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        String editTextInput = one.getText().toString();
-                        Log.d("onclick", "editext value is: " + editTextInput);
-                        pw = editTextInput;
-
-                        String stringy = keySelect.getSelectedItem().toString();
-                        String[] partsY = stringy.split("<");
-                        String part3 = partsY[1];
-                        part3 = part3.substring(0, part3.length() - 1);
-                        libDec = new PGPLib();
-
-                        try
-                        {
-                            if (keyStore.getKey(part3).checkPassword(pw))
-                            {
-                                try
-                                {
-                                    keyStore.exportPrivateKey(getActivity().getCacheDir() + "/decrypt_privatepgp.asc", part3, false);
-                                    decString = libDec.decryptString(toEncrypt.getText().toString(), getActivity().getCacheDir() + "/decrypt_privatepgp.asc", pw, "UTF-8");
-                                    Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
-                                    toEncrypt.setText(decString);
-
-
-                                }
-
-                                catch (PGPException | IOException e)
-                                {
-                                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_SHORT).show();
-                                    e.printStackTrace();
-                                }
-
-                            }
-
-                            else {
-                                Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_SHORT).show();
-
-                            }
-                        }
-
-                        catch (NoPrivateKeyFoundException e)
-                        {
-                            e.printStackTrace();
-                        }
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .create();
-        dialog.show();
+    private boolean requireInput() {
+        boolean ok = !input().trim().isEmpty();
+        binding.inputLayout.setError(ok ? null : getString(R.string.text_empty));
+        return ok;
     }
 
     /**
-     * Fills spinner with data
+     * @return the current input text
      */
-    private void fillSpinner() {
-
-        keySelect = root.findViewById(R.id.textKeySpinner);
-
-        //Überprüft ob KeyFile leer ist
-        if (keyStore.getUserIds() != null)
-        {
-            String[] keyData = keyStore.getUserIds();
-
-            Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
-
-            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
-                    android.R.layout.simple_spinner_item, keys);
-
-            keySelect.setAdapter(adapterKeySelect);
-
-            checkKeyStatus();
-        }
+    private String input() {
+        return binding.input.getText() == null ? "" : binding.input.getText().toString();
     }
 }

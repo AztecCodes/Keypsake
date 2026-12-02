@@ -1,101 +1,97 @@
 package com.aztec.pgpforandroid.ui.settings;
 
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.Spinner;
-import android.widget.SpinnerAdapter;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProviders;
+import androidx.preference.ListPreference;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
 
+import com.aztec.pgpforandroid.PgpApp;
 import com.aztec.pgpforandroid.R;
+import com.aztec.pgpforandroid.data.settings.SettingsRepository;
 
-import java.util.Arrays;
-import java.util.Vector;
+import java.util.List;
 
 /**
- * @author AztecCodes
- * @version 1.0
- * @date 26.08.2020
- * Fragment for the settings
+ * Settings screen: app language, theme and version info. Uses the AndroidX Preference library;
+ * changes are applied through {@link SettingsRepository}.
  */
+public class SettingsFragment extends PreferenceFragmentCompat {
 
-public class SettingsFragment extends Fragment {
+    private static final String KEY_VERSION = "version";
 
-    private SettingsViewModel mViewModel;
-    private MenuItem copyClip;
-    private MenuItem settingsIcon;
-    private Spinner spinnerLanguages;
-
-    public static SettingsFragment newInstance() {
-        return new SettingsFragment();
-    }
-
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-
-        View root = inflater.inflate(R.layout.fragment_settings, container, false);
-
-        spinnerLanguages = root.findViewById(R.id.spinner_settings);
-        fillSpinner(spinnerLanguages);
-
-
-        setHasOptionsMenu(true);
-
-        return root;
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        mViewModel = ViewModelProviders.of(this).get(SettingsViewModel.class);
-        // TODO: Use the ViewModel
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.fragments_main, menu);
-        copyClip = menu.findItem(R.id.toolbar_copy);
-        settingsIcon = menu.findItem(R.id.toolbar_settings);
-        settingsIcon.setVisible(false);
-        copyClip.setVisible(false);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-
-            case R.id.toolbar_copy:
-
-            case R.id.toolbar_settings:
-
-            default:
-                return super.onOptionsItemSelected(item);
-        }
+    /** Creates the SettingsFragment; fragments need a public no-argument constructor. */
+    public SettingsFragment() {
     }
 
     /**
-     * Fills Spinner with Data
+     * @param savedInstanceState saved state
+     * @param rootKey            preference screen key (unused)
      */
-    private void fillSpinner(Spinner spinner) {
+    @Override
+    public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
+        SettingsRepository settings = PgpApp.container(requireContext()).settings;
+        // Store preferences in the same file SettingsRepository reads.
+        getPreferenceManager().setSharedPreferencesName("settings");
+        setPreferencesFromResource(R.xml.preferences, rootKey);
+        setUpLanguage(settings);
+        setUpTheme(settings);
+        Preference version = findPreference(KEY_VERSION);
+        if (version != null) version.setSummary(versionName());
+    }
 
-            String[] keyData = {"English"};
+    /**
+     * Fills the language list with each language's own name and applies changes.
+     *
+     * @param settings settings repository
+     */
+    private void setUpLanguage(SettingsRepository settings) {
+        ListPreference language = findPreference(SettingsRepository.KEY_LANGUAGE);
+        if (language == null) return;
+        List<String> tags = SettingsRepository.LANGUAGES;
+        CharSequence[] names = new CharSequence[tags.size()];
+        for (int i = 0; i < tags.size(); i++) {
+            String name = SettingsRepository.nativeName(tags.get(i));
+            names[i] = name != null ? name : getString(R.string.settings_language_system);
+        }
+        language.setEntries(names);
+        language.setEntryValues(tags.toArray(new CharSequence[0]));
+        String current = settings.getLanguage();
+        language.setValue(tags.contains(current) ? current : "");
+        language.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        language.setOnPreferenceChangeListener((pref, value) -> {
+            settings.setLanguage((String) value); // recreates the activity in the new language
+            return true;
+        });
+    }
 
-            Vector<String> keys = new Vector<>(Arrays.asList(keyData));
+    /**
+     * Shows the stored theme and applies changes immediately.
+     *
+     * @param settings settings repository
+     */
+    private void setUpTheme(SettingsRepository settings) {
+        ListPreference theme = findPreference(SettingsRepository.KEY_THEME);
+        if (theme == null) return;
+        theme.setValue(settings.getTheme().name());
+        theme.setOnPreferenceChangeListener((pref, value) -> {
+            settings.setTheme(SettingsRepository.Theme.valueOf((String) value));
+            return true;
+        });
+    }
 
-            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
-                    android.R.layout.simple_spinner_item, keys);
-
-            spinner.setAdapter(adapterKeySelect);
+    /**
+     * @return the app's version name, e.g. "2.1"
+     */
+    private String versionName() {
+        try {
+            PackageInfo info = requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0);
+            return info.versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "?";
+        }
     }
 }
