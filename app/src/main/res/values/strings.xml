@@ -1,91 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" translatable="false">PGP4Android</string>
 
-    <!-- For Navigation -->
-    <string name="app_name">PGP4Android</string>
-    <string name="navigation_drawer_open">Open navigation drawer</string>
-    <string name="navigation_drawer_close">Close navigation drawer</string>
-    <string name="nav_header_title">PGP for Android</string>
-    <string name="nav_header_subtitle">For your safety</string>
-    <string name="nav_header_desc">Navigation header</string>
-    <string name="action_settings">Settings</string>
+    <!-- Navigation -->
+    <string name="nav_keys">Keys</string>
+    <string name="nav_text">Text</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_sign">Sign</string>
+    <string name="title_create_key">New key</string>
+    <string name="title_key_details">Key details</string>
+    <string name="title_key_qr">Share via QR code</string>
+    <string name="title_scan">Scan key</string>
 
-    <!-- For NavigationDrawer -->
-    <string name="menu_home">Keys</string>
-    <string name="menu_gallery">Encrypt / Decrypt</string>
-    <string name="menu_slideshow">Backup</string>
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="action_copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="clear">Clear</string>
+    <string name="paste">Paste</string>
+    <string name="import_action">Import</string>
+    <string name="delete">Delete</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="clipboard_empty">The clipboard is empty</string>
+    <string name="result">Result</string>
+    <string name="text_empty">Enter some text first</string>
+    <string name="choose_file_first">Choose a file first</string>
+    <string name="no_app_for_files">No app available to pick files</string>
+    <string name="error_generic">Something went wrong: %1$s</string>
+    <string name="saved_public">Public key saved</string>
+    <string name="saved_backup">Private key backup saved</string>
+    <string name="sign_with_none">Don\'t sign</string>
 
-    <!-- For Toolbar -->
-    <string name="toolbar_copy_title">Copy to Clipboard</string>
+    <!-- Key list -->
+    <string name="keys_empty_title">No keys yet</string>
+    <string name="keys_empty_body">Generate your own key pair or import the public key of someone you want to communicate with.</string>
+    <string name="add_key">Add key</string>
+    <string name="add_generate">Generate new key</string>
+    <string name="add_generate_desc">Ed25519 or RSA key pair, protected by a passphrase</string>
+    <string name="add_import_file">Import from file</string>
+    <string name="add_import_file_desc">.asc, .gpg, .pgp or .key files</string>
+    <string name="add_import_clipboard">Paste key</string>
+    <string name="add_import_clipboard_desc">Import a key you copied as text</string>
+    <string name="add_scan">Scan QR code</string>
+    <string name="add_scan_desc">Import a public key shown on another phone</string>
+    <string name="paste_key_title">Paste key</string>
+    <string name="paste_key_hint" translatable="false">-----BEGIN PGP PUBLIC KEY BLOCK-----</string>
+    <plurals name="import_done">
+        <item quantity="one">Imported %d key</item>
+        <item quantity="other">Imported %d keys</item>
+    </plurals>
+    <string name="badge_key_pair">Key pair</string>
+    <string name="badge_public">Public key</string>
+    <string name="badge_expired">Expired</string>
+    <string name="badge_revoked">Revoked</string>
+    <string name="no_user_id">(no user ID)</string>
 
-    <!-- For KeyFragment -->
-    <string name="keys_title">Keychain</string>
-    <string name="new_key">New Key</string>
-    <string name="import_key">Import Key</string>
+    <!-- Key details -->
+    <string name="detail_fingerprint">Fingerprint</string>
+    <string name="detail_algorithm">Algorithm</string>
+    <string name="detail_created">Created</string>
+    <string name="detail_expires">Expires</string>
+    <string name="detail_never">Never</string>
+    <string name="detail_type">Type</string>
+    <string name="detail_user_ids">User IDs</string>
+    <string name="detail_type_pair">Key pair (public + private key)</string>
+    <string name="detail_type_public">Public key only</string>
+    <string name="detail_show_qr">Show QR code</string>
+    <string name="detail_copy_public">Copy public key</string>
+    <string name="detail_share_public">Share public key</string>
+    <string name="detail_save_public">Save public key to file</string>
+    <string name="detail_backup_secret">Back up private key</string>
+    <string name="detail_backup_warning">The backup contains your private key, protected by your passphrase. Store it somewhere safe and never share it.</string>
+    <string name="detail_delete">Delete key</string>
+    <string name="delete_confirm_title">Delete this key?</string>
+    <string name="delete_confirm_public">%1$s will be removed from your keyring.</string>
+    <string name="delete_confirm_secret">This deletes your PRIVATE key for %1$s. Without a backup you will no longer be able to decrypt messages sent to you. This can\'t be undone.</string>
+    <string name="public_key_share_subject">My OpenPGP public key</string>
 
-    <!-- For EncryptFragment -->
-    <string name="encrypt_title">PGP Tools</string>
-    <string name="encrypt_buttonEncrypt">Encrypt/Decrypt Text</string>
-    <string name="encrypt_file">Encrypt/Decrypt File</string>
-    <string name="encrypt_sign">Sign/Verify</string>
+    <!-- Create key -->
+    <string name="create_name">Name</string>
+    <string name="create_email">Email</string>
+    <string name="create_passphrase">Passphrase</string>
+    <string name="create_passphrase_confirm">Repeat passphrase</string>
+    <string name="create_passphrase_helper">Protects your private key on this device and in backups</string>
+    <string name="create_key_type">Key type</string>
+    <string name="create_expiration">Expiration</string>
+    <string name="create_submit">Generate key</string>
+    <string name="create_generating">Generating key…</string>
+    <string name="create_generating_rsa">Generating RSA keys can take up to a minute.</string>
+    <string name="error_name_required">Enter a name</string>
+    <string name="error_email_invalid">Enter a valid email address</string>
+    <string name="error_passphrase_short">Use at least 8 characters</string>
+    <string name="error_passphrase_mismatch">Passphrases don\'t match</string>
+    <string name="key_type_ed25519">Ed25519 (recommended)</string>
+    <string name="key_type_rsa4096" translatable="false">RSA 4096</string>
+    <string name="key_type_rsa3072" translatable="false">RSA 3072</string>
+    <string name="key_type_rsa2048" translatable="false">RSA 2048</string>
+    <string name="key_type_hint_ed25519">Modern elliptic-curve key, the default of current GnuPG versions. Small, fast and secure.</string>
+    <string name="key_type_hint_rsa">Classic RSA key for compatibility with very old software. Larger and slower.</string>
+    <string name="exp_1y">1 year</string>
+    <string name="exp_2y">2 years</string>
+    <string name="exp_3y">3 years</string>
+    <string name="exp_5y">5 years</string>
+    <string name="exp_never">Never</string>
 
-    <!-- For BackupFragment -->
-    <string name="backup_title">Choose Key</string>
-    <string name="backup_buttonExport">Export</string>
-    <string name="backup_buttonShare">Show QR-Code</string>
-    <string name="backup_passwordText">Your Password</string>
-    <string name="backup_password">Enter Password</string>
+    <!-- Passphrase dialog -->
+    <string name="unlock_title">Unlock key</string>
+    <string name="unlock_message">Enter the passphrase for %1$s</string>
 
-    <!-- For CreateFragment -->
-    <string name="generate_name">Name</string>
-    <string name="generate_email">Email Address</string>
-    <string name="generate_emailone">Email</string>
+    <!-- QR -->
+    <string name="qr_hint_single">Let the other person scan this code with PGP4Android (Keys → Add key → Scan QR code).</string>
+    <plurals name="qr_hint_multi">
+        <item quantity="one">This key is shown as an animated sequence of %1$d code. Keep the camera pointed at the screen until all parts are scanned.</item>
+        <item quantity="other">This key is too large for a single code, so it is shown as an animated sequence of %1$d codes. Keep the camera pointed at the screen until all parts are scanned.</item>
+    </plurals>
+    <string name="qr_part">Part %1$d of %2$d</string>
+    <string name="qr_pause">Pause</string>
+    <string name="qr_resume">Resume</string>
+    <string name="scan_hint">Point the camera at the key\'s QR code</string>
+    <plurals name="scan_progress">
+        <item quantity="one">Received %1$d of %2$d part</item>
+        <item quantity="other">Received %1$d of %2$d parts</item>
+    </plurals>
+    <string name="scan_permission_needed">Camera permission is needed to scan QR codes</string>
+    <string name="scan_grant">Grant permission</string>
+    <string name="scan_no_camera">This device has no usable camera</string>
 
-    <string name="generate_password">Password</string>
-    <string name="generate_keysize">Keysize</string>
-    <string name="generate_expdate">Key Expiration</string>
-    <string name="exp_date">Date</string>
-    <string name="generate_submit">Submit</string>
-    <string name="generate_title">Keychain Generation</string>
+    <!-- Text -->
+    <string name="text_recipient">Recipient</string>
+    <string name="text_sign_with">Sign with</string>
+    <string name="text_sign_with_helper">Signing also encrypts the message to your own key, so you can read it later.</string>
+    <string name="text_input">Message</string>
+    <string name="text_input_hint">Type a message or paste an encrypted one</string>
+    <string name="encrypt">Encrypt</string>
+    <string name="decrypt">Decrypt</string>
+    <string name="no_encryption_keys">Add a public key first (Keys tab)</string>
+    <string name="choose_recipient">Choose a recipient</string>
 
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <!-- Files -->
+    <string name="file_choose">Choose file</string>
+    <string name="file_none">No file selected</string>
+    <string name="file_armor">ASCII armor (.asc, text instead of binary)</string>
+    <string name="file_encrypted">Encrypted file saved</string>
+    <string name="file_decrypted">Decrypted file saved</string>
+    <string name="file_save_cancelled">Not saved</string>
 
-    <!-- For ImportFragment -->
-    <string name="import_key1">Import Key</string>
-    <string name="import_file">Choose File</string>
-    <string name="import_keytext">Paste Key Text</string>
-    <string name="import_qr">Scan QR-Code</string>
+    <!-- Sign -->
+    <string name="sign_mode_text">Text</string>
+    <string name="sign_mode_file">File</string>
+    <string name="sign_key">Signing key</string>
+    <string name="sign">Sign</string>
+    <string name="verify">Verify</string>
+    <string name="sign_text_hint">Text to sign, or a signed message to verify</string>
+    <string name="sign_file_explain">Signing creates a separate signature file (.asc). To verify, choose the file and its signature.</string>
+    <string name="sign_choose_signature">Choose signature</string>
+    <string name="sign_no_signature">No signature selected</string>
+    <string name="sign_signature_saved">Signature saved</string>
+    <string name="no_signing_keys">Generate or import a key pair to sign</string>
 
+    <!-- Signature status -->
+    <string name="sig_valid">Valid signature from %1$s</string>
+    <string name="sig_valid_warning">Valid signature from %1$s, but the key is expired or revoked</string>
+    <string name="sig_invalid">BAD signature – the data was modified or the signature is not for this data</string>
+    <string name="sig_unknown">Signed by unknown key %1$s – import that key to check the signature</string>
+    <string name="sig_none">This message is not signed</string>
+    <string name="sig_date">Signed %1$s</string>
 
-    <!-- For TextFragment -->
-    <string name="text_title">Your Text</string>
-    <string name="text_textfield">Enter Text</string>
-    <string name="text_key">Your Key</string>
-    <string name="text_encrypt">Encrypt</string>
-    <string name="text_decrypt">Decrypt</string>
-
-    <!-- For FileFragment -->
-    <string name="file_title">Choose a File</string>
-    <string name="file_key">Your Key</string>
-    <string name="file_button">Open Explorer</string>
-    <string name="file_encbutton">Encrypt</string>
-    <string name="file_decbutton">Decrypt</string>
-    <string name="file_path">File Path</string>
-
-
-    <!-- For SignFragment -->
-    <string name="sign_title">Choose Type</string>
-    <string name="sign_textField">Enter Text</string>
-    <string name="sign_buttonFile">File</string>
-    <string name="sign_buttonText">Text</string>
-    <string name="sign_buttonChooseFile">Choose File</string>
-    <string name="sign_buttonSign">Sign</string>
-    <string name="sign_buttonVerify">Verify</string>
-    <string name="sign_keySelect">Select Key</string>
-
-    <!-- For SettingsFragment -->
-    <string name="settings_title">Settings</string>
+    <!-- Settings -->
+    <string name="title_settings">Settings</string>
+    <string name="settings_appearance">Appearance</string>
     <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_licenses">Open source licenses</string>
+    <string name="settings_licenses_summary">Bouncy Castle (MIT), ZXing (Apache 2.0), AndroidX and Material Components (Apache 2.0)</string>
 
-
-
+    <!-- Errors -->
+    <string name="error_wrong_passphrase">Wrong passphrase</string>
+    <string name="error_stub_key">The private part of this key is not stored on this device.</string>
+    <string name="error_key_not_found">Key not found</string>
+    <string name="error_no_secret_key">No private key available for this key</string>
+    <string name="error_no_key_in_data">No OpenPGP key found</string>
+    <string name="error_invalid_key_data">The key data is invalid or damaged</string>
+    <string name="error_import_too_large">The file is too large to be a key</string>
+    <string name="error_cannot_sign_with_key">This key can\'t be used for signing (expired, revoked or no signing key).</string>
+    <string name="error_cannot_encrypt_to">The key of %1$s can\'t be used for encryption (expired, revoked or no encryption key).</string>
+    <string name="error_password_encrypted">This message is encrypted with a password, which is not supported.</string>
+    <string name="error_no_matching_key">None of your private keys can decrypt this. It is encrypted for key ID(s): %1$s</string>
+    <string name="error_not_pgp_message">This is not a valid OpenPGP message</string>
+    <string name="error_not_encrypted">This message is not encrypted (it may only be signed). Use Verify on the Sign tab instead.</string>
+    <string name="error_no_integrity_protection">Refusing to decrypt: the message has no integrity protection, so it could have been tampered with.</string>
+    <string name="error_integrity_check_failed">Integrity check failed: the message was modified or is corrupted.</string>
+    <string name="error_corrupted">The message is corrupted</string>
+    <string name="error_no_data">The message contains no data</string>
+    <string name="error_encrypted_use_decrypt">This message is encrypted. Decrypt it to check its signature.</string>
+    <string name="error_no_signature_found">No OpenPGP signature found in the text</string>
+    <string name="error_signature_block_missing">The signature block is missing</string>
+    <string name="error_invalid_signature_data">Not a valid OpenPGP signature</string>
+    <string name="error_encryption_failed">Encryption failed</string>
+    <string name="error_decryption_failed">Decryption failed</string>
+    <string name="error_signing_failed">Signing failed</string>
+    <string name="error_cannot_open_file">Can\'t open the file</string>
+    <string name="error_cannot_write_file">Can\'t write the file</string>
+    <string name="qr_error_fingerprint_only">This QR code only contains a fingerprint, not the key itself. Ask the owner to show the key\'s QR code from this app.</string>
+    <string name="qr_error_not_a_key">This QR code doesn\'t contain an OpenPGP key.</string>
+    <string name="qr_error_damaged">Damaged key QR code, please scan again</string>
+    <string name="qr_error_checksum">Checksum mismatch, please scan again</string>
+    <string name="qr_error_version">This QR code was made by a newer app version</string>
 </resources>

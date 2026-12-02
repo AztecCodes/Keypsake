@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_keys">
+
+    <fragment
+        android:id="@+id/nav_keys"
+        android:name="com.aztec.pgpforandroid.ui.keys.KeysFragment"
+        android:label="@string/nav_keys"
+        tools:layout="@layout/fragment_keys">
+        <action
+            android:id="@+id/action_keys_to_create"
+            app:destination="@id/create_key" />
+        <action
+            android:id="@+id/action_keys_to_details"
+            app:destination="@id/key_details" />
+        <action
+            android:id="@+id/action_keys_to_scan"
+            app:destination="@id/scan" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/create_key"
+        android:name="com.aztec.pgpforandroid.ui.keys.CreateKeyFragment"
+        android:label="@string/title_create_key"
+        tools:layout="@layout/fragment_create_key" />
+
+    <fragment
+        android:id="@+id/key_details"
+        android:name="com.aztec.pgpforandroid.ui.keys.KeyDetailsFragment"
+        android:label="@string/title_key_details"
+        tools:layout="@layout/fragment_key_details">
+        <argument
+            android:name="fingerprint"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_details_to_qr"
+            app:destination="@id/key_qr" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/key_qr"
+        android:name="com.aztec.pgpforandroid.ui.qr.KeyQrFragment"
+        android:label="@string/title_key_qr"
+        tools:layout="@layout/fragment_key_qr">
+        <argument
+            android:name="fingerprint"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/scan"
+        android:name="com.aztec.pgpforandroid.ui.qr.ScanFragment"
+        android:label="@string/title_scan"
+        tools:layout="@layout/fragment_scan" />
+
+    <fragment
+        android:id="@+id/nav_text"
+        android:name="com.aztec.pgpforandroid.ui.text.TextFragment"
+        android:label="@string/nav_text"
+        tools:layout="@layout/fragment_text" />
+
+    <fragment
+        android:id="@+id/nav_files"
+        android:name="com.aztec.pgpforandroid.ui.file.FileFragment"
+        android:label="@string/nav_files"
+        tools:layout="@layout/fragment_file" />
+
+    <fragment
+        android:id="@+id/nav_sign"
+        android:name="com.aztec.pgpforandroid.ui.sign.SignFragment"
+        android:label="@string/nav_sign"
+        tools:layout="@layout/fragment_sign" />
+
+    <fragment
+        android:id="@+id/settings"
+        android:name="com.aztec.pgpforandroid.ui.settings.SettingsFragment"
+        android:label="@string/title_settings" />
+</navigation>

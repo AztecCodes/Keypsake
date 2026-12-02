@@ -1,419 +1,169 @@
 package com.aztec.pgpforandroid.ui.file;
 
-import android.Manifest;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProviders;
-import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
 
-import com.didisoft.pgp.KeyPairInformation;
-import com.didisoft.pgp.KeyStore;
-import com.didisoft.pgp.PGPException;
-import com.didisoft.pgp.PGPLib;
-import com.didisoft.pgp.exceptions.NoPrivateKeyFoundException;
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.helper.FileChooser;
+import com.aztec.pgpforandroid.databinding.FragmentFileBinding;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.ui.common.FileCardBinder;
+import com.aztec.pgpforandroid.ui.common.KeyDropdown;
+import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
+import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
+import com.aztec.pgpforandroid.ui.common.SignatureStatusBinder;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
-import java.util.Vector;
+import java.util.List;
 
-/**
- * @author AztecCodes
- * @version 1.0
- * @date 10.07.2020
- * Fragment to handle files
- */
-public class FileFragment extends Fragment{
+/** Encrypt files for a recipient and decrypt received files. */
+public class FileFragment extends Fragment {
 
+    private static final String REQ_SIGN = "file_sign";
+    private static final String REQ_DECRYPT = "file_decrypt";
+    /** octet-stream keeps providers from changing the chosen file extension. */
+    private static final String MIME_ANY = "application/octet-stream";
 
-    //Variablen
-    private final int REQUEST_CODE = 1;
-    private static final int READ_REQUEST_CODE = 21;
-    private static final int REQUEST_DIRECTORY = 15;
-    private static final int FILE_REQUEST_CODE =  22;
+    private FragmentFileBinding binding;
+    private FileViewModel vm;
+    private KeyringViewModel keyring;
 
-    private Spinner keySelect;
-    private KeyStore keyStore;
-    private String folderPath;
-    private String pw;
-    private PGPLib lib;
-    private Button encButton;
-    private Button decButton;
-    private Button expButton;
-    private MenuItem copyClip;
-    private EditText one;
-    private Uri selectedFile;
-    private EditText passwordField;
-    private TextView mDirectoryTextView;
-    private InputStream fileStream;
-    private InputStream keyStream;
-    private String selectedFilePath;
+    /** Picks the input file. */
+    private final ActivityResultLauncher<String[]> pickFile = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) vm.setFile(uri);
+            });
+    /** Asks where to save the encrypted file. */
+    private final ActivityResultLauncher<String> createEncrypted = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument(MIME_ANY), uri -> {
+                if (uri != null) vm.encrypt(uri);
+                else vm.cancelPendingSign();
+            });
+    /** Asks where to save the decrypted file. */
+    private final ActivityResultLauncher<String> createDecrypted = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument(MIME_ANY), uri -> vm.saveDecryptedTo(uri));
 
-    private static final int REQUEST_EXTERNAL_STORAGE = 1;
-    private static String[] PERMISSIONS_STORAGE = {
-            Manifest.permission.READ_EXTERNAL_STORAGE,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
-    };
-
-    /**
-     * FileFragment
-     * @return Instance
-     */
-    public static FileFragment newInstance() {
-        return new FileFragment();
+    /** Creates the FileFragment; fragments need a public no-argument constructor. */
+    public FileFragment() {
     }
 
-    /**
-     * View Create
-     * @param inflater Inflater
-     * @param container Container
-     * @param savedInstanceState Instanz
-     * @return View
-     */
+    /** {@inheritDoc} */
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-
-                             @Nullable Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_file, container, false);
-
-        keySelect = root.findViewById(R.id.fileKeySpinner);
-        encButton = root.findViewById(R.id.fileButtonEnc);
-        decButton = root.findViewById(R.id.fileButtenDec);
-        expButton = root.findViewById(R.id.fileExplorer);
-
-        mDirectoryTextView = root.findViewById(R.id.textDirectory);
-
-        //   passwordField = root.findViewById(R.id.filePassword);
-
-        encButton.setEnabled(false);
-        decButton.setEnabled(false);
-
-        setHasOptionsMenu(true);
-
-        return root;
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        binding = FragmentFileBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
+    /** {@inheritDoc} */
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.fragments_main, menu);
-        copyClip = menu.findItem(R.id.toolbar_copy);
-        copyClip.setVisible(false);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        vm = ViewModels.of(this, FileViewModel.class);
+        keyring = ViewModels.shared(this, KeyringViewModel.class);
+        bindKeyPickers();
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-
-            case R.id.toolbar_copy:
-
-            case R.id.toolbar_settings:
-                NavController navController = Navigation.findNavController(getView());
-                navController.navigate(R.id.actionSettingsFile);
-                return true;
-
-            default:
-                return super.onOptionsItemSelected(item);
-        }
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        FileViewModel mViewModel = ViewModelProviders.of(this).get(FileViewModel.class);
-
-        try
-        {
-            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
-        }
-
-        catch (IOException | PGPException e)
-        {
-            e.printStackTrace();
-        }
-
-        fillSpinner(keySelect);
-
-        /*
-         * Button to encrypt files
-         */
-        encButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                String userID = giveIDSpinner(keySelect);
-                lib = new PGPLib();
-
-                String[] pathData = selectedFilePath.split("/");
-                String fileNameEx = pathData[pathData.length - 1];
-
-                System.out.println(selectedFilePath + " | " + userID + " | " + fileNameEx);
-
-                try
-                {
-                    lib.encryptFile(selectedFilePath, keyStore, userID, selectedFilePath + ".pgp", false, false);
-                    Toast.makeText(getActivity(), "Encryption successful", Toast.LENGTH_SHORT).show();
-                }
-
-                catch (PGPException | IOException e)
-                {
-                    Toast.makeText(getActivity(), "Encryption failed", Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                }
+        binding.armor.setChecked(vm.armor);
+        binding.armor.setOnCheckedChangeListener((b, checked) -> vm.armor = checked);
+        binding.file.choose.setOnClickListener(v -> {
+            try {
+                pickFile.launch(new String[]{"*/*"});
+            } catch (ActivityNotFoundException e) {
+                Snackbars.show(this, getString(R.string.no_app_for_files));
             }
         });
-
-        /*
-         * Button to decrypt files
-         */
-        decButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showPassDialog();
-
-            }
+        binding.encrypt.setOnClickListener(v -> encrypt());
+        binding.decrypt.setOnClickListener(v -> {
+            if (requireFile()) vm.prepareDecrypt();
         });
 
-        /*
-         * Checks if selected Key Pair has private Key
-         *
-         */
-        keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
-               checkKeyStatus();
-            }
+        getChildFragmentManager().setFragmentResultListener(REQ_SIGN, getViewLifecycleOwner(), (k, b) ->
+                vm.requestSignedEncrypt(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        getChildFragmentManager().setFragmentResultListener(REQ_DECRYPT, getViewLifecycleOwner(), (k, b) ->
+                vm.decrypt(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        observeViewModel();
+    }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> parentView) {
-                return;
-            }
+    /** {@inheritDoc} */
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 
+    /** Connects the ViewModel's state and events to the views. */
+    private void observeViewModel() {
+        vm.file().observe(getViewLifecycleOwner(), f -> FileCardBinder.bind(binding.file, f));
+        vm.passphraseNeeded().observe(getViewLifecycleOwner(), e -> {
+            KeyInfo key = e.consume();
+            if (key != null) PassphraseDialogFragment.show(this, REQ_DECRYPT, key.label());
         });
+        vm.pickEncryptedOutput().observe(getViewLifecycleOwner(), e -> {
+            String name = e.consume();
+            if (name != null) createEncrypted.launch(name);
+        });
+        vm.saveDecrypted().observe(getViewLifecycleOwner(), e -> {
+            String name = e.consume();
+            if (name != null) createDecrypted.launch(name);
+        });
+        vm.resultText().observe(getViewLifecycleOwner(), res -> {
+            binding.resultText.setVisibility(res == null ? View.GONE : View.VISIBLE);
+            if (res != null) binding.resultText.setText(res);
+        });
+        vm.signature().observe(getViewLifecycleOwner(), s -> SignatureStatusBinder.bind(binding.signature, s));
+        vm.busy().observe(getViewLifecycleOwner(), busy -> {
+            binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            binding.encrypt.setEnabled(!busy);
+            binding.decrypt.setEnabled(!busy);
+            binding.file.choose.setEnabled(!busy);
+        });
+        Snackbars.observe(this, vm.messages());
+    }
 
-        /*
-         * Opens File-Explorer
-         */
-        expButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                performFileSearch();
-            }
+    /** Connects the recipient and signer dropdowns to the key list and the ViewModel. */
+    private void bindKeyPickers() {
+        KeyDropdown recipient = new KeyDropdown(binding.recipientLayout, null, fp -> vm.recipient = fp);
+        KeyDropdown signer = new KeyDropdown(binding.signerLayout, getString(R.string.sign_with_none),
+                fp -> vm.signer = fp);
+        keyring.keys().observe(getViewLifecycleOwner(), keys -> {
+            List<KeyInfo> enc = KeyringViewModel.encryptionKeys(keys);
+            recipient.setKeys(enc, vm.recipient);
+            vm.recipient = recipient.selected();
+            binding.recipientLayout.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
+            List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
+            signer.setKeys(sign, vm.signer);
+            vm.signer = signer.selected();
+            binding.signerLayout.setVisibility(sign.isEmpty() ? View.GONE : View.VISIBLE);
         });
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        selectedFile = data.getData();
-        selectedFilePath = FileChooser.getPath(getContext(), selectedFile);
-
-
-        if (requestCode == READ_REQUEST_CODE)
-        {
-
-            try
-            {
-                fileStream = getContext().getContentResolver().openInputStream(selectedFile);
-                keyStream = new FileInputStream(FileChooser.getPath(getContext(), selectedFile));
-                mDirectoryTextView.setText(selectedFilePath);
-                encButton.setEnabled(true);
-                checkKeyStatus();
-            }
-
-            catch (FileNotFoundException e)
-            {
-                Toast.makeText(getActivity(), "File not found", Toast.LENGTH_LONG).show();
-                e.printStackTrace();
-            }
+    /** Validates and starts encryption (asking for the signer's passphrase first if needed). */
+    private void encrypt() {
+        if (!requireFile()) return;
+        if (vm.recipient == null) {
+            binding.recipientLayout.setError(getString(R.string.choose_recipient));
+            return;
+        }
+        if (vm.signer != null) {
+            PassphraseDialogFragment.show(this, REQ_SIGN, keyring.labelOf(vm.signer));
+        } else {
+            vm.requestEncrypt();
         }
     }
 
     /**
-     * Opens file explorer and user can select file to encrypt/decrypt
+     * @return {@code true} if a file is chosen; otherwise shows a hint
      */
-    public void performFileSearch() {
-        Intent fileintent = new Intent(Intent.ACTION_GET_CONTENT);
-        fileintent.setType("*/*");
-
-        try
-        {
-            startActivityForResult(fileintent, READ_REQUEST_CODE);
-        }
-
-        catch (ActivityNotFoundException e)
-        {
-            Log.e("tag", "No activity can handle picking a file. Showing alternatives.");
-        }
-    }
-
-    /**
-     * Checks conditions for button visibility
-     */
-    public void checkKeyStatus(){
-
-        KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
-
-        if(selectedTemp.hasPrivateKey() && !mDirectoryTextView.getText().equals("File Path"))
-        {
-            decButton.setEnabled(true);
-            System.out.println("WE ARE HERE");
-        }
-
-        else{
-            decButton.setEnabled(false);
-        }
-
-        if(mDirectoryTextView.equals("File Path"))
-        {
-            encButton.setEnabled(false);
-            decButton.setEnabled(false);
-        }
-    }
-
-    /**
-     * Gives back the Email of a Key
-     * @param selectSpinner Spinner with Keys
-     * @return Email of selected Key
-     */
-    public String giveIDSpinner(Spinner selectSpinner){
-        String string = selectSpinner.getSelectedItem().toString();
-        String[] parts = string.split("<");
-        String part2 = parts[1]; // 034556
-        part2 = part2.substring(0, part2.length() - 1);
-
-        return part2;
-    }
-
-    /**
-     * Creates Password Dialogue
-     */
-    private void showPassDialog() {
-        one = new EditText(getContext());
-        AlertDialog dialog = new AlertDialog.Builder(getContext())
-                .setTitle("Verify")
-                .setMessage("Enter your Password")
-                .setView(one)
-                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        String editTextInput = one.getText().toString();
-                        Log.d("onclick", "Password value is: " + editTextInput);
-                        pw = editTextInput;
-
-                        String userID = giveIDSpinner(keySelect);
-                        lib = new PGPLib();
-                        String tempName = "/temp_private_key.asc";
-
-                        try
-                        {
-                            keyStore.getKey(userID).exportPrivateKey(getActivity().getCacheDir() + tempName, true);
-                        }
-
-                        catch (NoPrivateKeyFoundException e)
-                        {
-                            e.printStackTrace();
-                        }
-
-                        catch (IOException e)
-                        {
-                            Toast.makeText(getActivity(), "Export of Private Key failed", Toast.LENGTH_LONG).show();
-
-                            e.printStackTrace();
-                        }
-
-                        String tempPrivKey = getActivity().getCacheDir() + tempName;
-
-                        try
-                        {
-
-                            if((keyStore.getKey(userID).checkPassword(pw)))
-                            {
-
-                                try
-                                {
-                                    System.out.println(selectedFilePath + " | " +  tempPrivKey + " | " + pw);
-                                    lib.decryptFile(selectedFilePath, tempPrivKey, pw, selectedFilePath.substring(0, selectedFilePath.length() - 4));
-                                    Toast.makeText(getActivity(), "Decryption successful", Toast.LENGTH_SHORT).show();
-
-                                }
-
-                                catch (PGPException e)
-                                {
-                                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_LONG).show();
-                                    e.printStackTrace();
-                                }
-
-                                catch (IOException e)
-                                {
-                                    Toast.makeText(getActivity(), "Decryption failed", Toast.LENGTH_LONG).show();
-                                    e.printStackTrace();
-                                }
-                            }
-
-                            else {
-                                Toast.makeText(getActivity(), "Wrong Password", Toast.LENGTH_LONG).show();
-                            }
-                        }
-
-                        catch (NoPrivateKeyFoundException e)
-                        {
-                            Toast.makeText(getActivity(), "No Private Key Found", Toast.LENGTH_LONG).show();
-                            e.printStackTrace();
-                        }
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .create();
-        dialog.show();
-    }
-
-    /**
-     * Fills Spinner with Data
-     */
-    private void fillSpinner(Spinner spinner) {
-
-        //Überprüft ob KeyFile leer ist
-        if (keyStore.getUserIds() != null)
-        {
-            String[] keyData = keyStore.getUserIds();
-
-            Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
-
-            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
-                    android.R.layout.simple_spinner_item, keys);
-
-            spinner.setAdapter(adapterKeySelect);
-            checkKeyStatus();
-        }
+    private boolean requireFile() {
+        if (vm.file().getValue() != null) return true;
+        Snackbars.show(this, getString(R.string.choose_file_first));
+        return false;
     }
 }

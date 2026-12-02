@@ -1,383 +1,210 @@
 package com.aztec.pgpforandroid.ui.sign;
 
-import android.annotation.SuppressLint;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
+import android.content.ActivityNotFoundException;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProviders;
-import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
 
-import com.didisoft.pgp.HashAlgorithm;
-import com.didisoft.pgp.KeyPairInformation;
-import com.didisoft.pgp.KeyStore;
-import com.didisoft.pgp.PGPException;
-import com.didisoft.pgp.PGPLib;
 import com.aztec.pgpforandroid.R;
+import com.aztec.pgpforandroid.databinding.FragmentSignBinding;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.ui.common.ClipboardHelper;
+import com.aztec.pgpforandroid.ui.common.FileCardBinder;
+import com.aztec.pgpforandroid.ui.common.KeyDropdown;
+import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
+import com.aztec.pgpforandroid.ui.common.OutputCard;
+import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
+import com.aztec.pgpforandroid.ui.common.SignatureStatusBinder;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Vector;
+import java.util.List;
 
-/**
- * @author AztecCodes
- * @version 1.0
- * @date 10.07.2020
- * Fragment to Sign/Verify
- */
+/** Clear-sign / verify text, and create / verify detached signatures for files. */
 public class SignFragment extends Fragment {
 
-    //Variablen
-    private KeyStore keyStore;
-    private Button signButton;
-    private Button verifyButton;
-    private Button textButton;
-    private Button fileButton;
-    private Button chooseFile;
-    private Spinner keySelect;
-    private EditText signText;
-    private String pw;
-    private EditText one;
-    private MenuItem copyClip;
+    private static final String REQ_SIGN_TEXT = "sign_text";
+    private static final String REQ_SIGN_FILE = "sign_file";
 
+    private FragmentSignBinding binding;
+    private SignViewModel vm;
+    private KeyringViewModel keyring;
 
-    /**
-     * Returns instance
-     * @return Instance
-     */
-    public static SignFragment newInstance() {
-        return new SignFragment();
+    /** Picks the file to sign or verify. */
+    private final ActivityResultLauncher<String[]> pickData = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) vm.setDataFile(uri);
+            });
+    /** Picks the detached signature. */
+    private final ActivityResultLauncher<String[]> pickSignature = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) vm.setSignatureFile(uri);
+            });
+    /** Asks where to save a new signature. */
+    private final ActivityResultLauncher<String> createSignature = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/octet-stream"), uri -> {
+                if (uri != null) vm.signFile(uri);
+                else vm.cancelPending();
+            });
+
+    /** Creates the SignFragment; fragments need a public no-argument constructor. */
+    public SignFragment() {
     }
 
-    /**
-     * View Listener
-     * @param inflater Inflater
-     * @param container Container
-     * @param savedInstanceState Instance
-     * @return View
-     */
+    /** {@inheritDoc} */
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_sign, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        binding = FragmentSignBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
 
-        try
-        {
-            keyStore = new KeyStore(getActivity().getCacheDir() + "pgp.keystore", "123");
+    /** {@inheritDoc} */
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        vm = ViewModels.of(this, SignViewModel.class);
+        keyring = ViewModels.shared(this, KeyringViewModel.class);
+
+        KeyDropdown signer = new KeyDropdown(binding.signerLayout, null, fp -> vm.signer = fp);
+        keyring.keys().observe(getViewLifecycleOwner(), keys -> {
+            List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
+            signer.setKeys(sign, vm.signer);
+            vm.signer = signer.selected();
+            binding.signerLayout.setHelperText(sign.isEmpty() ? getString(R.string.no_signing_keys) : null);
+        });
+
+        binding.mode.check(vm.fileMode ? R.id.mode_file : R.id.mode_text);
+        binding.mode.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked) return;
+            vm.fileMode = id == R.id.mode_file;
+            updateMode();
+        });
+        updateMode();
+
+        binding.sigFile.choose.setText(R.string.sign_choose_signature);
+        binding.sigFile.icon.setImageResource(R.drawable.ic_verified);
+        binding.dataFile.choose.setOnClickListener(v -> launch(pickData));
+        binding.sigFile.choose.setOnClickListener(v -> launch(pickSignature));
+        binding.paste.setOnClickListener(v -> paste());
+        binding.sign.setOnClickListener(v -> sign());
+        binding.verify.setOnClickListener(v -> verify());
+
+        getChildFragmentManager().setFragmentResultListener(REQ_SIGN_TEXT, getViewLifecycleOwner(),
+                (k, b) -> vm.signText(input(), b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        getChildFragmentManager().setFragmentResultListener(REQ_SIGN_FILE, getViewLifecycleOwner(),
+                (k, b) -> vm.requestFileSignature(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        observeViewModel();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    /** Connects the ViewModel's state and events to the views. */
+    private void observeViewModel() {
+        vm.pickSignatureOutput().observe(getViewLifecycleOwner(), e -> {
+            String name = e.consume();
+            if (name != null) createSignature.launch(name);
+        });
+        vm.output().observe(getViewLifecycleOwner(), out -> {
+            OutputCard.bind(this, binding.output, out, vm::clearOutput);
+            if (out != null) binding.scroll.post(() -> {
+                if (binding != null) binding.scroll.smoothScrollTo(0, binding.output.getRoot().getTop());
+            });
+        });
+        vm.dataFile().observe(getViewLifecycleOwner(), f -> FileCardBinder.bind(binding.dataFile, f));
+        vm.signatureFile().observe(getViewLifecycleOwner(),
+                f -> FileCardBinder.bind(binding.sigFile, f, R.string.sign_no_signature));
+        vm.fileSignature().observe(getViewLifecycleOwner(),
+                s -> SignatureStatusBinder.bind(binding.fileSignature, s));
+        vm.busy().observe(getViewLifecycleOwner(), busy -> {
+            binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            binding.sign.setEnabled(!busy);
+            binding.verify.setEnabled(!busy);
+        });
+        Snackbars.observe(this, vm.messages());
+    }
+
+    /** Shows the sections of the selected mode (text or file). */
+    private void updateMode() {
+        binding.textSection.setVisibility(vm.fileMode ? View.GONE : View.VISIBLE);
+        binding.fileSection.setVisibility(vm.fileMode ? View.VISIBLE : View.GONE);
+        binding.output.getRoot().setVisibility(
+                !vm.fileMode && vm.output().getValue() != null ? View.VISIBLE : View.GONE);
+        binding.fileSignature.getRoot().setVisibility(
+                vm.fileMode && vm.fileSignature().getValue() != null ? View.VISIBLE : View.GONE);
+    }
+
+    /** Validates and asks for the passphrase to sign text or a file. */
+    private void sign() {
+        if (vm.signer == null) {
+            binding.signerLayout.setError(getString(R.string.no_signing_keys));
+            return;
         }
-
-        catch (IOException | PGPException e)
-        {
-            e.printStackTrace();
-        }
-
-        signButton = root.findViewById(R.id.buttonSignSign);
-        verifyButton = root.findViewById(R.id.buttonSignVerify);
-        fileButton = root.findViewById(R.id.buttonSignFile);
-        textButton = root.findViewById(R.id.buttonSignText);
-        chooseFile = root.findViewById(R.id.signExplorer);
-        signText = root.findViewById(R.id.signTextField);
-        keySelect = root.findViewById(R.id.signSpinnerKey);
-
-        signButton.setEnabled(false);
-        verifyButton.setEnabled(false);
-        signText.setEnabled(false);
-        chooseFile.setEnabled(false);
-
-        setHasOptionsMenu(true);
-
-        fillSpinner();
-
-        return root;
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.fragments_main, menu);
-        copyClip = menu.findItem(R.id.toolbar_copy);
-        copyClip.setVisible(false);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-
-            case R.id.toolbar_copy:
-
-            case R.id.toolbar_settings:
-                NavController navController = Navigation.findNavController(getView());
-                navController.navigate(R.id.actionSettingsSign);
-                return true;
-
-            default:
-                return super.onOptionsItemSelected(item);
-        }
-    }
-
-    /**
-     * ActivityListener
-     * @param savedInstanceState Instance
-     */
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        //Variablen
-        SignViewModel mViewModel = ViewModelProviders.of(this).get(SignViewModel.class);
-
-        /*
-         * Button unlocks text field
-         */
-        textButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                textButton.setEnabled(false);
-                signButton.setEnabled(true);
-                verifyButton.setEnabled(true);
-                signText.setEnabled(true);
-                fileButton.setEnabled(true);
-                chooseFile.setEnabled(false);
-
-                checkKeyStatus();
-            }
-        });
-
-        /*
-         * Button unlocks file explorer
-         */
-        fileButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                fileButton.setEnabled(false);
-                textButton.setEnabled(true);
-                signButton.setEnabled(true);
-                verifyButton.setEnabled(true);
-                signText.setEnabled(true);
-                chooseFile.setEnabled(true);
-
-                checkKeyStatus();
-            }
-        });
-
-        /*
-         * Button to sign
-         */
-        signButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                if (signText.getText().toString().isEmpty())
-                {
-                    signText.setError("Text is empty!");
-
-                }
-
-                else {
-                    showPassDialog();
-                }
-            }
-        });
-
-        /*
-         * Button to verify
-         */
-        verifyButton.setOnClickListener(new View.OnClickListener() {
-            @SuppressLint("SetTextI18n")
-            @Override
-            public void onClick(View v) {
-
-                if (signText.getText().toString().isEmpty())
-                {
-                    signText.setError("Text is empty!");
-
-                }
-
-                else {
-
-                    if (verifyMessage(keySelect.getSelectedItem().toString()))
-                    {
-
-                        signText.setText("Successfully verified!");
-                    }
-
-                    else {
-
-                        signText.setText("Verification failed!");
-                    }
-                }
-
-            }
-        });
-
-        /*
-         * Checks if selected Key Pair has private Key
-         *
-         */
-        keySelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
-                checkKeyStatus();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parentView) {
+        if (vm.fileMode) {
+            if (vm.dataFile().getValue() == null) {
+                Snackbars.show(this, getString(R.string.choose_file_first));
                 return;
             }
-
-        });
+            PassphraseDialogFragment.show(this, REQ_SIGN_FILE, keyring.labelOf(vm.signer));
+        } else if (requireInput()) {
+            PassphraseDialogFragment.show(this, REQ_SIGN_TEXT, keyring.labelOf(vm.signer));
+        }
     }
 
-    /**
-     * Checks if Key Pair has private key and disables/enables sign button
-     */
-    public void checkKeyStatus() {
-
-        KeyPairInformation selectedTemp = keyStore.getKey(giveIDSpinner(keySelect));
-
-        if(!fileButton.isEnabled() || !textButton.isEnabled())
-        {
-            if (selectedTemp.hasPrivateKey())
-            {
-                signButton.setEnabled(true);
+    /** Verifies text or a file/signature pair. */
+    private void verify() {
+        if (vm.fileMode) {
+            if (vm.dataFile().getValue() == null || vm.signatureFile().getValue() == null) {
+                Snackbars.show(this, getString(R.string.choose_file_first));
+                return;
             }
+            vm.verifyFile();
+        } else if (requireInput()) {
+            vm.verifyText(input());
+        }
+    }
 
-            else {
-                signButton.setEnabled(false);
-            }
+    /** Replaces the input with the clipboard's text. */
+    private void paste() {
+        String clip = ClipboardHelper.read(requireContext());
+        if (clip == null || clip.isEmpty()) Snackbars.show(this, getString(R.string.clipboard_empty));
+        else binding.input.setText(clip);
+    }
+
+    /**
+     * @param launcher file picker to open
+     */
+    private void launch(ActivityResultLauncher<String[]> launcher) {
+        try {
+            launcher.launch(new String[]{"*/*"});
+        } catch (ActivityNotFoundException e) {
+            Snackbars.show(this, getString(R.string.no_app_for_files));
         }
     }
 
     /**
-     * Gets the Email of the Key
-     * @param selectSpinner Spinner with Key Data
-     * @return Email of selected key
+     * @return {@code true} if there is input; otherwise shows an error on the field
      */
-    public String giveIDSpinner(Spinner selectSpinner){
-        String string = selectSpinner.getSelectedItem().toString();
-        String[] parts = string.split("<");
-        String part2 = parts[1]; // 034556
-        part2 = part2.substring(0, part2.length() - 1);
-
-        return part2;
-    }
-
-
-    /**
-     * Fills spinner with data
-     */
-    private void fillSpinner() {
-
-        //Überprüft ob KeyFile leer ist
-        if (keyStore.getUserIds() != null)
-        {
-            String[] keyData = keyStore.getUserIds();
-
-            Vector<String> keys = new Vector<>(Arrays.asList(keyData).subList(0, keyStore.getUserIds().length));
-
-            ArrayAdapter<String> adapterKeySelect = new ArrayAdapter<>(getContext(),
-                    android.R.layout.simple_spinner_item, keys);
-
-            keySelect.setAdapter(adapterKeySelect);
-        }
+    private boolean requireInput() {
+        boolean ok = !input().trim().isEmpty();
+        binding.inputLayout.setError(ok ? null : getString(R.string.text_empty));
+        return ok;
     }
 
     /**
-     * Creates password dialogue
+     * @return the current input text
      */
-    private void showPassDialog() {
-        one = new EditText(getContext());
-        AlertDialog dialog = new AlertDialog.Builder(getContext())
-                .setTitle("Verify")
-                .setMessage("Enter your Password")
-                .setView(one)
-                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        String editTextInput = one.getText().toString();
-                        Log.d("onclick", "editext value is: " + editTextInput);
-                        pw = editTextInput;
-
-                        signText.setText(signMessage(keySelect.getSelectedItem().toString()));
-
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .create();
-        dialog.show();
-    }
-
-    /**
-     * Method to sign messages
-     * @param string The message to sign
-     * @return The signed message
-     */
-    private String signMessage(String string) {
-        String[] parts = string.split("<");
-        String part4 = parts[1];
-        part4 = part4.substring(0, part4.length() - 1);
-
-        PGPLib lib = new PGPLib();
-
-        try
-        {
-            keyStore.exportPrivateKey(getActivity().getCacheDir() + "/sign_privatepgp.asc", part4, false);
-            String clearSigned = lib.clearSignString(signText.getText().toString(), getActivity().getCacheDir() + "/sign_privatepgp.asc", pw, HashAlgorithm.SHA1);
-            Toast.makeText(getActivity(), "Signature successful", Toast.LENGTH_SHORT).show();
-            return clearSigned;
-        }
-
-        catch (PGPException | IOException e)
-        {
-            Toast.makeText(getActivity(), "Signature failed", Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
-            return "ERROR";
-        }
-    }
-
-    /**
-     * Method to verify messages
-     * @param string Message to verify
-     * @return true/false if verified
-     */
-    private boolean verifyMessage(String string) {
-
-        String[] parts = string.split("<");
-        String part5 = parts[1]; // 034556
-        part5 = part5.substring(0, part5.length() - 1);
-        PGPLib libOne = new PGPLib();
-
-        try
-        {
-            StringBuffer decryptedMessage = new StringBuffer();
-            keyStore.exportPublicKey(getActivity().getCacheDir() + "/verify_publicpgp.asc", part5, false);
-            boolean validSignature = libOne.verifyString(signText.getText().toString(), getActivity().getCacheDir() + "/verify_publicpgp.asc", decryptedMessage);
-            Toast.makeText(getActivity(), "Verification successful", Toast.LENGTH_SHORT).show();
-
-            return validSignature;
-        }
-
-        catch (PGPException | IOException | NullPointerException e)
-        {
-            Toast.makeText(getActivity(), "Verification failed", Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
-            return false;
-        }
+    private String input() {
+        return binding.input.getText() == null ? "" : binding.input.getText().toString();
     }
 }
