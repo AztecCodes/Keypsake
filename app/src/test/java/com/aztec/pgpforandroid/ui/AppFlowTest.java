@@ -26,12 +26,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.aztec.pgpforandroid.MainActivity;
 import com.aztec.pgpforandroid.PgpApp;
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.KeyType;
-import com.aztec.pgpforandroid.crypto.PgpKeys;
+import com.aztec.pgpforandroid.di.AppContainer;
+import com.aztec.pgpforandroid.domain.crypto.KeyGenerator;
+import com.aztec.pgpforandroid.domain.model.KeyType;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.textfield.TextInputLayout;
 
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -39,15 +39,11 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class AppFlowTest {
 
-    @Before
-    public void setUp() throws Exception {
-        TestUtil.resetAppState();
-    }
 
     private static final char[] PASS = "test passphrase".toCharArray();
 
-    private static PgpApp app() {
-        return ApplicationProvider.getApplicationContext();
+    private static AppContainer app() {
+        return PgpApp.container(ApplicationProvider.getApplicationContext());
     }
 
     private static Fragment currentFragment(MainActivity a) {
@@ -116,7 +112,7 @@ public class AppFlowTest {
 
     @Test
     public void keyListDetailsAndAnimatedQr() throws Exception {
-        String fp = app().keys().addKeyPair(PgpKeys.generate("Rita Rsa <rita@example.org>", PASS, KeyType.RSA_3072, 0));
+        String fp = app().keys.addKeyPair(new KeyGenerator().generate("Rita Rsa <rita@example.org>", PASS, KeyType.RSA_3072, 0));
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
                 RecyclerView list = a.findViewById(R.id.list);
@@ -145,7 +141,7 @@ public class AppFlowTest {
 
     @Test
     public void encryptAndDecryptTextWithPassphraseDialog() throws Exception {
-        app().keys().addKeyPair(PgpKeys.generate("Alice <alice@example.org>", PASS, KeyType.ED25519, 0));
+        app().keys.addKeyPair(new KeyGenerator().generate("Alice <alice@example.org>", PASS, KeyType.ED25519, 0));
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
                 ((BottomNavigationView) a.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_text);
@@ -178,7 +174,7 @@ public class AppFlowTest {
 
     @Test
     public void wrongPassphraseShowsErrorAndKeepsInput() throws Exception {
-        app().keys().addKeyPair(PgpKeys.generate("Bob <bob@example.org>", PASS, KeyType.ED25519, 0));
+        app().keys.addKeyPair(new KeyGenerator().generate("Bob <bob@example.org>", PASS, KeyType.ED25519, 0));
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
                 ((BottomNavigationView) a.findViewById(R.id.bottom_nav)).setSelectedItemId(R.id.nav_text);

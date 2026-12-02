@@ -11,17 +11,19 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.KeyInfo;
 import com.aztec.pgpforandroid.databinding.FragmentSignBinding;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.ui.common.ClipboardHelper;
+import com.aztec.pgpforandroid.ui.common.FileCardBinder;
 import com.aztec.pgpforandroid.ui.common.KeyDropdown;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
 import com.aztec.pgpforandroid.ui.common.OutputCard;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
-import com.aztec.pgpforandroid.ui.common.PickedFile;
-import com.aztec.pgpforandroid.ui.common.UiUtils;
+import com.aztec.pgpforandroid.ui.common.SignatureStatusBinder;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 
 import java.util.List;
 
@@ -34,34 +36,42 @@ public class SignFragment extends Fragment {
     private FragmentSignBinding binding;
     private SignViewModel vm;
     private KeyringViewModel keyring;
-    private KeyDropdown signer;
 
+    /** Picks the file to sign or verify. */
     private final ActivityResultLauncher<String[]> pickData = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) vm.setDataFile(new PickedFile(requireContext(), uri));
+                if (uri != null) vm.setDataFile(uri);
             });
+    /** Picks the detached signature. */
     private final ActivityResultLauncher<String[]> pickSignature = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) vm.setSignatureFile(new PickedFile(requireContext(), uri));
+                if (uri != null) vm.setSignatureFile(uri);
             });
+    /** Asks where to save a new signature. */
     private final ActivityResultLauncher<String> createSignature = registerForActivityResult(
             new ActivityResultContracts.CreateDocument("application/octet-stream"), uri -> {
-                if (uri != null) vm.signFile(requireContext().getContentResolver(), uri);
+                if (uri != null) vm.signFile(uri);
                 else vm.cancelPending();
             });
 
+    /** Creates the SignFragment; fragments need a public no-argument constructor. */
+    public SignFragment() {
+    }
+
+    /** {@inheritDoc} */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentSignBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        vm = new ViewModelProvider(this).get(SignViewModel.class);
-        keyring = new ViewModelProvider(requireActivity()).get(KeyringViewModel.class);
+        vm = ViewModels.of(this, SignViewModel.class);
+        keyring = ViewModels.shared(this, KeyringViewModel.class);
 
-        signer = new KeyDropdown(binding.signerLayout, null, fp -> vm.signer = fp);
+        KeyDropdown signer = new KeyDropdown(binding.signerLayout, null, fp -> vm.signer = fp);
         keyring.keys().observe(getViewLifecycleOwner(), keys -> {
             List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
             signer.setKeys(sign, vm.signer);
@@ -81,60 +91,60 @@ public class SignFragment extends Fragment {
         binding.sigFile.icon.setImageResource(R.drawable.ic_verified);
         binding.dataFile.choose.setOnClickListener(v -> launch(pickData));
         binding.sigFile.choose.setOnClickListener(v -> launch(pickSignature));
-        binding.paste.setOnClickListener(v -> {
-            String clip = UiUtils.clipboardText(requireContext());
-            if (clip == null || clip.isEmpty()) UiUtils.snackbar(this, getString(R.string.clipboard_empty));
-            else binding.input.setText(clip);
-        });
+        binding.paste.setOnClickListener(v -> paste());
         binding.sign.setOnClickListener(v -> sign());
         binding.verify.setOnClickListener(v -> verify());
 
         getChildFragmentManager().setFragmentResultListener(REQ_SIGN_TEXT, getViewLifecycleOwner(),
                 (k, b) -> vm.signText(input(), b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
-        getChildFragmentManager().setFragmentResultListener(REQ_SIGN_FILE, getViewLifecycleOwner(), (k, b) ->
-                vm.requestFileSignature(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
-        vm.pickSignatureOutput().observe(getViewLifecycleOwner(), e -> {
-            String name = e.consume();
-            if (name != null) createSignature.launch(name);
-        });
-
-        vm.output().observe(getViewLifecycleOwner(), out -> {
-            OutputCard.bind(this, binding.output, out, vm::clearOutput);
-            if (out != null) binding.scroll.post(() -> {
-                if (binding != null) binding.scroll.smoothScrollTo(0, binding.output.getRoot().getTop());
-            });
-        });
-        vm.dataFile().observe(getViewLifecycleOwner(), f -> PickedFile.bind(binding.dataFile, f));
-        vm.signatureFile().observe(getViewLifecycleOwner(), f -> {
-            PickedFile.bind(binding.sigFile, f);
-            if (f == null) binding.sigFile.fileName.setText(R.string.sign_no_signature);
-        });
-        vm.fileSignature().observe(getViewLifecycleOwner(), s -> UiUtils.bindSignature(binding.fileSignature, s));
-        vm.busy().observe(getViewLifecycleOwner(), busy -> {
-            binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
-            binding.sign.setEnabled(!busy);
-            binding.verify.setEnabled(!busy);
-        });
-        vm.messages().observe(getViewLifecycleOwner(), e -> {
-            String msg = e.consume();
-            if (msg != null) UiUtils.snackbar(this, msg);
-        });
+        getChildFragmentManager().setFragmentResultListener(REQ_SIGN_FILE, getViewLifecycleOwner(),
+                (k, b) -> vm.requestFileSignature(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        observeViewModel();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
     }
 
+    /** Connects the ViewModel's state and events to the views. */
+    private void observeViewModel() {
+        vm.pickSignatureOutput().observe(getViewLifecycleOwner(), e -> {
+            String name = e.consume();
+            if (name != null) createSignature.launch(name);
+        });
+        vm.output().observe(getViewLifecycleOwner(), out -> {
+            OutputCard.bind(this, binding.output, out, vm::clearOutput);
+            if (out != null) binding.scroll.post(() -> {
+                if (binding != null) binding.scroll.smoothScrollTo(0, binding.output.getRoot().getTop());
+            });
+        });
+        vm.dataFile().observe(getViewLifecycleOwner(), f -> FileCardBinder.bind(binding.dataFile, f));
+        vm.signatureFile().observe(getViewLifecycleOwner(),
+                f -> FileCardBinder.bind(binding.sigFile, f, R.string.sign_no_signature));
+        vm.fileSignature().observe(getViewLifecycleOwner(),
+                s -> SignatureStatusBinder.bind(binding.fileSignature, s));
+        vm.busy().observe(getViewLifecycleOwner(), busy -> {
+            binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            binding.sign.setEnabled(!busy);
+            binding.verify.setEnabled(!busy);
+        });
+        Snackbars.observe(this, vm.messages());
+    }
+
+    /** Shows the sections of the selected mode (text or file). */
     private void updateMode() {
         binding.textSection.setVisibility(vm.fileMode ? View.GONE : View.VISIBLE);
         binding.fileSection.setVisibility(vm.fileMode ? View.VISIBLE : View.GONE);
-        binding.output.getRoot().setVisibility(!vm.fileMode && vm.output().getValue() != null ? View.VISIBLE : View.GONE);
+        binding.output.getRoot().setVisibility(
+                !vm.fileMode && vm.output().getValue() != null ? View.VISIBLE : View.GONE);
         binding.fileSignature.getRoot().setVisibility(
                 vm.fileMode && vm.fileSignature().getValue() != null ? View.VISIBLE : View.GONE);
     }
 
+    /** Validates and asks for the passphrase to sign text or a file. */
     private void sign() {
         if (vm.signer == null) {
             binding.signerLayout.setError(getString(R.string.no_signing_keys));
@@ -142,51 +152,58 @@ public class SignFragment extends Fragment {
         }
         if (vm.fileMode) {
             if (vm.dataFile().getValue() == null) {
-                UiUtils.snackbar(this, getString(R.string.choose_file_first));
+                Snackbars.show(this, getString(R.string.choose_file_first));
                 return;
             }
-            PassphraseDialogFragment.show(this, REQ_SIGN_FILE, labelOf(vm.signer));
-        } else {
-            if (input().trim().isEmpty()) {
-                binding.inputLayout.setError(getString(R.string.text_empty));
-                return;
-            }
-            binding.inputLayout.setError(null);
-            PassphraseDialogFragment.show(this, REQ_SIGN_TEXT, labelOf(vm.signer));
+            PassphraseDialogFragment.show(this, REQ_SIGN_FILE, keyring.labelOf(vm.signer));
+        } else if (requireInput()) {
+            PassphraseDialogFragment.show(this, REQ_SIGN_TEXT, keyring.labelOf(vm.signer));
         }
     }
 
+    /** Verifies text or a file/signature pair. */
     private void verify() {
         if (vm.fileMode) {
             if (vm.dataFile().getValue() == null || vm.signatureFile().getValue() == null) {
-                UiUtils.snackbar(this, getString(R.string.choose_file_first));
+                Snackbars.show(this, getString(R.string.choose_file_first));
                 return;
             }
-            vm.verifyFile(requireContext().getContentResolver());
-        } else {
-            if (input().trim().isEmpty()) {
-                binding.inputLayout.setError(getString(R.string.text_empty));
-                return;
-            }
-            binding.inputLayout.setError(null);
+            vm.verifyFile();
+        } else if (requireInput()) {
             vm.verifyText(input());
         }
     }
 
+    /** Replaces the input with the clipboard's text. */
+    private void paste() {
+        String clip = ClipboardHelper.read(requireContext());
+        if (clip == null || clip.isEmpty()) Snackbars.show(this, getString(R.string.clipboard_empty));
+        else binding.input.setText(clip);
+    }
+
+    /**
+     * @param launcher file picker to open
+     */
     private void launch(ActivityResultLauncher<String[]> launcher) {
         try {
             launcher.launch(new String[]{"*/*"});
         } catch (ActivityNotFoundException e) {
-            UiUtils.snackbar(this, getString(R.string.no_app_for_files));
+            Snackbars.show(this, getString(R.string.no_app_for_files));
         }
     }
 
-    private String labelOf(String fingerprint) {
-        List<KeyInfo> keys = keyring.keys().getValue();
-        if (keys != null) for (KeyInfo k : keys) if (k.fingerprint.equals(fingerprint)) return k.label();
-        return fingerprint;
+    /**
+     * @return {@code true} if there is input; otherwise shows an error on the field
+     */
+    private boolean requireInput() {
+        boolean ok = !input().trim().isEmpty();
+        binding.inputLayout.setError(ok ? null : getString(R.string.text_empty));
+        return ok;
     }
 
+    /**
+     * @return the current input text
+     */
     private String input() {
         return binding.input.getText() == null ? "" : binding.input.getText().toString();
     }

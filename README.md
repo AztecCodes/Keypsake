@@ -23,7 +23,9 @@ exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP sof
   of cleartext, inline-signed and detached signatures.
 - **QR codes**: share a public key by showing a QR code; large keys are shown as an animated
   sequence that the built-in scanner collects (see below).
-- Material 3 design with light/dark theme, bottom navigation, edge-to-edge.
+- **Languages**: English, Deutsch, Français, Italiano, Español, switchable in Settings (on
+  Android 13+ also in the system's per-app language settings).
+- Material 3 design with light/dark theme (selectable in Settings), bottom navigation, edge-to-edge.
 
 ## Sharing large keys via QR code
 
@@ -68,14 +70,38 @@ Requirements: JDK 17+ and the Android SDK (platform 37).
 The tests include interoperability checks against GnuPG (`GpgInteropTest`); they are skipped
 automatically if `gpg` is not installed.
 
-## Project structure
+## Architecture
+
+MVVM with repositories and manual dependency injection, following Google's
+[guide to app architecture](https://developer.android.com/topic/architecture):
 
 ```
 app/src/main/java/com/aztec/pgpforandroid/
-├── crypto/   OpenPGP logic (pure Java, unit-tested): keys, keyring, encrypt/decrypt, sign/verify
-├── qr/       QR transport codec (Base45, multi-frame)
-└── ui/       Fragments + ViewModels (keys, text, file, sign, qr, common)
+├── PgpApp, MainActivity
+├── di/          AppContainer (creates all dependencies once), AppExecutors
+├── domain/      pure Java, no Android dependencies, unit-tested
+│   ├── model/   KeyInfo, SignatureResult, PgpError (translatable error codes), ...
+│   ├── keyring/ KeyLookup (interface the crypto layer needs)
+│   └── crypto/  PgpService (facade) → MessageEncryptor, MessageDecryptor,
+│                SignatureCreator, SignatureVerifier, KeyGenerator, KeyAnalyzer
+├── data/        KeyRepository (keyring files), DocumentRepository (Storage Access
+│                Framework), SettingsRepository (language, theme)
+├── qr/          QR transport codec (Base45, multi-frame)
+└── ui/          Fragments (views) + ViewModels (state, background work)
+    └── common/  shared UI building blocks, ViewModels factory, UiText/ErrorTexts
 ```
+
+- Fragments only render state and forward user actions; ViewModels get their dependencies via
+  the constructor (`ui/common/ViewModels`) and run blocking work on a background thread.
+- The domain layer reports errors as `PgpError` codes; the UI maps them to translated strings.
+- Every class and method has Javadoc. `javac -Xdoclint` runs on every build and warns about
+  malformed Javadoc anywhere and missing comments on public/protected members.
+
+## Translations
+
+Strings live in `app/src/main/res/values*/strings.xml`. To add a language, add a
+`values-<lang>/strings.xml` with all strings and the language tag to
+`SettingsRepository.LANGUAGES`; lint reports missing translations.
 
 ## Upgrading from version 1.x
 

@@ -11,62 +11,88 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.KeyInfo;
 import com.aztec.pgpforandroid.databinding.ItemKeyBinding;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
 
 import java.util.Locale;
 
-/** Key list rows. */
+/** Rows of the key list. */
 class KeyAdapter extends ListAdapter<KeyInfo, KeyAdapter.Holder> {
+
+    /** Compares keys by fingerprint (identity) and all displayed values (content). */
+    private static final DiffUtil.ItemCallback<KeyInfo> DIFF = new DiffUtil.ItemCallback<KeyInfo>() {
+        /** {@inheritDoc} */
+        @Override
+        public boolean areItemsTheSame(@NonNull KeyInfo a, @NonNull KeyInfo b) {
+            return a.fingerprint.equals(b.fingerprint);
+        }
+
+        /** {@inheritDoc} */
+        @Override
+        public boolean areContentsTheSame(@NonNull KeyInfo a, @NonNull KeyInfo b) {
+            return a.equals(b);
+        }
+    };
 
     private final Consumer<KeyInfo> onClick;
 
+    /**
+     * @param onClick called when a row is tapped
+     */
     KeyAdapter(Consumer<KeyInfo> onClick) {
-        super(new DiffUtil.ItemCallback<KeyInfo>() {
-            @Override
-            public boolean areItemsTheSame(@NonNull KeyInfo a, @NonNull KeyInfo b) {
-                return a.fingerprint.equals(b.fingerprint);
-            }
-
-            @Override
-            public boolean areContentsTheSame(@NonNull KeyInfo a, @NonNull KeyInfo b) {
-                return a.equals(b);
-            }
-        });
+        super(DIFF);
         this.onClick = onClick;
     }
 
+    /** {@inheritDoc} */
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new Holder(ItemKeyBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onBindViewHolder(@NonNull Holder h, int position) {
         KeyInfo k = getItem(position);
         ItemKeyBinding b = h.binding;
-        String title = !k.name.isEmpty() ? k.name : (!k.email.isEmpty() ? k.email : b.getRoot().getContext().getString(R.string.no_user_id));
-        b.name.setText(title);
-        b.email.setText(k.name.isEmpty() ? "" : k.email);
+        b.name.setText(title(k, b.getRoot().getContext().getString(R.string.no_user_id)));
+        b.email.setText(k.email);
         b.email.setVisibility(k.name.isEmpty() || k.email.isEmpty() ? View.GONE : View.VISIBLE);
         b.avatar.setText(initials(k));
-        String id = k.keyId();
-        b.keyId.setText(KeyInfo.formatFingerprint(id));
+        b.keyId.setText(KeyInfo.formatFingerprint(k.keyId()));
         b.badgeType.setText(k.hasSecret ? R.string.badge_key_pair : R.string.badge_public);
         b.badgeAlgorithm.setText(k.algorithm);
-        if (k.revoked) {
-            b.badgeStatus.setVisibility(View.VISIBLE);
-            b.badgeStatus.setText(R.string.badge_revoked);
-        } else if (k.expired) {
-            b.badgeStatus.setVisibility(View.VISIBLE);
-            b.badgeStatus.setText(R.string.badge_expired);
-        } else {
-            b.badgeStatus.setVisibility(View.GONE);
-        }
+        int status = statusText(k);
+        b.badgeStatus.setVisibility(status == 0 ? View.GONE : View.VISIBLE);
+        if (status != 0) b.badgeStatus.setText(status);
         b.getRoot().setOnClickListener(v -> onClick.accept(k));
     }
 
+    /**
+     * @param k        key
+     * @param fallback text for keys without user ID
+     * @return name, else email, else {@code fallback}
+     */
+    static String title(KeyInfo k, String fallback) {
+        if (!k.name.isEmpty()) return k.name;
+        return !k.email.isEmpty() ? k.email : fallback;
+    }
+
+    /**
+     * @param k key
+     * @return "revoked"/"expired" string resource, or 0 if the key is usable
+     */
+    static int statusText(KeyInfo k) {
+        if (k.revoked) return R.string.badge_revoked;
+        if (k.expired) return R.string.badge_expired;
+        return 0;
+    }
+
+    /**
+     * @param k key
+     * @return up to two initials for the avatar, "?" if there is no user ID
+     */
     static String initials(KeyInfo k) {
         String src = !k.name.isEmpty() ? k.name : k.email;
         if (src.isEmpty()) return "?";
@@ -79,9 +105,14 @@ class KeyAdapter extends ListAdapter<KeyInfo, KeyAdapter.Holder> {
         return sb.toString().toUpperCase(Locale.getDefault());
     }
 
+    /** Holds the row binding. */
     static final class Holder extends RecyclerView.ViewHolder {
+        /** Views of the row. */
         final ItemKeyBinding binding;
 
+        /**
+         * @param binding inflated row
+         */
         Holder(ItemKeyBinding binding) {
             super(binding.getRoot());
             this.binding = binding;

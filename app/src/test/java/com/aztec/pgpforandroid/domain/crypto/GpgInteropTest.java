@@ -1,8 +1,16 @@
-package com.aztec.pgpforandroid.crypto;
+package com.aztec.pgpforandroid.domain.crypto;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
+
+import com.aztec.pgpforandroid.data.keyring.KeyRepository;
+import com.aztec.pgpforandroid.domain.model.ImportResult;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.domain.model.KeyType;
+import com.aztec.pgpforandroid.domain.model.PgpUserException;
+import com.aztec.pgpforandroid.domain.model.SignatureResult;
+import com.aztec.pgpforandroid.domain.model.TextResult;
 
 import org.bouncycastle.openpgp.PGPSecretKeyRing;
 import org.junit.AfterClass;
@@ -32,7 +40,7 @@ public class GpgInteropTest {
     private static File home;
     private static File work;
     private static KeyRepository repo;
-    private static PgpOperations ops;
+    private static PgpService ops;
     private static PGPSecretKeyRing appEd;
     private static PGPSecretKeyRing appRsa;
     private static String gpgFp;
@@ -43,10 +51,10 @@ public class GpgInteropTest {
         home = Files.createTempDirectory(new File("/tmp").toPath(), "gpgt").toFile();
         work = Files.createTempDirectory("p4a-work").toFile();
         repo = new KeyRepository(new File(work, "keys"));
-        ops = new PgpOperations(repo);
+        ops = new PgpService(repo);
 
-        appEd = PgpKeys.generate("App Ed <app-ed@example.org>", PASS.toCharArray(), KeyType.ED25519, 0);
-        appRsa = PgpKeys.generate("App Rsa <app-rsa@example.org>", PASS.toCharArray(), KeyType.RSA_3072, 0);
+        appEd = new KeyGenerator().generate("App Ed <app-ed@example.org>", PASS.toCharArray(), KeyType.ED25519, 0);
+        appRsa = new KeyGenerator().generate("App Rsa <app-rsa@example.org>", PASS.toCharArray(), KeyType.RSA_3072, 0);
         repo.addKeyPair(appEd);
         repo.addKeyPair(appRsa);
 
@@ -68,7 +76,7 @@ public class GpgInteropTest {
         // The app imports GnuPG's key pair (public + passphrase protected secret).
         String exported = gpg(null, "--armor", "--export", gpgFp)
                 + gpg(null, "--armor", "--passphrase", PASS, "--export-secret-keys", gpgFp);
-        KeyRepository.ImportResult r = repo.importKeys(new ByteArrayInputStream(exported.getBytes(StandardCharsets.US_ASCII)));
+        ImportResult r = repo.importKeys(new ByteArrayInputStream(exported.getBytes(StandardCharsets.US_ASCII)));
         assertEquals(1, r.secretKeys);
     }
 
@@ -96,7 +104,7 @@ public class GpgInteropTest {
             String uid = k.getPublicKey().getUserIDs().next();
             String msg = gpg("Hallo from GnuPG\n".getBytes(StandardCharsets.UTF_8),
                     "--armor", "--trust-model", "always", "--encrypt", "--recipient", uid);
-            PgpOperations.TextResult r = ops.decryptText(msg, PASS.toCharArray());
+            TextResult r = ops.decryptText(msg, PASS.toCharArray());
             assertEquals("Hallo from GnuPG\n", r.text);
         }
     }
@@ -106,7 +114,7 @@ public class GpgInteropTest {
         String msg = gpg("signed+encrypted".getBytes(StandardCharsets.UTF_8),
                 "--armor", "--trust-model", "always", "--passphrase", PASS, "--local-user", gpgFp,
                 "--sign", "--encrypt", "--recipient", fp(appEd));
-        PgpOperations.TextResult r = ops.decryptText(msg, PASS.toCharArray());
+        TextResult r = ops.decryptText(msg, PASS.toCharArray());
         assertEquals("signed+encrypted", r.text);
         assertEquals(SignatureResult.Status.VALID, r.signature.status);
         assertEquals(gpgFp, r.signature.signerFingerprint);
@@ -114,7 +122,7 @@ public class GpgInteropTest {
 
     @Test
     public void appEncryptsAndSignsGnupgDecrypts() throws Exception {
-        PgpOperations.Signer signer = ops.unlockSigner(fp(appRsa), PASS.toCharArray());
+        UnlockedSigningKey signer = ops.unlockSigner(fp(appRsa), PASS.toCharArray());
         String msg = ops.encryptText("from the app ✓", Collections.singletonList(gpgFp), signer);
         String status = gpgStatus(msg.getBytes(StandardCharsets.US_ASCII), "--passphrase", PASS, "--decrypt");
         assertTrue(status, status.contains("[GNUPG:] GOODSIG"));
@@ -146,7 +154,7 @@ public class GpgInteropTest {
         // GnuPG signs -> app verifies
         String gpgSigned = gpg("Line one\n- dash line\nLine three\n".getBytes(StandardCharsets.UTF_8),
                 "--passphrase", PASS, "--local-user", gpgFp, "--clearsign");
-        PgpOperations.TextResult r = ops.verifyText(gpgSigned);
+        TextResult r = ops.verifyText(gpgSigned);
         assertEquals(SignatureResult.Status.VALID, r.signature.status);
         assertEquals("Line one\n- dash line\nLine three", r.text);
     }
@@ -175,7 +183,7 @@ public class GpgInteropTest {
     public void inlineSignedMessageFromGnupgVerifies() throws Exception {
         String signed = gpg("inline signed".getBytes(StandardCharsets.UTF_8),
                 "--armor", "--passphrase", PASS, "--local-user", gpgFp, "--sign");
-        PgpOperations.TextResult r = ops.verifyText(signed);
+        TextResult r = ops.verifyText(signed);
         assertEquals(SignatureResult.Status.VALID, r.signature.status);
         assertEquals("inline signed", r.text);
     }
@@ -183,7 +191,7 @@ public class GpgInteropTest {
     // ------------------------------------------------------------------------------------------
 
     private static String fp(PGPSecretKeyRing k) {
-        return KeyRepository.fingerprintOf(k.getPublicKey());
+        return KeyRings.fingerprintOf(k.getPublicKey());
     }
 
     private static boolean gpgAvailable() {
@@ -236,7 +244,7 @@ public class GpgInteropTest {
 
     private static void copyQuietly(InputStream in, ByteArrayOutputStream out) {
         try {
-            KeyRepository.copy(in, out);
+            Armor.copy(in, out);
         } catch (IOException ignored) {
             // process ended
         }

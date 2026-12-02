@@ -25,13 +25,23 @@ final class QrAnalyzer implements ImageAnalysis.Analyzer {
     private final QRCodeReader reader = new QRCodeReader();
     private final Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
     private final Consumer<String> onResult;
+    /** Reused buffer for the Y plane. */
     private byte[] buffer;
 
+    /**
+     * @param onResult receives the text of every decoded code (on the analysis thread)
+     */
     QrAnalyzer(Consumer<String> onResult) {
         this.onResult = onResult;
         hints.put(DecodeHintType.POSSIBLE_FORMATS, Collections.singletonList(BarcodeFormat.QR_CODE));
     }
 
+    /**
+     * Tries to decode a QR code in the centered square of the frame (matches the on-screen
+     * viewfinder and is faster than the full frame). Always closes the image.
+     *
+     * @param image camera frame in YUV_420_888
+     */
     @Override
     public void analyze(@NonNull ImageProxy image) {
         try {
@@ -42,12 +52,9 @@ final class QrAnalyzer implements ImageAnalysis.Analyzer {
             buf.get(buffer);
             int width = image.getWidth();
             int height = image.getHeight();
-            // Only look at the centered square (matches the on-screen viewfinder, faster).
             int side = Math.min(width, height);
-            int left = (width - side) / 2;
-            int top = (height - side) / 2;
             PlanarYUVLuminanceSource source = new PlanarYUVLuminanceSource(buffer, y.getRowStride(), height,
-                    left, top, side, side, false);
+                    (width - side) / 2, (height - side) / 2, side, side, false);
             Result result = reader.decode(new BinaryBitmap(new HybridBinarizer(source)), hints);
             onResult.accept(result.getText());
         } catch (ReaderException | IllegalArgumentException ignored) {

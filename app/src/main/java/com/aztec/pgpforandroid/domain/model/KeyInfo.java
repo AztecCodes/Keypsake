@@ -1,32 +1,58 @@
-package com.aztec.pgpforandroid.crypto;
+package com.aztec.pgpforandroid.domain.model;
 
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 /** Immutable, UI-friendly summary of a key in the keyring. */
 public final class KeyInfo {
 
+    /** Upper-case hex fingerprint of the primary key; identifies the key everywhere in the app. */
     public final String fingerprint;
+    /** The primary user ID, e.g. {@code "Jane Doe <jane@example.org>"}. */
     public final String userId;
+    /** Name part of {@link #userId}, may be empty. */
     public final String name;
+    /** Email part of {@link #userId}, may be empty. */
     public final String email;
+    /** All valid user IDs. */
     public final List<String> userIds;
+    /** Human readable algorithm, e.g. "Ed25519 / Cv25519" or "RSA 4096". */
     public final String algorithm;
+    /** Creation time of the primary key. */
     public final Date created;
-    /** {@code null} if the key never expires. */
+    /** Expiration time, {@code null} if the key never expires. */
     public final Date expires;
+    /** The key was revoked by its owner (or has no valid user ID). */
     public final boolean revoked;
+    /** The key is expired. */
     public final boolean expired;
+    /** The private key is available on this device. */
     public final boolean hasSecret;
+    /** The key has a valid encryption (sub)key. */
     public final boolean canEncrypt;
+    /** The key has a valid signing (sub)key whose private part is available. */
     public final boolean canSign;
 
-    KeyInfo(String fingerprint, String userId, List<String> userIds, String algorithm, Date created,
-            Date expires, boolean revoked, boolean expired, boolean hasSecret, boolean canEncrypt,
-            boolean canSign) {
+    /**
+     * Creates a key summary; normally done by {@code KeyAnalyzer.describe}.
+     *
+     * @param fingerprint primary key fingerprint (hex)
+     * @param userId      primary user ID
+     * @param userIds     all valid user IDs
+     * @param algorithm   human readable algorithm
+     * @param created     creation time
+     * @param expires     expiration time or {@code null}
+     * @param revoked     revoked flag
+     * @param expired     expired flag
+     * @param hasSecret   private key available
+     * @param canEncrypt  usable for encryption
+     * @param canSign     usable for signing
+     */
+    public KeyInfo(String fingerprint, String userId, List<String> userIds, String algorithm, Date created,
+                   Date expires, boolean revoked, boolean expired, boolean hasSecret, boolean canEncrypt,
+                   boolean canSign) {
         this.fingerprint = fingerprint;
         this.userId = userId;
         String[] parts = splitUserId(userId);
@@ -43,27 +69,50 @@ public final class KeyInfo {
         this.canSign = canSign;
     }
 
-    /** The 64-bit key ID (last 16 hex digits of the v4 fingerprint). */
+    /**
+     * Returns the 64-bit key ID (last 16 hex digits of the v4 fingerprint).
+     *
+     * @return the 64-bit key ID (last 16 hex digits of the v4 fingerprint)
+     */
     public String keyId() {
         return fingerprint.substring(Math.max(0, fingerprint.length() - 16));
     }
 
-    /** Fingerprint grouped in blocks of four, e.g. {@code 1A2B 3C4D ...}. */
+    /**
+     * Returns the fingerprint grouped in blocks of four, e.g. {@code 1A2B 3C4D ...}.
+     *
+     * @return the fingerprint grouped in blocks of four, e.g. {@code 1A2B 3C4D ...}
+     */
     public String formattedFingerprint() {
         return formatFingerprint(fingerprint);
     }
 
-    /** A short label for pickers: "Name <email>". */
+    /**
+     * Returns "Name &lt;email&gt;", or whichever of the two is present.
+     *
+     * @return "Name &lt;email&gt;", or whichever of the two is present
+     */
     public String label() {
         if (email.isEmpty()) return name;
         if (name.isEmpty()) return email;
         return name + " <" + email + ">";
     }
 
+    /**
+     * Returns {@code true} if the key is neither revoked nor expired.
+     *
+     * @return {@code true} if the key is neither revoked nor expired
+     */
     public boolean isUsable() {
         return !revoked && !expired;
     }
 
+    /**
+     * Groups a hex string in blocks of four characters with a wider gap in the middle.
+     *
+     * @param hex fingerprint or key ID
+     * @return the formatted string
+     */
     public static String formatFingerprint(String hex) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < hex.length(); i += 4) {
@@ -76,6 +125,9 @@ public final class KeyInfo {
     /**
      * Splits a user ID like {@code "Jane Doe (work) <jane@example.com>"} into name and email.
      * Never throws, also for user IDs without an email address.
+     *
+     * @param userId the user ID, may be {@code null}
+     * @return a two-element array {@code {name, email}}, elements may be empty
      */
     public static String[] splitUserId(String userId) {
         if (userId == null) return new String[]{"", ""};
@@ -83,9 +135,7 @@ public final class KeyInfo {
         int lt = uid.lastIndexOf('<');
         int gt = uid.lastIndexOf('>');
         if (lt >= 0 && gt > lt) {
-            String name = uid.substring(0, lt).trim();
-            String email = uid.substring(lt + 1, gt).trim();
-            return new String[]{name, email};
+            return new String[]{uid.substring(0, lt).trim(), uid.substring(lt + 1, gt).trim()};
         }
         if (uid.contains("@") && !uid.contains(" ")) {
             return new String[]{"", uid};
@@ -93,7 +143,13 @@ public final class KeyInfo {
         return new String[]{uid, ""};
     }
 
-    /** Builds a user ID from name and email. */
+    /**
+     * Builds a user ID from name and email.
+     *
+     * @param name  name, may be empty
+     * @param email email, may be empty
+     * @return e.g. {@code "Jane <jane@example.org>"}
+     */
     public static String buildUserId(String name, String email) {
         String n = name == null ? "" : name.trim();
         String e = email == null ? "" : email.trim();
@@ -102,6 +158,12 @@ public final class KeyInfo {
         return n + " <" + e + ">";
     }
 
+    /**
+     * Value equality over all displayed properties (used by list diffing).
+     *
+     * @param o other object
+     * @return {@code true} if both describe the same key in the same state
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -114,13 +176,19 @@ public final class KeyInfo {
                 && Objects.equals(expires, k.expires);
     }
 
+    /**
+     * @return hash of the fingerprint
+     */
     @Override
     public int hashCode() {
         return fingerprint.hashCode();
     }
 
+    /**
+     * @return debug representation
+     */
     @Override
     public String toString() {
-        return label() + " [" + algorithm + ", " + fingerprint.toUpperCase(Locale.ROOT) + "]";
+        return label() + " [" + algorithm + ", " + fingerprint + "]";
     }
 }

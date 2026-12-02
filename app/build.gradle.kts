@@ -10,8 +10,8 @@ android {
         applicationId = "com.aztec.pgpforandroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -34,6 +34,11 @@ android {
 
     buildFeatures {
         viewBinding = true
+    }
+
+    androidResources {
+        // Lists the translated languages for Android 13+ per-app language settings.
+        generateLocaleConfig = true
     }
 
     packaging {
@@ -64,6 +69,7 @@ dependencies {
     implementation(libs.androidx.navigation.ui)
     implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.androidx.lifecycle.livedata)
+    implementation(libs.androidx.preference)
     implementation(libs.material)
 
     implementation(libs.androidx.camera.camera2)
@@ -80,4 +86,16 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
+}
+
+// Javadoc: doclint reports missing comments on public/protected members and malformed Javadoc
+// anywhere as compiler warnings (app sources only, not tests).
+tasks.withType<JavaCompile>().matching { !it.name.contains("Test") }.configureEach {
+    options.compilerArgs.addAll(
+        listOf(
+            "-Xdoclint:missing/protected,syntax/private,reference/private,html/private,accessibility/private",
+            "-Xdoclint/package:com.aztec.pgpforandroid.*,-com.aztec.pgpforandroid.databinding",
+            "-Xmaxwarns", "1000"
+        )
+    )
 }

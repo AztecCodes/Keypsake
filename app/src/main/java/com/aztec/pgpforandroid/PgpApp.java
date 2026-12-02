@@ -3,43 +3,34 @@ package com.aztec.pgpforandroid;
 import android.app.Application;
 import android.content.Context;
 
-import com.aztec.pgpforandroid.crypto.KeyRepository;
-import com.aztec.pgpforandroid.crypto.PgpOperations;
-import com.aztec.pgpforandroid.ui.file.FileViewModel;
+import com.aztec.pgpforandroid.di.AppContainer;
 
-import java.io.File;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-/** Application singletons: the keyring, the crypto operations and a background executor. */
+/** Application entry point: builds the {@link AppContainer} and applies the saved theme. */
 public class PgpApp extends Application {
 
-    private KeyRepository keyRepository;
-    private PgpOperations operations;
-    private ExecutorService executor;
+    private AppContainer container;
 
+    /** Creates the dependency container, applies the theme and removes stale temp files. */
     @Override
     public void onCreate() {
         super.onCreate();
-        keyRepository = new KeyRepository(new File(getFilesDir(), "keyring"));
-        operations = new PgpOperations(keyRepository);
-        executor = Executors.newFixedThreadPool(2);
-        executor.execute(() -> FileViewModel.cleanTempFiles(getCacheDir()));
+        container = new AppContainer(this);
+        container.settings.applyTheme();
+        container.executors.background().execute(container.documents::clearTempFiles);
     }
 
-    public static PgpApp get(Context context) {
-        return (PgpApp) context.getApplicationContext();
+    /**
+     * @return the app's dependency container
+     */
+    public AppContainer container() {
+        return container;
     }
 
-    public KeyRepository keys() {
-        return keyRepository;
-    }
-
-    public PgpOperations pgp() {
-        return operations;
-    }
-
-    public ExecutorService executor() {
-        return executor;
+    /**
+     * @param context any context of this app
+     * @return the dependency container
+     */
+    public static AppContainer container(Context context) {
+        return ((PgpApp) context.getApplicationContext()).container();
     }
 }

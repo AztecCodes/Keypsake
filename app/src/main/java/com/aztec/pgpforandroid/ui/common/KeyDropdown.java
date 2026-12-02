@@ -3,12 +3,13 @@ package com.aztec.pgpforandroid.ui.common;
 import androidx.annotation.Nullable;
 import androidx.core.util.Consumer;
 
-import com.aztec.pgpforandroid.crypto.KeyInfo;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Exposed dropdown menu for choosing a key. Keys are identified by fingerprint, so the selection
@@ -24,7 +25,12 @@ public final class KeyDropdown {
     private String selected;
 
     /**
-     * @param noneLabel if not null, an extra first entry that selects "no key" ({@code null})
+     * Creates a new {@code KeyDropdown}.
+     *
+     * @param layout    a TextInputLayout with the ExposedDropdownMenu style wrapping a
+     *                  {@link MaterialAutoCompleteTextView}
+     * @param noneLabel if not {@code null}, an extra first entry that selects "no key"
+     * @param onChange  receives the selected fingerprint ({@code null} for "no key")
      */
     public KeyDropdown(TextInputLayout layout, @Nullable String noneLabel, Consumer<String> onChange) {
         this.layout = layout;
@@ -38,7 +44,13 @@ public final class KeyDropdown {
         });
     }
 
-    /** Replaces the list; keeps the selection if the key still exists. */
+    /**
+     * Replaces the list; keeps the selection if the key still exists, otherwise selects the
+     * first entry.
+     *
+     * @param newKeys   keys to offer
+     * @param preferred fingerprint to select, e.g. restored from a ViewModel
+     */
     public void setKeys(List<KeyInfo> newKeys, @Nullable String preferred) {
         keys.clear();
         keys.addAll(newKeys);
@@ -50,18 +62,23 @@ public final class KeyDropdown {
 
         String want = preferred != null ? preferred : selected;
         if (find(want) == null) want = noneLabel != null || keys.isEmpty() ? null : keys.get(0).fingerprint;
-        setSelected(want, !equals(want, selected));
+        setSelected(want, !Objects.equals(want, selected));
     }
 
+    /**
+     * Returns the selected fingerprint, {@code null} for none.
+     *
+     * @return the selected fingerprint, {@code null} for none
+     */
     @Nullable
     public String selected() {
         return selected;
     }
 
-    public boolean isEmpty() {
-        return keys.isEmpty();
-    }
-
+    /**
+     * @param fp     fingerprint to select
+     * @param notify whether to call the change listener
+     */
     private void setSelected(String fp, boolean notify) {
         selected = fp;
         KeyInfo k = find(fp);
@@ -70,20 +87,23 @@ public final class KeyDropdown {
         if (notify && onChange != null) onChange.accept(fp);
     }
 
+    /**
+     * @param fp fingerprint or {@code null}
+     * @return the key in the current list, or {@code null}
+     */
     private KeyInfo find(String fp) {
         if (fp == null) return null;
         for (KeyInfo k : keys) if (k.fingerprint.equals(fp)) return k;
         return null;
     }
 
-    /** "Name · 1A2B3C4D" (the short key ID tells apart keys with the same name). */
+    /**
+     * @param k a key
+     * @return "Name · 1A2B3C4D" (the short key ID tells apart keys with the same name)
+     */
     private static String label(KeyInfo k) {
         String id = k.keyId();
         String who = !k.name.isEmpty() ? k.name : k.email;
         return who + "  ·  " + id.substring(id.length() - 8);
-    }
-
-    private static boolean equals(String a, String b) {
-        return a == null ? b == null : a.equals(b);
     }
 }

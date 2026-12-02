@@ -4,10 +4,6 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
 
-import androidx.lifecycle.ViewModelProvider;
-
-import java.lang.reflect.Field;
-
 import java.util.function.BooleanSupplier;
 
 /** Helpers for Robolectric tests with real background threads. */
@@ -30,17 +26,6 @@ public final class TestUtil {
             }
         }
         throw new AssertionError("Timed out waiting for " + what);
-    }
-
-    /**
-     * Robolectric creates a new Application per test, but AndroidX caches the first one in the
-     * static AndroidViewModelFactory instance, so later tests' AndroidViewModels would talk to a
-     * stale Application (and keyring). A real app process only ever has one Application.
-     */
-    public static void resetAppState() throws Exception {
-        Field instance = ViewModelProvider.AndroidViewModelFactory.class.getDeclaredField("_instance");
-        instance.setAccessible(true);
-        instance.set(null, null);
     }
 
     public static void idle() {

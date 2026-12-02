@@ -19,14 +19,26 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 /**
  * Asks for a key passphrase. The result is delivered through the Fragment Result API to the
  * parent fragment under the given request key, as a char[] in {@link #RESULT_PASSPHRASE}.
- * Survives rotation, and the passphrase is never logged or stored.
+ * Survives rotation; the passphrase is never logged or stored.
  */
 public class PassphraseDialogFragment extends DialogFragment {
 
+    /** Bundle key of the result (char[]). */
     public static final String RESULT_PASSPHRASE = "passphrase";
     private static final String ARG_REQUEST = "request";
     private static final String ARG_LABEL = "label";
 
+    /** Required public no-arg constructor (fragments are recreated by the system). */
+    public PassphraseDialogFragment() {
+    }
+
+    /**
+     * Shows the dialog unless it is already showing for the same request.
+     *
+     * @param parent     fragment that receives the result (via its child fragment manager)
+     * @param requestKey result key, also used as fragment tag
+     * @param keyLabel   which key is unlocked, shown in the message
+     */
     public static void show(Fragment parent, String requestKey, String keyLabel) {
         if (parent.getChildFragmentManager().findFragmentByTag(requestKey) != null) return;
         PassphraseDialogFragment f = new PassphraseDialogFragment();
@@ -37,6 +49,10 @@ public class PassphraseDialogFragment extends DialogFragment {
         f.show(parent.getChildFragmentManager(), requestKey);
     }
 
+    /**
+     * @param savedInstanceState unused
+     * @return the dialog with a password field
+     */
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
@@ -50,12 +66,10 @@ public class PassphraseDialogFragment extends DialogFragment {
                 .setNegativeButton(R.string.cancel, null)
                 .create();
         b.passphrase.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                deliver(b);
-                dialog.dismiss();
-                return true;
-            }
-            return false;
+            if (actionId != EditorInfo.IME_ACTION_DONE) return false;
+            deliver(b);
+            dialog.dismiss();
+            return true;
         });
         if (dialog.getWindow() != null) {
             dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
@@ -64,6 +78,11 @@ public class PassphraseDialogFragment extends DialogFragment {
         return dialog;
     }
 
+    /**
+     * Sends the passphrase to the parent and clears the text field.
+     *
+     * @param b dialog binding
+     */
     private void deliver(DialogPassphraseBinding b) {
         Editable text = b.passphrase.getText();
         char[] pass = new char[text == null ? 0 : text.length()];

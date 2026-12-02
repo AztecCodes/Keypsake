@@ -60,7 +60,7 @@
                 style="@style/Widget.Material3.Button.TextButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/copy"
+                android:text="@string/action_copy"
                 app:icon="@drawable/ic_copy" />
 
             <Button

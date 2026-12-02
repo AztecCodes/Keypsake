@@ -1,96 +1,115 @@
 package com.aztec.pgpforandroid.ui.common;
 
-import android.app.Application;
-import android.os.Handler;
-import android.os.Looper;
-
-import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.core.util.Consumer;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
-import com.aztec.pgpforandroid.PgpApp;
-import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.PgpUserException;
+import com.aztec.pgpforandroid.di.AppExecutors;
 
 import java.util.concurrent.Callable;
 
 /**
- * Base ViewModel that runs crypto work on a background thread (never on the UI thread) and keeps
- * results across configuration changes.
+ * Base ViewModel that runs blocking work on a background thread (never on the UI thread),
+ * publishes a "busy" state and one-shot user messages, and keeps results across rotation.
  */
-public abstract class TaskViewModel extends AndroidViewModel {
+public abstract class TaskViewModel extends ViewModel {
 
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
-
+    private final AppExecutors executors;
     private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
-    private final MutableLiveData<Event<String>> messages = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> messages = new MutableLiveData<>();
+    /** Number of running tasks; only touched on the main thread. */
     private int running;
 
-    protected TaskViewModel(@NonNull Application application) {
-        super(application);
+    /**
+     * Creates the ViewModel with its dependencies (see {@code ViewModels}).
+     *
+     * @param executors threads to use
+     */
+    protected TaskViewModel(AppExecutors executors) {
+        this.executors = executors;
     }
 
+    /**
+     * Returns {@code true} while at least one task runs.
+     *
+     * @return {@code true} while at least one task runs
+     */
     public LiveData<Boolean> busy() {
         return busy;
     }
 
-    /** One-shot user messages (snackbars). */
-    public LiveData<Event<String>> messages() {
+    /**
+     * Returns one-shot messages for the user (shown as snackbars).
+     *
+     * @return one-shot messages for the user (shown as snackbars)
+     */
+    public LiveData<Event<UiText>> messages() {
         return messages;
     }
 
-    protected PgpApp app() {
-        return getApplication();
-    }
-
-    protected void message(String text) {
+    /**
+     * Publishes a message. Must be called on the main thread.
+     *
+     * @param text the message
+     */
+    protected void message(UiText text) {
         messages.setValue(new Event<>(text));
     }
 
-    protected void message(int resId, Object... args) {
-        message(getApplication().getString(resId, args));
+    /**
+     * Publishes a message from a string resource. Must be called on the main thread.
+     *
+     * @param resId string resource
+     * @param args  format arguments
+     */
+    protected void message(@StringRes int resId, Object... args) {
+        message(UiText.of(resId, args));
     }
 
-    /** Runs {@code work} in the background; {@code onSuccess} runs on the main thread. */
+    /**
+     * Runs work in the background; failures are shown as messages.
+     *
+     * @param work      blocking work
+     * @param onSuccess runs on the main thread with the result
+     * @param <T>       result type
+     */
     protected <T> void launch(Callable<T> work, Consumer<T> onSuccess) {
         launch(work, onSuccess, null);
     }
 
+    /**
+     * Runs work in the background.
+     *
+     * @param work      blocking work
+     * @param onSuccess runs on the main thread with the result, may be {@code null}
+     * @param onError   runs on the main thread on failure; {@code null} shows the error as message
+     * @param <T>       result type
+     */
     protected <T> void launch(Callable<T> work, Consumer<T> onSuccess, Consumer<Exception> onError) {
         running++;
         busy.setValue(true);
-        app().executor().execute(() -> {
+        executors.background().execute(() -> {
             try {
                 T result = work.call();
-                MAIN.post(() -> {
+                executors.mainThread().execute(() -> {
                     done();
                     if (onSuccess != null) onSuccess.accept(result);
                 });
             } catch (Exception e) {
-                MAIN.post(() -> {
+                executors.mainThread().execute(() -> {
                     done();
-                    if (onError != null) {
-                        onError.accept(e);
-                    } else {
-                        message(describe(e));
-                    }
+                    if (onError != null) onError.accept(e);
+                    else message(ErrorTexts.of(e));
                 });
             }
         });
     }
 
+    /** Marks one task as finished and updates {@link #busy()}. */
     private void done() {
         running = Math.max(0, running - 1);
         busy.setValue(running > 0);
-    }
-
-    /** User-facing text for an exception. */
-    protected String describe(Exception e) {
-        if (e instanceof PgpUserException) return e.getMessage();
-        String msg = e.getMessage();
-        return getApplication().getString(R.string.error_generic,
-                msg != null ? msg : e.getClass().getSimpleName());
     }
 }

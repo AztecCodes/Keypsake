@@ -1,126 +1,182 @@
 package com.aztec.pgpforandroid.ui.sign;
 
-import android.app.Application;
-import android.content.ContentResolver;
 import android.net.Uri;
 
-import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.PgpOperations;
-import com.aztec.pgpforandroid.crypto.SignatureResult;
+import com.aztec.pgpforandroid.data.documents.DocumentInfo;
+import com.aztec.pgpforandroid.data.documents.DocumentRepository;
+import com.aztec.pgpforandroid.di.AppExecutors;
+import com.aztec.pgpforandroid.domain.crypto.PgpService;
+import com.aztec.pgpforandroid.domain.crypto.UnlockedSigningKey;
+import com.aztec.pgpforandroid.domain.model.SignatureResult;
+import com.aztec.pgpforandroid.ui.common.ErrorTexts;
 import com.aztec.pgpforandroid.ui.common.Event;
 import com.aztec.pgpforandroid.ui.common.Output;
-import com.aztec.pgpforandroid.ui.common.PickedFile;
 import com.aztec.pgpforandroid.ui.common.TaskViewModel;
-import com.aztec.pgpforandroid.ui.common.UiUtils;
 
-import java.io.BufferedInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Arrays;
 
+/** State and actions of the sign/verify screen. */
 public class SignViewModel extends TaskViewModel {
 
+    private final PgpService pgp;
+    private final DocumentRepository documents;
     private final MutableLiveData<Output> output = new MutableLiveData<>();
-    private final MutableLiveData<PickedFile> dataFile = new MutableLiveData<>();
-    private final MutableLiveData<PickedFile> signatureFile = new MutableLiveData<>();
+    private final MutableLiveData<DocumentInfo> dataFile = new MutableLiveData<>();
+    private final MutableLiveData<DocumentInfo> signatureFile = new MutableLiveData<>();
     private final MutableLiveData<SignatureResult> fileSignature = new MutableLiveData<>();
     private final MutableLiveData<Event<String>> pickSignatureOutput = new MutableLiveData<>();
 
+    /** File mode instead of text mode (form state). */
     boolean fileMode;
+    /** Selected signing key (form state). */
     String signer;
-    char[] pendingPassphrase;
+    /** Passphrase while the user picks where to save a file signature. */
+    private char[] pendingPassphrase;
 
-    public SignViewModel(@NonNull Application application) {
-        super(application);
+    /**
+     * Creates the ViewModel with its dependencies (see {@code ViewModels}).
+     *
+     * @param pgp       OpenPGP operations
+     * @param documents document access
+     * @param executors threads
+     */
+    public SignViewModel(PgpService pgp, DocumentRepository documents, AppExecutors executors) {
+        super(executors);
+        this.pgp = pgp;
+        this.documents = documents;
     }
 
+    /**
+     * Returns the result card content (text mode).
+     *
+     * @return result card content (text mode)
+     */
     public LiveData<Output> output() {
         return output;
     }
 
-    public LiveData<PickedFile> dataFile() {
+    /**
+     * Returns the file to sign or verify.
+     *
+     * @return file to sign or verify
+     */
+    public LiveData<DocumentInfo> dataFile() {
         return dataFile;
     }
 
-    public LiveData<PickedFile> signatureFile() {
+    /**
+     * Returns the detached signature file to verify against.
+     *
+     * @return detached signature file to verify against
+     */
+    public LiveData<DocumentInfo> signatureFile() {
         return signatureFile;
     }
 
+    /**
+     * Returns the verification result of the file mode.
+     *
+     * @return verification result of the file mode
+     */
     public LiveData<SignatureResult> fileSignature() {
         return fileSignature;
     }
 
-    /** Suggested name; the UI should ask where to save the signature. */
+    /**
+     * Returns the suggested file name; the UI asks where to save the signature.
+     *
+     * @return suggested name; the UI asks where to save the signature
+     */
     public LiveData<Event<String>> pickSignatureOutput() {
         return pickSignatureOutput;
     }
 
-    /** Checks the passphrase before asking where to save the signature file. */
-    void requestFileSignature(char[] passphrase) {
-        String fp = signer;
-        PickedFile f = dataFile.getValue();
-        launch(() -> {
-            app().pgp().unlockSigner(fp, passphrase);
-            return true;
-        }, ok -> {
-            pendingPassphrase = passphrase;
-            pickSignatureOutput.setValue(new Event<>((f != null ? f.name : "file") + ".asc"));
-        }, e -> {
-            Arrays.fill(passphrase, '\0');
-            message(describe(e));
-        });
-    }
-
+    /** Hides the result card. */
     void clearOutput() {
         output.setValue(null);
     }
 
-    void setDataFile(PickedFile f) {
-        dataFile.setValue(f);
+    /**
+     * @param uri file to sign or verify
+     */
+    void setDataFile(Uri uri) {
+        dataFile.setValue(documents.describe(uri));
         fileSignature.setValue(null);
     }
 
-    void setSignatureFile(PickedFile f) {
-        signatureFile.setValue(f);
+    /**
+     * @param uri detached signature file
+     */
+    void setSignatureFile(Uri uri) {
+        signatureFile.setValue(documents.describe(uri));
         fileSignature.setValue(null);
     }
 
+    /**
+     * Creates a cleartext signature.
+     *
+     * @param text       text to sign
+     * @param passphrase signer's passphrase; wiped afterwards
+     */
     void signText(String text, char[] passphrase) {
         String fp = signer;
         launch(() -> {
             try {
-                PgpOperations.Signer s = app().pgp().unlockSigner(fp, passphrase);
-                return app().pgp().clearSign(text, s);
+                return pgp.clearSign(text, pgp.unlockSigner(fp, passphrase));
             } finally {
                 Arrays.fill(passphrase, '\0');
             }
         }, signed -> output.setValue(new Output(signed, false, null)));
     }
 
+    /**
+     * @param text cleartext signed or inline signed message
+     */
     void verifyText(String text) {
-        launch(() -> app().pgp().verifyText(text),
-                r -> output.setValue(new Output(r.text, false, r.signature)));
+        launch(() -> pgp.verifyText(text), r -> output.setValue(new Output(r.text, false, r.signature)));
     }
 
-    void signFile(ContentResolver resolver, Uri out) {
-        PickedFile in = dataFile.getValue();
+    /**
+     * Checks the passphrase before asking where to save the signature file.
+     *
+     * @param passphrase signer's passphrase
+     */
+    void requestFileSignature(char[] passphrase) {
+        String fp = signer;
+        DocumentInfo f = dataFile.getValue();
+        launch(() -> pgp.unlockSigner(fp, passphrase), ok -> {
+            pendingPassphrase = passphrase;
+            pickSignatureOutput.setValue(new Event<>((f != null ? f.name : "file") + ".asc"));
+        }, e -> {
+            Arrays.fill(passphrase, '\0');
+            message(ErrorTexts.of(e));
+        });
+    }
+
+    /**
+     * Writes a detached, armored signature of the data file; deletes the output on failure.
+     *
+     * @param out document chosen by the user
+     */
+    void signFile(Uri out) {
+        DocumentInfo in = dataFile.getValue();
         char[] pass = pendingPassphrase;
         pendingPassphrase = null;
         String fp = signer;
         if (in == null || pass == null) return;
         launch(() -> {
-            try (InputStream is = open(resolver, in.uri); OutputStream os = resolver.openOutputStream(out, "wt")) {
-                if (os == null) throw new IOException("Can't write the file");
-                PgpOperations.Signer s = app().pgp().unlockSigner(fp, pass);
-                app().pgp().signDetached(is, os, s, true);
+            try (InputStream is = documents.open(in.uri); OutputStream os = documents.create(out)) {
+                UnlockedSigningKey key = pgp.unlockSigner(fp, pass);
+                pgp.signDetached(is, os, key, true);
                 return out;
             } catch (Exception e) {
-                UiUtils.deleteQuietly(getApplication(), out);
+                documents.deleteQuietly(out);
                 throw e;
             } finally {
                 Arrays.fill(pass, '\0');
@@ -128,30 +184,27 @@ public class SignViewModel extends TaskViewModel {
         }, u -> message(R.string.sign_signature_saved));
     }
 
+    /** Forgets a pending passphrase (e.g. the user cancelled the save dialog). */
     void cancelPending() {
         if (pendingPassphrase != null) Arrays.fill(pendingPassphrase, '\0');
         pendingPassphrase = null;
     }
 
-    void verifyFile(ContentResolver resolver) {
-        PickedFile data = dataFile.getValue();
-        PickedFile sig = signatureFile.getValue();
+    /** Verifies the data file against the signature file. */
+    void verifyFile() {
+        DocumentInfo data = dataFile.getValue();
+        DocumentInfo sig = signatureFile.getValue();
         if (data == null || sig == null) return;
         launch(() -> {
-            try (InputStream d = open(resolver, data.uri); InputStream s = open(resolver, sig.uri)) {
-                return app().pgp().verifyDetached(d, s);
+            try (InputStream d = documents.open(data.uri); InputStream s = documents.open(sig.uri)) {
+                return pgp.verifyDetached(d, s);
             }
         }, fileSignature::setValue);
     }
 
+    /** {@inheritDoc} Wipes a pending passphrase. */
     @Override
     protected void onCleared() {
         cancelPending();
-    }
-
-    private static InputStream open(ContentResolver resolver, Uri uri) throws IOException {
-        InputStream in = resolver.openInputStream(uri);
-        if (in == null) throw new IOException("Can't open the file");
-        return new BufferedInputStream(in, 64 * 1024);
     }
 }

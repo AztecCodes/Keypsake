@@ -5,27 +5,49 @@ import android.util.AttributeSet;
 
 import androidx.appcompat.widget.AppCompatImageView;
 
-/** ImageView whose height equals its width (capped so the QR fits on landscape screens). */
+/** ImageView whose height equals its width (capped so the QR code fits on landscape screens). */
 public class SquareImageView extends AppCompatImageView {
 
+    /**
+     * Creates a new {@code SquareImageView}.
+     *
+     * @param context context
+     */
     public SquareImageView(Context context) {
         super(context);
     }
 
+    /**
+     * Creates a new {@code SquareImageView}.
+     *
+     * @param context context
+     * @param attrs   XML attributes
+     */
     public SquareImageView(Context context, AttributeSet attrs) {
         super(context, attrs);
     }
 
+    /**
+     * Creates a new {@code SquareImageView}.
+     *
+     * @param context      context
+     * @param attrs        XML attributes
+     * @param defStyleAttr default style attribute
+     */
     public SquareImageView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
     }
 
+    /**
+     * Makes the view square, at most 75 % of the screen height.
+     *
+     * @param widthMeasureSpec  width constraints
+     * @param heightMeasureSpec height constraints
+     */
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        int size = getMeasuredWidth();
-        int screenHeight = getResources().getDisplayMetrics().heightPixels;
-        size = Math.min(size, (int) (screenHeight * 0.75f));
+        int size = Math.min(getMeasuredWidth(), (int) (getResources().getDisplayMetrics().heightPixels * 0.75f));
         setMeasuredDimension(getMeasuredWidth(), size);
     }
 }

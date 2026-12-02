@@ -1,45 +1,67 @@
 package com.aztec.pgpforandroid.ui.keys;
 
-import android.app.Application;
-
-import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.aztec.pgpforandroid.crypto.KeyInfo;
-import com.aztec.pgpforandroid.crypto.KeyType;
-import com.aztec.pgpforandroid.crypto.PgpKeys;
+import com.aztec.pgpforandroid.data.keyring.KeyRepository;
+import com.aztec.pgpforandroid.di.AppExecutors;
+import com.aztec.pgpforandroid.domain.crypto.KeyGenerator;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.domain.model.KeyType;
 import com.aztec.pgpforandroid.ui.common.Event;
 import com.aztec.pgpforandroid.ui.common.TaskViewModel;
-
-import org.bouncycastle.openpgp.PGPSecretKeyRing;
 
 import java.util.Arrays;
 
 /** Generates keys in the background; survives rotation while RSA generation is running. */
 public class CreateKeyViewModel extends TaskViewModel {
 
+    private final KeyGenerator generator;
+    private final KeyRepository keys;
     private final MutableLiveData<Event<String>> created = new MutableLiveData<>();
+
+    /** Selected key type (form state). */
     KeyType type = KeyType.ED25519;
+    /** Selected lifetime in seconds, 0 = never expires (form state). */
     long validitySeconds = 0;
 
-    public CreateKeyViewModel(@NonNull Application application) {
-        super(application);
+    /**
+     * Creates the ViewModel with its dependencies (see {@code ViewModels}).
+     *
+     * @param generator key generator
+     * @param keys      keyring to store the key in
+     * @param executors threads
+     */
+    public CreateKeyViewModel(KeyGenerator generator, KeyRepository keys, AppExecutors executors) {
+        super(executors);
+        this.generator = generator;
+        this.keys = keys;
     }
 
-    /** Fingerprint of the new key. */
+    /**
+     * Returns the fingerprint of the new key once generated.
+     *
+     * @return fingerprint of the new key once generated
+     */
     public LiveData<Event<String>> created() {
         return created;
     }
 
+    /**
+     * Generates and stores a key with the current form settings. The passphrase array is wiped
+     * afterwards.
+     *
+     * @param name       user's name
+     * @param email      user's email, may be empty
+     * @param passphrase passphrase for the private key
+     */
     public void generate(String name, String email, char[] passphrase) {
         String userId = KeyInfo.buildUserId(name, email);
         KeyType keyType = type;
         long validity = validitySeconds;
         launch(() -> {
             try {
-                PGPSecretKeyRing ring = PgpKeys.generate(userId, passphrase, keyType, validity);
-                return app().keys().addKeyPair(ring);
+                return keys.addKeyPair(generator.generate(userId, passphrase, keyType, validity));
             } finally {
                 Arrays.fill(passphrase, '\0');
             }

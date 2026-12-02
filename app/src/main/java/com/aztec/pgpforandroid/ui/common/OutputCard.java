@@ -11,22 +11,33 @@ import com.aztec.pgpforandroid.databinding.ViewOutputBinding;
 /** Binds the shared "Result" card (text, signature status, copy/share). */
 public final class OutputCard {
 
+    /** Not instantiable. */
     private OutputCard() {
     }
 
+    /**
+     * Fills the result card or hides it.
+     *
+     * @param fragment hosting fragment
+     * @param b        binding of {@code view_output.xml}
+     * @param out      result, {@code null} hides the card
+     * @param onClose  called when the user dismisses the result
+     */
     public static void bind(Fragment fragment, ViewOutputBinding b, @Nullable Output out, Runnable onClose) {
         if (out == null) {
             b.getRoot().setVisibility(View.GONE);
             return;
         }
+        boolean empty = out.text.isEmpty();
         b.getRoot().setVisibility(View.VISIBLE);
         b.outputText.setText(out.text);
-        b.outputText.setVisibility(out.text.isEmpty() ? View.GONE : View.VISIBLE);
-        b.copy.setVisibility(out.text.isEmpty() ? View.GONE : View.VISIBLE);
-        b.share.setVisibility(out.text.isEmpty() || out.sensitive ? View.GONE : View.VISIBLE);
-        UiUtils.bindSignature(b.signature, out.signature);
-        b.copy.setOnClickListener(v -> UiUtils.copy(fragment, "PGP", out.text, out.sensitive));
-        b.share.setOnClickListener(v -> UiUtils.shareText(fragment, fragment.getString(R.string.app_name), out.text));
+        b.outputText.setVisibility(empty ? View.GONE : View.VISIBLE);
+        b.copy.setVisibility(empty ? View.GONE : View.VISIBLE);
+        b.share.setVisibility(empty || out.sensitive ? View.GONE : View.VISIBLE);
+        SignatureStatusBinder.bind(b.signature, out.signature);
+        b.copy.setOnClickListener(v -> ClipboardHelper.copy(fragment, "PGP", out.text, out.sensitive));
+        b.share.setOnClickListener(v ->
+                ShareHelper.shareText(fragment, fragment.getString(R.string.app_name), out.text));
         b.close.setOnClickListener(v -> onClose.run());
     }
 }

@@ -3,17 +3,25 @@ package com.aztec.pgpforandroid.qr;
 import java.io.ByteArrayOutputStream;
 
 /**
- * Base45 (RFC 9285). Its alphabet is exactly the QR code "alphanumeric" character set, so the
- * encoder can use the dense alphanumeric mode (5.5 bits per character), which makes Base45 almost
- * as compact as raw binary while staying plain text for every scanner.
+ * Base45 encoding (RFC 9285). Its alphabet is exactly the QR code "alphanumeric" character set, so
+ * the QR encoder can use the dense alphanumeric mode (5.5 bits per character). That makes Base45
+ * almost as compact as raw binary while staying plain text for every scanner.
  */
 public final class Base45 {
 
+    /** The 45 characters, in value order. */
     static final String ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
 
+    /** Not instantiable. */
     private Base45() {
     }
 
+    /**
+     * Encodes bytes: every 2 bytes become 3 characters, a trailing single byte becomes 2.
+     *
+     * @param data bytes to encode
+     * @return Base45 text
+     */
     public static String encode(byte[] data) {
         StringBuilder sb = new StringBuilder((data.length + 1) / 2 * 3);
         int i = 0;
@@ -31,6 +39,13 @@ public final class Base45 {
         return sb.toString();
     }
 
+    /**
+     * Decodes Base45 text.
+     *
+     * @param text Base45 text
+     * @return the decoded bytes
+     * @throws IllegalArgumentException if the text is not valid Base45
+     */
     public static byte[] decode(String text) {
         int len = text.length();
         if (len % 3 == 1) throw new IllegalArgumentException("Invalid Base45 length");
@@ -52,6 +67,11 @@ public final class Base45 {
         return out.toByteArray();
     }
 
+    /**
+     * @param ch a Base45 character
+     * @return its value 0-44
+     * @throws IllegalArgumentException for characters outside the alphabet
+     */
     private static int value(char ch) {
         int v = ALPHABET.indexOf(ch);
         if (v < 0) throw new IllegalArgumentException("Invalid Base45 character: " + ch);

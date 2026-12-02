@@ -1,30 +1,28 @@
 package com.aztec.pgpforandroid.ui.file;
 
-import android.app.Application;
-import android.content.ContentResolver;
 import android.net.Uri;
 
-import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.DecryptionResult;
-import com.aztec.pgpforandroid.crypto.KeyInfo;
-import com.aztec.pgpforandroid.crypto.PgpOperations;
-import com.aztec.pgpforandroid.crypto.PgpUserException;
-import com.aztec.pgpforandroid.crypto.SignatureResult;
+import com.aztec.pgpforandroid.data.documents.DocumentInfo;
+import com.aztec.pgpforandroid.data.documents.DocumentRepository;
+import com.aztec.pgpforandroid.data.documents.FileNames;
+import com.aztec.pgpforandroid.data.keyring.KeyRepository;
+import com.aztec.pgpforandroid.di.AppExecutors;
+import com.aztec.pgpforandroid.domain.crypto.PgpService;
+import com.aztec.pgpforandroid.domain.crypto.UnlockedSigningKey;
+import com.aztec.pgpforandroid.domain.model.DecryptionResult;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.domain.model.SignatureResult;
+import com.aztec.pgpforandroid.ui.common.ErrorTexts;
 import com.aztec.pgpforandroid.ui.common.Event;
-import com.aztec.pgpforandroid.ui.common.PickedFile;
 import com.aztec.pgpforandroid.ui.common.TaskViewModel;
-import com.aztec.pgpforandroid.ui.common.UiUtils;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Arrays;
@@ -35,55 +33,133 @@ import java.util.Collections;
  * arbitrarily large files work and no storage permission is required.
  *
  * <p>Decryption first writes to a private temporary file; only after the integrity check
- * succeeded the user is asked where to save it. That way no partial or tampered plaintext ends up
- * in shared storage.
+ * succeeded the user is asked where to save it, so no partial or tampered plaintext ends up in
+ * shared storage.
  */
 public class FileViewModel extends TaskViewModel {
 
-    private final MutableLiveData<PickedFile> file = new MutableLiveData<>();
-    private final MutableLiveData<Event<KeyInfo>> passphraseNeeded = new MutableLiveData<>();
-    private final MutableLiveData<Event<String>> saveDecrypted = new MutableLiveData<>();
-    private final MutableLiveData<String> resultText = new MutableLiveData<>();
-    private final MutableLiveData<SignatureResult> signature = new MutableLiveData<>();
-    private final MutableLiveData<Event<String>> pickEncryptedOutput = new MutableLiveData<>();
-
-    String recipient;
-    String signer;
-    boolean armor;
-    /** Passphrase of the signing key while the user picks the output location. */
-    char[] pendingSignPassphrase;
-    private File decryptedTemp;
-
+    /** A decrypted temp file together with the decryption result. */
     private static final class Decrypted {
+        /** Private temp file with the plaintext. */
         final File file;
+        /** File name and signature status. */
         final DecryptionResult result;
 
+        /**
+         * @param file   temp file
+         * @param result decryption result
+         */
         Decrypted(File file, DecryptionResult result) {
             this.file = file;
             this.result = result;
         }
     }
 
-    public FileViewModel(@NonNull Application application) {
-        super(application);
+    private final PgpService pgp;
+    private final KeyRepository keys;
+    private final DocumentRepository documents;
+    private final MutableLiveData<DocumentInfo> file = new MutableLiveData<>();
+    private final MutableLiveData<Event<KeyInfo>> passphraseNeeded = new MutableLiveData<>();
+    private final MutableLiveData<Event<String>> pickEncryptedOutput = new MutableLiveData<>();
+    private final MutableLiveData<Event<String>> saveDecrypted = new MutableLiveData<>();
+    private final MutableLiveData<Integer> resultText = new MutableLiveData<>();
+    private final MutableLiveData<SignatureResult> signature = new MutableLiveData<>();
+
+    /** Selected recipient (form state). */
+    String recipient;
+    /** Selected signer, {@code null} = don't sign (form state). */
+    String signer;
+    /** ASCII armored output (form state). */
+    boolean armor;
+    /** Passphrase of the signing key while the user picks the output location. */
+    private char[] pendingSignPassphrase;
+    /** Decrypted plaintext waiting to be saved. */
+    private File decryptedTemp;
+
+    /**
+     * Creates the ViewModel with its dependencies (see {@code ViewModels}).
+     *
+     * @param pgp       OpenPGP operations
+     * @param keys      keyring
+     * @param documents document access
+     * @param executors threads
+     */
+    public FileViewModel(PgpService pgp, KeyRepository keys, DocumentRepository documents, AppExecutors executors) {
+        super(executors);
+        this.pgp = pgp;
+        this.keys = keys;
+        this.documents = documents;
     }
 
-    public LiveData<PickedFile> file() {
+    /**
+     * Returns the chosen input file.
+     *
+     * @return the chosen input file
+     */
+    public LiveData<DocumentInfo> file() {
         return file;
     }
 
+    /**
+     * Returns the key whose passphrase must be asked for before decrypting.
+     *
+     * @return key whose passphrase must be asked for before decrypting
+     */
     public LiveData<Event<KeyInfo>> passphraseNeeded() {
         return passphraseNeeded;
     }
 
-    /** Suggested file name; the UI should ask where to save the decrypted file. */
+    /**
+     * Returns the suggested file name; the UI asks where to save the encrypted file.
+     *
+     * @return suggested name; the UI asks where to save the encrypted file
+     */
+    public LiveData<Event<String>> pickEncryptedOutput() {
+        return pickEncryptedOutput;
+    }
+
+    /**
+     * Returns the suggested file name; the UI asks where to save the decrypted file.
+     *
+     * @return suggested name; the UI asks where to save the decrypted file
+     */
     public LiveData<Event<String>> saveDecrypted() {
         return saveDecrypted;
     }
 
-    /** Suggested name; the UI should ask where to save the encrypted file. */
-    public LiveData<Event<String>> pickEncryptedOutput() {
-        return pickEncryptedOutput;
+    /**
+     * Returns the string resource describing the last successful operation, or {@code null}.
+     *
+     * @return string resource describing the last successful operation, or {@code null}
+     */
+    public LiveData<Integer> resultText() {
+        return resultText;
+    }
+
+    /**
+     * Returns the signature status of the last decrypted file, or {@code null}.
+     *
+     * @return signature status of the last decrypted file, or {@code null}
+     */
+    public LiveData<SignatureResult> signature() {
+        return signature;
+    }
+
+    /**
+     * @param uri file chosen by the user
+     */
+    void setFile(Uri uri) {
+        file.setValue(documents.describe(uri));
+        resultText.setValue(null);
+        signature.setValue(null);
+    }
+
+    /**
+     * @return suggested name of the encrypted file
+     */
+    String encryptedName() {
+        DocumentInfo f = file.getValue();
+        return FileNames.encryptedName(f == null ? "file" : f.name, armor);
     }
 
     /** Encrypt without signing: ask for the output location right away. */
@@ -92,99 +168,88 @@ public class FileViewModel extends TaskViewModel {
         pickEncryptedOutput.setValue(new Event<>(encryptedName()));
     }
 
-    /** Encrypt and sign: check the passphrase before asking for the output location. */
+    /**
+     * Encrypt and sign: checks the passphrase before asking for the output location, so a typo
+     * doesn't leave an empty file behind.
+     *
+     * @param passphrase signer's passphrase
+     */
     void requestSignedEncrypt(char[] passphrase) {
         String fp = signer;
-        launch(() -> {
-            app().pgp().unlockSigner(fp, passphrase);
-            return true;
-        }, ok -> {
+        launch(() -> pgp.unlockSigner(fp, passphrase), ok -> {
             pendingSignPassphrase = passphrase;
             pickEncryptedOutput.setValue(new Event<>(encryptedName()));
         }, e -> {
             Arrays.fill(passphrase, '\0');
-            message(describe(e));
+            message(ErrorTexts.of(e));
         });
     }
 
-    public LiveData<String> resultText() {
-        return resultText;
-    }
-
-    public LiveData<SignatureResult> signature() {
-        return signature;
-    }
-
-    void setFile(PickedFile f) {
-        file.setValue(f);
-        resultText.setValue(null);
-        signature.setValue(null);
-    }
-
-    String encryptedName() {
-        PickedFile f = file.getValue();
-        return (f == null ? "file" : f.name) + (armor ? ".asc" : ".pgp");
-    }
-
-    void encrypt(ContentResolver resolver, Uri output) {
-        PickedFile in = file.getValue();
+    /**
+     * Encrypts the chosen file into {@code output}; deletes the output on failure.
+     *
+     * @param output document chosen by the user
+     */
+    void encrypt(Uri output) {
+        DocumentInfo in = file.getValue();
         String to = recipient;
-        String from = pendingSignPassphrase != null ? signer : null;
         char[] pass = pendingSignPassphrase;
+        String from = pass != null ? signer : null;
         pendingSignPassphrase = null;
         boolean asciiArmor = armor;
         if (in == null) return;
         resultText.setValue(null);
         signature.setValue(null);
         launch(() -> {
-            try (InputStream is = open(resolver, in.uri);
-                 OutputStream os = create(resolver, output)) {
-                PgpOperations.Signer s = from != null ? app().pgp().unlockSigner(from, pass) : null;
-                app().pgp().encrypt(is, os, Collections.singletonList(to), s, asciiArmor, false, in.name);
+            try (InputStream is = documents.open(in.uri); OutputStream os = documents.create(output)) {
+                UnlockedSigningKey s = from != null ? pgp.unlockSigner(from, pass) : null;
+                pgp.encrypt(is, os, Collections.singletonList(to), s, asciiArmor, false, in.name);
                 return output;
             } catch (Exception e) {
-                UiUtils.deleteQuietly(getApplication(), output);
+                documents.deleteQuietly(output);
                 throw e;
             } finally {
                 if (pass != null) Arrays.fill(pass, '\0');
             }
         }, u -> {
-            resultText.setValue(getApplication().getString(R.string.file_encrypted));
+            resultText.setValue(R.string.file_encrypted);
             message(R.string.file_encrypted);
         });
     }
 
+    /** Forgets a pending signing passphrase (e.g. the user cancelled the save dialog). */
     void cancelPendingSign() {
         if (pendingSignPassphrase != null) Arrays.fill(pendingSignPassphrase, '\0');
         pendingSignPassphrase = null;
     }
 
-    /** Step 1: which key is needed for this file? */
-    void prepareDecrypt(ContentResolver resolver) {
-        PickedFile in = file.getValue();
+    /** Step 1 of decryption: finds out which key (passphrase) is needed for the chosen file. */
+    void prepareDecrypt() {
+        DocumentInfo in = file.getValue();
         if (in == null) return;
         launch(() -> {
-            try (InputStream is = open(resolver, in.uri)) {
-                return app().keys().info(app().pgp().findDecryptionKey(is));
+            try (InputStream is = documents.open(in.uri)) {
+                return keys.info(pgp.findDecryptionKey(is));
             }
         }, key -> passphraseNeeded.setValue(new Event<>(key)));
     }
 
-    /** Step 2: decrypt to a private temp file and verify integrity + signature. */
-    void decrypt(ContentResolver resolver, char[] passphrase) {
-        PickedFile in = file.getValue();
+    /**
+     * Step 2: decrypts to a private temp file and verifies integrity and signature.
+     *
+     * @param passphrase passphrase of the matching key; wiped afterwards
+     */
+    void decrypt(char[] passphrase) {
+        DocumentInfo in = file.getValue();
         if (in == null) return;
         resultText.setValue(null);
         signature.setValue(null);
         deleteTemp();
         launch(() -> {
-            File dir = new File(getApplication().getCacheDir(), "decrypted");
-            //noinspection ResultOfMethodCallIgnored
-            dir.mkdirs();
-            File tmp = File.createTempFile("plain", ".tmp", dir);
-            try (InputStream is = open(resolver, in.uri);
+            File tmp = documents.newTempFile();
+            try (InputStream is = documents.open(in.uri);
                  OutputStream os = new BufferedOutputStream(new FileOutputStream(tmp))) {
-                return new Decrypted(tmp, app().pgp().decrypt(is, os, passphrase));
+                return new Decrypted(tmp, pgp.decrypt(is, os, passphrase));
             } catch (Exception e) {
                 //noinspection ResultOfMethodCallIgnored
                 tmp.delete();
@@ -194,16 +259,19 @@ public class FileViewModel extends TaskViewModel {
             }
         }, res -> {
             decryptedTemp = res.file;
-            DecryptionResult r = res.result;
-            signature.setValue(r.signature.status == SignatureResult.Status.NOT_SIGNED ? null : r.signature);
-            String name = safeName(r.fileName);
-            if (name == null) name = UiUtils.decryptedName(in.name);
-            saveDecrypted.setValue(new Event<>(name));
+            SignatureResult sig = res.result.signature;
+            signature.setValue(sig.status == SignatureResult.Status.NOT_SIGNED ? null : sig);
+            String name = FileNames.safeStoredName(res.result.fileName);
+            saveDecrypted.setValue(new Event<>(name != null ? name : FileNames.decryptedName(in.name)));
         });
     }
 
-    /** Step 3: copy the verified plaintext to the location chosen by the user. */
-    void saveDecryptedTo(ContentResolver resolver, Uri output) {
+    /**
+     * Step 3: copies the verified plaintext to the location chosen by the user.
+     *
+     * @param output chosen document, or {@code null} if the user cancelled
+     */
+    void saveDecryptedTo(Uri output) {
         File tmp = decryptedTemp;
         decryptedTemp = null;
         if (tmp == null) return;
@@ -214,65 +282,35 @@ public class FileViewModel extends TaskViewModel {
             return;
         }
         launch(() -> {
-            try (InputStream is = new FileInputStream(tmp); OutputStream os = create(resolver, output)) {
-                byte[] buf = new byte[64 * 1024];
-                int n;
-                while ((n = is.read(buf)) != -1) os.write(buf, 0, n);
+            try {
+                documents.copy(tmp, output);
                 return output;
             } catch (Exception e) {
-                UiUtils.deleteQuietly(getApplication(), output);
+                documents.deleteQuietly(output);
                 throw e;
             } finally {
                 //noinspection ResultOfMethodCallIgnored
                 tmp.delete();
             }
         }, u -> {
-            resultText.setValue(getApplication().getString(R.string.file_decrypted));
+            resultText.setValue(R.string.file_decrypted);
             message(R.string.file_decrypted);
         });
     }
 
+    /** {@inheritDoc} Wipes pending secrets and plaintext. */
     @Override
     protected void onCleared() {
         cancelPendingSign();
         deleteTemp();
     }
 
+    /** Deletes a decrypted temp file that was not saved. */
     private void deleteTemp() {
         if (decryptedTemp != null) {
             //noinspection ResultOfMethodCallIgnored
             decryptedTemp.delete();
             decryptedTemp = null;
         }
-    }
-
-    /** Only use the name stored in the message if it is a plain file name. */
-    private static String safeName(String name) {
-        if (name == null) return null;
-        String n = name.trim();
-        if (n.isEmpty() || n.equals("_CONSOLE") || n.contains("/") || n.contains("\\")
-                || n.startsWith(".") || n.length() > 200) {
-            return null;
-        }
-        return n;
-    }
-
-    static InputStream open(ContentResolver resolver, Uri uri) throws IOException, PgpUserException {
-        InputStream in = resolver.openInputStream(uri);
-        if (in == null) throw new PgpUserException("Can't open the file");
-        return new BufferedInputStream(in, 64 * 1024);
-    }
-
-    static OutputStream create(ContentResolver resolver, Uri uri) throws IOException, PgpUserException {
-        OutputStream out = resolver.openOutputStream(uri, "wt");
-        if (out == null) throw new PgpUserException("Can't write the file");
-        return new BufferedOutputStream(out, 64 * 1024);
-    }
-
-    /** Removes leftovers from a previous run (e.g. if the app was killed while decrypting). */
-    public static void cleanTempFiles(File cacheDir) {
-        File[] files = new File(cacheDir, "decrypted").listFiles();
-        if (files != null) for (File f : files) //noinspection ResultOfMethodCallIgnored
-            f.delete();
     }
 }

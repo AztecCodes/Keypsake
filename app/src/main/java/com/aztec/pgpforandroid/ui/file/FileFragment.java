@@ -11,16 +11,17 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.KeyInfo;
 import com.aztec.pgpforandroid.databinding.FragmentFileBinding;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.ui.common.FileCardBinder;
 import com.aztec.pgpforandroid.ui.common.KeyDropdown;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
-import com.aztec.pgpforandroid.ui.common.PickedFile;
-import com.aztec.pgpforandroid.ui.common.UiUtils;
+import com.aztec.pgpforandroid.ui.common.SignatureStatusBinder;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 
 import java.util.List;
 
@@ -29,50 +30,45 @@ public class FileFragment extends Fragment {
 
     private static final String REQ_SIGN = "file_sign";
     private static final String REQ_DECRYPT = "file_decrypt";
+    /** octet-stream keeps providers from changing the chosen file extension. */
     private static final String MIME_ANY = "application/octet-stream";
 
     private FragmentFileBinding binding;
     private FileViewModel vm;
     private KeyringViewModel keyring;
-    private KeyDropdown recipient;
-    private KeyDropdown signer;
 
+    /** Picks the input file. */
     private final ActivityResultLauncher<String[]> pickFile = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) vm.setFile(new PickedFile(requireContext(), uri));
+                if (uri != null) vm.setFile(uri);
             });
+    /** Asks where to save the encrypted file. */
     private final ActivityResultLauncher<String> createEncrypted = registerForActivityResult(
             new ActivityResultContracts.CreateDocument(MIME_ANY), uri -> {
-                if (uri != null) vm.encrypt(requireContext().getContentResolver(), uri);
+                if (uri != null) vm.encrypt(uri);
                 else vm.cancelPendingSign();
             });
+    /** Asks where to save the decrypted file. */
     private final ActivityResultLauncher<String> createDecrypted = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument(MIME_ANY),
-            uri -> vm.saveDecryptedTo(requireContext().getContentResolver(), uri));
+            new ActivityResultContracts.CreateDocument(MIME_ANY), uri -> vm.saveDecryptedTo(uri));
 
+    /** Creates the FileFragment; fragments need a public no-argument constructor. */
+    public FileFragment() {
+    }
+
+    /** {@inheritDoc} */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentFileBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        vm = new ViewModelProvider(this).get(FileViewModel.class);
-        keyring = new ViewModelProvider(requireActivity()).get(KeyringViewModel.class);
-
-        recipient = new KeyDropdown(binding.recipientLayout, null, fp -> vm.recipient = fp);
-        signer = new KeyDropdown(binding.signerLayout, getString(R.string.sign_with_none), fp -> vm.signer = fp);
-        keyring.keys().observe(getViewLifecycleOwner(), keys -> {
-            List<KeyInfo> enc = KeyringViewModel.encryptionKeys(keys);
-            recipient.setKeys(enc, vm.recipient);
-            vm.recipient = recipient.selected();
-            binding.recipientLayout.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
-            List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
-            signer.setKeys(sign, vm.signer);
-            vm.signer = signer.selected();
-            binding.signerLayout.setVisibility(sign.isEmpty() ? View.GONE : View.VISIBLE);
-        });
+        vm = ViewModels.of(this, FileViewModel.class);
+        keyring = ViewModels.shared(this, KeyringViewModel.class);
+        bindKeyPickers();
 
         binding.armor.setChecked(vm.armor);
         binding.armor.setOnCheckedChangeListener((b, checked) -> vm.armor = checked);
@@ -80,25 +76,31 @@ public class FileFragment extends Fragment {
             try {
                 pickFile.launch(new String[]{"*/*"});
             } catch (ActivityNotFoundException e) {
-                UiUtils.snackbar(this, getString(R.string.no_app_for_files));
+                Snackbars.show(this, getString(R.string.no_app_for_files));
             }
         });
         binding.encrypt.setOnClickListener(v -> encrypt());
         binding.decrypt.setOnClickListener(v -> {
-            if (vm.file().getValue() == null) {
-                UiUtils.snackbar(this, getString(R.string.choose_file_first));
-                return;
-            }
-            vm.prepareDecrypt(requireContext().getContentResolver());
+            if (requireFile()) vm.prepareDecrypt();
         });
 
         getChildFragmentManager().setFragmentResultListener(REQ_SIGN, getViewLifecycleOwner(), (k, b) ->
                 vm.requestSignedEncrypt(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
         getChildFragmentManager().setFragmentResultListener(REQ_DECRYPT, getViewLifecycleOwner(), (k, b) ->
-                vm.decrypt(requireContext().getContentResolver(),
-                        b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+                vm.decrypt(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        observeViewModel();
+    }
 
-        vm.file().observe(getViewLifecycleOwner(), f -> PickedFile.bind(binding.file, f));
+    /** {@inheritDoc} */
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    /** Connects the ViewModel's state and events to the views. */
+    private void observeViewModel() {
+        vm.file().observe(getViewLifecycleOwner(), f -> FileCardBinder.bind(binding.file, f));
         vm.passphraseNeeded().observe(getViewLifecycleOwner(), e -> {
             KeyInfo key = e.consume();
             if (key != null) PassphraseDialogFragment.show(this, REQ_DECRYPT, key.label());
@@ -111,48 +113,57 @@ public class FileFragment extends Fragment {
             String name = e.consume();
             if (name != null) createDecrypted.launch(name);
         });
-        vm.resultText().observe(getViewLifecycleOwner(), t -> {
-            binding.resultText.setVisibility(t == null ? View.GONE : View.VISIBLE);
-            binding.resultText.setText(t);
+        vm.resultText().observe(getViewLifecycleOwner(), res -> {
+            binding.resultText.setVisibility(res == null ? View.GONE : View.VISIBLE);
+            if (res != null) binding.resultText.setText(res);
         });
-        vm.signature().observe(getViewLifecycleOwner(), s -> UiUtils.bindSignature(binding.signature, s));
+        vm.signature().observe(getViewLifecycleOwner(), s -> SignatureStatusBinder.bind(binding.signature, s));
         vm.busy().observe(getViewLifecycleOwner(), busy -> {
             binding.progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
             binding.encrypt.setEnabled(!busy);
             binding.decrypt.setEnabled(!busy);
             binding.file.choose.setEnabled(!busy);
         });
-        vm.messages().observe(getViewLifecycleOwner(), e -> {
-            String msg = e.consume();
-            if (msg != null) UiUtils.snackbar(this, msg);
+        Snackbars.observe(this, vm.messages());
+    }
+
+    /** Connects the recipient and signer dropdowns to the key list and the ViewModel. */
+    private void bindKeyPickers() {
+        KeyDropdown recipient = new KeyDropdown(binding.recipientLayout, null, fp -> vm.recipient = fp);
+        KeyDropdown signer = new KeyDropdown(binding.signerLayout, getString(R.string.sign_with_none),
+                fp -> vm.signer = fp);
+        keyring.keys().observe(getViewLifecycleOwner(), keys -> {
+            List<KeyInfo> enc = KeyringViewModel.encryptionKeys(keys);
+            recipient.setKeys(enc, vm.recipient);
+            vm.recipient = recipient.selected();
+            binding.recipientLayout.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
+            List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
+            signer.setKeys(sign, vm.signer);
+            vm.signer = signer.selected();
+            binding.signerLayout.setVisibility(sign.isEmpty() ? View.GONE : View.VISIBLE);
         });
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
-    }
-
+    /** Validates and starts encryption (asking for the signer's passphrase first if needed). */
     private void encrypt() {
-        if (vm.file().getValue() == null) {
-            UiUtils.snackbar(this, getString(R.string.choose_file_first));
-            return;
-        }
+        if (!requireFile()) return;
         if (vm.recipient == null) {
             binding.recipientLayout.setError(getString(R.string.choose_recipient));
             return;
         }
         if (vm.signer != null) {
-            PassphraseDialogFragment.show(this, REQ_SIGN, labelOf(vm.signer));
+            PassphraseDialogFragment.show(this, REQ_SIGN, keyring.labelOf(vm.signer));
         } else {
             vm.requestEncrypt();
         }
     }
 
-    private String labelOf(String fingerprint) {
-        List<KeyInfo> keys = keyring.keys().getValue();
-        if (keys != null) for (KeyInfo k : keys) if (k.fingerprint.equals(fingerprint)) return k.label();
-        return fingerprint;
+    /**
+     * @return {@code true} if a file is chosen; otherwise shows a hint
+     */
+    private boolean requireFile() {
+        if (vm.file().getValue() != null) return true;
+        Snackbars.show(this, getString(R.string.choose_file_first));
+        return false;
     }
 }

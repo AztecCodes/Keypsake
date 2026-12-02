@@ -10,15 +10,15 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.KeyType;
 import com.aztec.pgpforandroid.databinding.FragmentCreateKeyBinding;
+import com.aztec.pgpforandroid.domain.model.KeyType;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
-import com.aztec.pgpforandroid.ui.common.UiUtils;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 
 /** Form to generate a new key pair. */
 public class CreateKeyFragment extends Fragment {
@@ -30,20 +30,27 @@ public class CreateKeyFragment extends Fragment {
     private static final long[] EXPIRATIONS = {0, YEAR, 2 * YEAR, 3 * YEAR, 5 * YEAR};
     private static final int[] EXPIRATION_LABELS = {R.string.exp_never, R.string.exp_1y, R.string.exp_2y,
             R.string.exp_3y, R.string.exp_5y};
+    private static final int MIN_PASSPHRASE = 8;
 
     private FragmentCreateKeyBinding binding;
     private CreateKeyViewModel vm;
 
+    /** Creates the CreateKeyFragment; fragments need a public no-argument constructor. */
+    public CreateKeyFragment() {
+    }
+
+    /** {@inheritDoc} */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentCreateKeyBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        vm = new ViewModelProvider(this).get(CreateKeyViewModel.class);
-        KeyringViewModel keyring = new ViewModelProvider(requireActivity()).get(KeyringViewModel.class);
+        vm = ViewModels.of(this, CreateKeyViewModel.class);
+        KeyringViewModel keyring = ViewModels.shared(this, KeyringViewModel.class);
 
         binding.type.setSimpleItems(labels(TYPE_LABELS));
         binding.type.setOnItemClickListener((p, v, pos, id) -> {
@@ -55,7 +62,6 @@ public class CreateKeyFragment extends Fragment {
         binding.type.setText(getString(TYPE_LABELS[indexOf(TYPES, vm.type)]), false);
         binding.expiration.setText(getString(EXPIRATION_LABELS[indexOf(EXPIRATIONS, vm.validitySeconds)]), false);
         updateTypeHint();
-
         binding.generate.setOnClickListener(v -> submit());
 
         vm.busy().observe(getViewLifecycleOwner(), busy -> {
@@ -64,10 +70,7 @@ public class CreateKeyFragment extends Fragment {
             binding.progressText.setText(vm.type == KeyType.ED25519
                     ? R.string.create_generating : R.string.create_generating_rsa);
         });
-        vm.messages().observe(getViewLifecycleOwner(), e -> {
-            String msg = e.consume();
-            if (msg != null) UiUtils.snackbar(this, msg);
-        });
+        Snackbars.observe(this, vm.messages());
         vm.created().observe(getViewLifecycleOwner(), e -> {
             String fp = e.consume();
             if (fp == null) return;
@@ -79,28 +82,30 @@ public class CreateKeyFragment extends Fragment {
         });
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
     }
 
+    /** Explains the selected key type below the dropdown. */
     private void updateTypeHint() {
         binding.typeLayout.setHelperText(getString(vm.type == KeyType.ED25519
                 ? R.string.key_type_hint_ed25519 : R.string.key_type_hint_rsa));
     }
 
+    /** Validates the form and starts generation. */
     private void submit() {
         String name = text(binding.name.getText()).trim();
         String email = text(binding.email.getText()).trim();
         Editable pass = binding.passphrase.getText();
-        Editable confirm = binding.confirm.getText();
-
-        boolean ok = true;
         binding.nameLayout.setError(null);
         binding.emailLayout.setError(null);
         binding.passphraseLayout.setError(null);
         binding.confirmLayout.setError(null);
+
+        boolean ok = true;
         if (name.isEmpty()) {
             binding.nameLayout.setError(getString(R.string.error_name_required));
             ok = false;
@@ -109,10 +114,10 @@ public class CreateKeyFragment extends Fragment {
             binding.emailLayout.setError(getString(R.string.error_email_invalid));
             ok = false;
         }
-        if (pass == null || pass.length() < 8) {
+        if (pass == null || pass.length() < MIN_PASSPHRASE) {
             binding.passphraseLayout.setError(getString(R.string.error_passphrase_short));
             ok = false;
-        } else if (!pass.toString().equals(text(confirm))) {
+        } else if (!pass.toString().equals(text(binding.confirm.getText()))) {
             binding.confirmLayout.setError(getString(R.string.error_passphrase_mismatch));
             ok = false;
         }
@@ -123,21 +128,39 @@ public class CreateKeyFragment extends Fragment {
         vm.generate(name, email, chars);
     }
 
+    /**
+     * @param ids string resources
+     * @return the resolved strings
+     */
     private String[] labels(int[] ids) {
         String[] out = new String[ids.length];
         for (int i = 0; i < ids.length; i++) out[i] = getString(ids[i]);
         return out;
     }
 
+    /**
+     * @param s text or {@code null}
+     * @return the text as string, "" for {@code null}
+     */
     private static String text(CharSequence s) {
         return s == null ? "" : s.toString();
     }
 
+    /**
+     * @param arr array
+     * @param v   value
+     * @return index of {@code v}, or 0
+     */
     private static int indexOf(KeyType[] arr, KeyType v) {
         for (int i = 0; i < arr.length; i++) if (arr[i] == v) return i;
         return 0;
     }
 
+    /**
+     * @param arr array
+     * @param v   value
+     * @return index of {@code v}, or 0
+     */
     private static int indexOf(long[] arr, long v) {
         for (int i = 0; i < arr.length; i++) if (arr[i] == v) return i;
         return 0;

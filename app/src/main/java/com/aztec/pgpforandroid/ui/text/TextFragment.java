@@ -8,16 +8,17 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.aztec.pgpforandroid.R;
-import com.aztec.pgpforandroid.crypto.KeyInfo;
 import com.aztec.pgpforandroid.databinding.FragmentTextBinding;
+import com.aztec.pgpforandroid.domain.model.KeyInfo;
+import com.aztec.pgpforandroid.ui.common.ClipboardHelper;
 import com.aztec.pgpforandroid.ui.common.KeyDropdown;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
 import com.aztec.pgpforandroid.ui.common.OutputCard;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
-import com.aztec.pgpforandroid.ui.common.UiUtils;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 
 import java.util.List;
 
@@ -30,51 +31,29 @@ public class TextFragment extends Fragment {
     private FragmentTextBinding binding;
     private TextViewModel vm;
     private KeyringViewModel keyring;
-    private KeyDropdown recipient;
-    private KeyDropdown signer;
 
+    /** Creates the TextFragment; fragments need a public no-argument constructor. */
+    public TextFragment() {
+    }
+
+    /** {@inheritDoc} */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentTextBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        vm = new ViewModelProvider(this).get(TextViewModel.class);
-        keyring = new ViewModelProvider(requireActivity()).get(KeyringViewModel.class);
+        vm = ViewModels.of(this, TextViewModel.class);
+        keyring = ViewModels.shared(this, KeyringViewModel.class);
+        bindKeyPickers();
 
-        recipient = new KeyDropdown(binding.recipientLayout, null, fp -> vm.recipient = fp);
-        signer = new KeyDropdown(binding.signerLayout, getString(R.string.sign_with_none), fp -> vm.signer = fp);
-
-        keyring.keys().observe(getViewLifecycleOwner(), keys -> {
-            List<KeyInfo> enc = KeyringViewModel.encryptionKeys(keys);
-            recipient.setKeys(enc, vm.recipient);
-            vm.recipient = recipient.selected();
-            binding.recipientLayout.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
-            List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
-            signer.setKeys(sign, vm.signer);
-            vm.signer = signer.selected();
-            binding.signerLayout.setVisibility(sign.isEmpty() ? View.GONE : View.VISIBLE);
-        });
-
-        binding.paste.setOnClickListener(v -> {
-            String clip = UiUtils.clipboardText(requireContext());
-            if (clip == null || clip.isEmpty()) {
-                UiUtils.snackbar(this, getString(R.string.clipboard_empty));
-            } else {
-                binding.input.setText(clip);
-            }
-        });
+        binding.paste.setOnClickListener(v -> paste());
         binding.encrypt.setOnClickListener(v -> encrypt());
         binding.decrypt.setOnClickListener(v -> {
-            String text = input();
-            if (text.trim().isEmpty()) {
-                binding.inputLayout.setError(getString(R.string.text_empty));
-                return;
-            }
-            binding.inputLayout.setError(null);
-            vm.prepareDecrypt(text);
+            if (requireInput()) vm.prepareDecrypt(input());
         });
 
         getChildFragmentManager().setFragmentResultListener(REQ_SIGN, getViewLifecycleOwner(),
@@ -97,42 +76,66 @@ public class TextFragment extends Fragment {
             binding.encrypt.setEnabled(!busy);
             binding.decrypt.setEnabled(!busy);
         });
-        vm.messages().observe(getViewLifecycleOwner(), e -> {
-            String msg = e.consume();
-            if (msg != null) UiUtils.snackbar(this, msg);
-        });
+        Snackbars.observe(this, vm.messages());
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
     }
 
+    /** Connects the recipient and signer dropdowns to the key list and the ViewModel. */
+    private void bindKeyPickers() {
+        KeyDropdown recipient = new KeyDropdown(binding.recipientLayout, null, fp -> vm.recipient = fp);
+        KeyDropdown signer = new KeyDropdown(binding.signerLayout, getString(R.string.sign_with_none),
+                fp -> vm.signer = fp);
+        keyring.keys().observe(getViewLifecycleOwner(), keys -> {
+            List<KeyInfo> enc = KeyringViewModel.encryptionKeys(keys);
+            recipient.setKeys(enc, vm.recipient);
+            vm.recipient = recipient.selected();
+            binding.recipientLayout.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
+            List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
+            signer.setKeys(sign, vm.signer);
+            vm.signer = signer.selected();
+            binding.signerLayout.setVisibility(sign.isEmpty() ? View.GONE : View.VISIBLE);
+        });
+    }
+
+    /** Replaces the input with the clipboard's text. */
+    private void paste() {
+        String clip = ClipboardHelper.read(requireContext());
+        if (clip == null || clip.isEmpty()) Snackbars.show(this, getString(R.string.clipboard_empty));
+        else binding.input.setText(clip);
+    }
+
+    /** Encrypts directly, or first asks for the signer's passphrase. */
     private void encrypt() {
-        String text = input();
-        if (text.isEmpty()) {
-            binding.inputLayout.setError(getString(R.string.text_empty));
-            return;
-        }
-        binding.inputLayout.setError(null);
+        if (!requireInput()) return;
         if (vm.recipient == null) {
             binding.recipientLayout.setError(getString(R.string.choose_recipient));
             return;
         }
         if (vm.signer != null) {
-            PassphraseDialogFragment.show(this, REQ_SIGN, labelOf(vm.signer));
+            PassphraseDialogFragment.show(this, REQ_SIGN, keyring.labelOf(vm.signer));
         } else {
-            vm.encrypt(text, null);
+            vm.encrypt(input(), null);
         }
     }
 
-    private String labelOf(String fingerprint) {
-        List<KeyInfo> keys = keyring.keys().getValue();
-        if (keys != null) for (KeyInfo k : keys) if (k.fingerprint.equals(fingerprint)) return k.label();
-        return fingerprint;
+    /**
+     * @return {@code true} if there is input; otherwise shows an error on the field
+     */
+    private boolean requireInput() {
+        boolean ok = !input().trim().isEmpty();
+        binding.inputLayout.setError(ok ? null : getString(R.string.text_empty));
+        return ok;
     }
 
+    /**
+     * @return the current input text
+     */
     private String input() {
         return binding.input.getText() == null ? "" : binding.input.getText().toString();
     }

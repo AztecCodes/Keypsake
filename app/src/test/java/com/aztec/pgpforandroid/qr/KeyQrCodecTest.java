@@ -6,9 +6,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.aztec.pgpforandroid.crypto.KeyRepository;
-import com.aztec.pgpforandroid.crypto.KeyType;
-import com.aztec.pgpforandroid.crypto.PgpKeys;
+import com.aztec.pgpforandroid.data.keyring.KeyRepository;
+import com.aztec.pgpforandroid.domain.crypto.KeyGenerator;
+import com.aztec.pgpforandroid.domain.model.KeyType;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
 import com.google.zxing.EncodeHintType;
@@ -124,8 +124,8 @@ public class KeyQrCodecTest {
     @Test
     public void realKeysFitAndSurviveQrRendering() throws Exception {
         char[] pass = "x".toCharArray();
-        PGPSecretKeyRing ed = PgpKeys.generate("Alice Example <alice@example.org>", pass, KeyType.ED25519, 0);
-        PGPSecretKeyRing rsa = PgpKeys.generate("Robert Example <robert@example.org>", pass, KeyType.RSA_4096, 0);
+        PGPSecretKeyRing ed = new KeyGenerator().generate("Alice Example <alice@example.org>", pass, KeyType.ED25519, 0);
+        PGPSecretKeyRing rsa = new KeyGenerator().generate("Robert Example <robert@example.org>", pass, KeyType.RSA_4096, 0);
         KeyRepository repo = new KeyRepository(tmp.newFolder());
         String edFp = repo.addKeyPair(ed);
         String rsaFp = repo.addKeyPair(rsa);

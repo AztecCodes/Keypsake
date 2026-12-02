@@ -13,11 +13,11 @@ import android.view.WindowManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.aztec.pgpforandroid.R;
 import com.aztec.pgpforandroid.databinding.FragmentKeyQrBinding;
-import com.aztec.pgpforandroid.ui.common.UiUtils;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
+import com.aztec.pgpforandroid.ui.common.ViewModels;
 import com.aztec.pgpforandroid.ui.keys.KeysFragment;
 
 /**
@@ -35,7 +35,9 @@ public class KeyQrFragment extends Fragment {
     private KeyQrViewModel.Frames frames;
     private float previousBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
 
+    /** Advances to the next frame and reschedules itself. */
     private final Runnable tick = new Runnable() {
+        /** Shows the next frame. */
         @Override
         public void run() {
             if (frames == null || binding == null || vm.paused) return;
@@ -45,36 +47,24 @@ public class KeyQrFragment extends Fragment {
         }
     };
 
+    /** Creates the KeyQrFragment; fragments need a public no-argument constructor. */
+    public KeyQrFragment() {
+    }
+
+    /** {@inheritDoc} */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentKeyQrBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        vm = new ViewModelProvider(this).get(KeyQrViewModel.class);
+        vm = ViewModels.of(this, KeyQrViewModel.class);
         vm.load(requireArguments().getString(KeysFragment.ARG_FINGERPRINT, ""));
-        vm.frames().observe(getViewLifecycleOwner(), f -> {
-            frames = f;
-            binding.progress.setVisibility(View.GONE);
-            binding.name.setText(f.key.label());
-            binding.fingerprint.setText(f.key.formattedFingerprint());
-            int n = f.bitmaps.size();
-            boolean multi = n > 1;
-            binding.hint.setText(multi ? getResources().getQuantityString(R.plurals.qr_hint_multi, n, n) : getString(R.string.qr_hint_single));
-            binding.part.setVisibility(multi ? View.VISIBLE : View.GONE);
-            binding.frameProgress.setVisibility(multi ? View.VISIBLE : View.GONE);
-            binding.pause.setVisibility(multi ? View.VISIBLE : View.GONE);
-            binding.frameProgress.setMax(n);
-            if (vm.current >= n) vm.current = 0;
-            showFrame();
-            restartAnimation();
-        });
-        vm.messages().observe(getViewLifecycleOwner(), e -> {
-            String msg = e.consume();
-            if (msg != null) UiUtils.snackbar(this, msg);
-        });
+        vm.frames().observe(getViewLifecycleOwner(), this::onFrames);
+        Snackbars.observe(this, vm.messages());
         binding.pause.setOnClickListener(v -> {
             vm.paused = !vm.paused;
             binding.pause.setText(vm.paused ? R.string.qr_resume : R.string.qr_pause);
@@ -83,10 +73,31 @@ public class KeyQrFragment extends Fragment {
         binding.pause.setText(vm.paused ? R.string.qr_resume : R.string.qr_pause);
     }
 
+    /**
+     * @param f frames rendered by the ViewModel
+     */
+    private void onFrames(KeyQrViewModel.Frames f) {
+        frames = f;
+        int n = f.bitmaps.size();
+        boolean multi = n > 1;
+        binding.progress.setVisibility(View.GONE);
+        binding.name.setText(f.key.label());
+        binding.fingerprint.setText(f.key.formattedFingerprint());
+        binding.hint.setText(multi ? getResources().getQuantityString(R.plurals.qr_hint_multi, n, n)
+                : getString(R.string.qr_hint_single));
+        binding.part.setVisibility(multi ? View.VISIBLE : View.GONE);
+        binding.frameProgress.setVisibility(multi ? View.VISIBLE : View.GONE);
+        binding.pause.setVisibility(multi ? View.VISIBLE : View.GONE);
+        binding.frameProgress.setMax(n);
+        if (vm.current >= n) vm.current = 0;
+        showFrame();
+        restartAnimation();
+    }
+
+    /** {@inheritDoc} Turns the screen brightness up, which makes codes much easier to scan. */
     @Override
     public void onResume() {
         super.onResume();
-        // Full brightness makes codes much easier to scan from a screen.
         Window w = requireActivity().getWindow();
         WindowManager.LayoutParams lp = w.getAttributes();
         previousBrightness = lp.screenBrightness;
@@ -96,6 +107,7 @@ public class KeyQrFragment extends Fragment {
         restartAnimation();
     }
 
+    /** {@inheritDoc} Restores brightness and stops the animation. */
     @Override
     public void onPause() {
         super.onPause();
@@ -107,6 +119,7 @@ public class KeyQrFragment extends Fragment {
         w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -114,6 +127,7 @@ public class KeyQrFragment extends Fragment {
         binding = null;
     }
 
+    /** (Re)starts the frame animation if there are several frames and it isn't paused. */
     private void restartAnimation() {
         handler.removeCallbacks(tick);
         if (frames != null && frames.bitmaps.size() > 1 && !vm.paused && isResumed()) {
@@ -121,12 +135,12 @@ public class KeyQrFragment extends Fragment {
         }
     }
 
+    /** Displays the current frame with sharp (unfiltered) scaling. */
     private void showFrame() {
         BitmapDrawable d = new BitmapDrawable(getResources(), frames.bitmaps.get(vm.current));
-        d.setFilterBitmap(false); // keep modules sharp when scaled up
+        d.setFilterBitmap(false);
         binding.qr.setImageDrawable(d);
-        int n = frames.bitmaps.size();
-        binding.part.setText(getString(R.string.qr_part, vm.current + 1, n));
+        binding.part.setText(getString(R.string.qr_part, vm.current + 1, frames.bitmaps.size()));
         binding.frameProgress.setProgress(vm.current + 1);
     }
 }

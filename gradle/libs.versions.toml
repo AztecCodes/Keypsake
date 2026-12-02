@@ -9,6 +9,7 @@ constraintlayout = "2.2.2"
 recyclerview = "1.4.0"
 navigation = "2.10.2"
 lifecycle = "2.11.1"
+preference = "1.2.1"
 camerax = "1.7.0"
 zxing = "3.5.4"
 bouncycastle = "1.87"
@@ -32,6 +33,7 @@ androidx-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata"
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+androidx-preference = { module = "androidx.preference:preference", version.ref = "preference" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 bouncycastle-bcpg = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "bouncycastle" }
