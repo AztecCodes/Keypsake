@@ -19,9 +19,10 @@ exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP sof
   from file, clipboard or QR code (armored or binary, public and private keys); export, share,
   back up and delete keys; change the expiration date or passphrase and revoke a key
   (GnuPG-compatible).
-- **Text**: encrypt for a recipient (optionally signed), decrypt received messages, with
-  signature verification.
-- **Files**: encrypt/decrypt files of any size (streamed), binary `.pgp` or armored `.asc`.
+- **Text**: encrypt for one or more recipients (optionally signed), decrypt received messages,
+  with signature verification.
+- **Files**: encrypt/decrypt files of any size (streamed) for one or more recipients, binary
+  `.pgp` or armored `.asc`.
 - **Sign**: cleartext signatures for text, detached signatures (`.asc`) for files; verification
   of cleartext, inline-signed and detached signatures.
 - **Works with other apps**:
@@ -63,6 +64,11 @@ accepts plain armored keys from other apps. Frame format:
 - Private keys are stored in app-private storage, encrypted with the passphrase
   (AES-256, iterated+salted SHA-256 S2K), and are excluded from cloud backups.
 - Passphrases are never logged or stored and are wiped from memory after use.
+- Copied decrypted text is hidden in clipboard previews and removed from the clipboard after
+  1 minute (configurable in Settings: 30 s, 1 min, 5 min or never). The timer runs in the app
+  process, so if Android kills the app earlier the text stays until Android clears it (after one
+  hour on Android 13+). When the app is in the background Android doesn't let it check what's
+  in the clipboard, so it then clears the clipboard even if something else was copied meanwhile.
 - Decrypted files are first written to a private temp file and only saved to the chosen
   location after the integrity check passed.
 
@@ -98,7 +104,8 @@ app/src/main/java/com/aztec/pgpforandroid/
 │   └── crypto/  PgpService (facade) → MessageEncryptor, MessageDecryptor,
 │                SignatureCreator, SignatureVerifier, KeyGenerator, KeyAnalyzer
 ├── data/        KeyRepository (keyring files), DocumentRepository (Storage Access
-│                Framework), SettingsRepository (language, theme)
+│                Framework), SettingsRepository (language, theme, clipboard),
+│                ClipboardRepository (copy with auto-clear)
 ├── qr/          QR transport codec (Base45, multi-frame)
 └── ui/          Fragments (views) + ViewModels (state, background work)
     └── common/  shared UI building blocks, ViewModels factory, UiText/ErrorTexts

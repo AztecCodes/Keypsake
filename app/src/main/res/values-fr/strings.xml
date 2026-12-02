@@ -17,6 +17,12 @@
     <string name="import_action">Importer</string>
     <string name="delete">Supprimer</string>
     <string name="copied">Copié dans le presse-papiers</string>
+    <string name="copied_clears_in">Copié. Le presse-papiers sera vidé dans %1$s.</string>
+    <plurals name="seconds">
+        <item quantity="one">%d seconde</item>
+        <item quantity="many">%d secondes</item>
+        <item quantity="other">%d secondes</item>
+    </plurals>
     <string name="clipboard_empty">Le presse-papiers est vide</string>
     <string name="result">Résultat</string>
     <string name="text_empty">Saisissez d\'abord un texte</string>
@@ -110,7 +116,9 @@
     <string name="scan_permission_needed">L\'accès à l\'appareil photo est nécessaire pour scanner les codes QR</string>
     <string name="scan_grant">Autoriser</string>
     <string name="scan_no_camera">Cet appareil n\'a pas d\'appareil photo utilisable</string>
-    <string name="text_recipient">Destinataire</string>
+    <string name="text_recipient">Destinataires</string>
+    <string name="add_recipient">Ajouter un destinataire</string>
+    <string name="remove_recipient">Retirer %1$s</string>
     <string name="text_sign_with">Signer avec</string>
     <string name="text_sign_with_helper">La signature chiffre aussi le message pour votre propre clé, afin que vous puissiez le relire plus tard.</string>
     <string name="text_input">Message</string>
@@ -150,6 +158,12 @@
     <string name="settings_theme_system">Paramètre du système</string>
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_clipboard_clear">Effacer le texte déchiffré du presse-papiers</string>
+    <string name="clear_30s">30 secondes</string>
+    <string name="clear_1min">1 minute</string>
+    <string name="clear_5min">5 minutes</string>
+    <string name="clear_never">Jamais</string>
     <string name="settings_about">À propos</string>
     <string name="settings_version">Version</string>
     <string name="settings_licenses">Licences open source</string>

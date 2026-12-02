@@ -17,6 +17,12 @@
     <string name="import_action">Importar</string>
     <string name="delete">Eliminar</string>
     <string name="copied">Copiado al portapapeles</string>
+    <string name="copied_clears_in">Copiado. El portapapeles se vaciará en %1$s.</string>
+    <plurals name="seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
     <string name="clipboard_empty">El portapapeles está vacío</string>
     <string name="result">Resultado</string>
     <string name="text_empty">Primero escribe un texto</string>
@@ -110,7 +116,9 @@
     <string name="scan_permission_needed">Se necesita permiso de cámara para escanear códigos QR</string>
     <string name="scan_grant">Conceder permiso</string>
     <string name="scan_no_camera">Este dispositivo no tiene una cámara utilizable</string>
-    <string name="text_recipient">Destinatario</string>
+    <string name="text_recipient">Destinatarios</string>
+    <string name="add_recipient">Añadir destinatario</string>
+    <string name="remove_recipient">Quitar %1$s</string>
     <string name="text_sign_with">Firmar con</string>
     <string name="text_sign_with_helper">Al firmar, el mensaje también se cifra para tu propia clave, de modo que podrás leerlo más tarde.</string>
     <string name="text_input">Mensaje</string>
@@ -150,6 +158,12 @@
     <string name="settings_theme_system">Predeterminado del sistema</string>
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_privacy">Privacidad</string>
+    <string name="settings_clipboard_clear">Borrar el texto descifrado del portapapeles</string>
+    <string name="clear_30s">30 segundos</string>
+    <string name="clear_1min">1 minuto</string>
+    <string name="clear_5min">5 minutos</string>
+    <string name="clear_never">Nunca</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_version">Versión</string>
     <string name="settings_licenses">Licencias de código abierto</string>

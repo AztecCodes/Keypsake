@@ -6,18 +6,11 @@
 
     <LinearLayout style="@style/ScreenColumn">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/recipient_layout"
-            style="@style/Widget.PGP4Android.Dropdown"
+        <include
+            android:id="@+id/recipients"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/text_recipient">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
+            layout="@layout/view_recipients" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/signer_layout"

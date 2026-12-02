@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * User settings: app language and theme.
+ * User settings: app language, theme and clipboard auto-clear.
  *
  * <p>The language uses AndroidX per-app locales: on Android 13+ it is the same setting as
  * "Settings › Apps › PGP4Android › Language"; on older versions AppCompat stores it itself
@@ -22,6 +22,10 @@ public final class SettingsRepository {
 
     /** Preference key of the theme setting. */
     public static final String KEY_THEME = "theme";
+    /** Preference key of the clipboard auto-clear delay in seconds (stored as a string). */
+    public static final String KEY_CLIPBOARD_CLEAR = "clipboard_clear";
+    /** Default clipboard auto-clear delay in seconds. */
+    public static final int DEFAULT_CLIPBOARD_CLEAR_SECONDS = 60;
     /** Preference key of the language setting (not persisted in SharedPreferences). */
     public static final String KEY_LANGUAGE = "language";
 
@@ -121,5 +125,29 @@ public final class SettingsRepository {
     /** Applies the stored theme; called once at app start. */
     public void applyTheme() {
         AppCompatDelegate.setDefaultNightMode(getTheme().nightMode);
+    }
+
+    /**
+     * Returns after how many seconds copied decrypted text is removed from the clipboard.
+     *
+     * @return the delay in seconds, 0 for never
+     */
+    public int getClipboardClearSeconds() {
+        try {
+            int s = Integer.parseInt(prefs.getString(KEY_CLIPBOARD_CLEAR,
+                    String.valueOf(DEFAULT_CLIPBOARD_CLEAR_SECONDS)));
+            return Math.max(0, s);
+        } catch (NumberFormatException e) {
+            return DEFAULT_CLIPBOARD_CLEAR_SECONDS;
+        }
+    }
+
+    /**
+     * Stores the clipboard auto-clear delay.
+     *
+     * @param seconds delay in seconds, 0 for never
+     */
+    public void setClipboardClearSeconds(int seconds) {
+        prefs.edit().putString(KEY_CLIPBOARD_CLEAR, String.valueOf(Math.max(0, seconds))).apply();
     }
 }

@@ -19,6 +19,7 @@ import com.aztec.pgpforandroid.ui.common.FileCardBinder;
 import com.aztec.pgpforandroid.ui.common.KeyDropdown;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
+import com.aztec.pgpforandroid.ui.common.RecipientPicker;
 import com.aztec.pgpforandroid.ui.common.SignatureStatusBinder;
 import com.aztec.pgpforandroid.ui.common.Snackbars;
 import com.aztec.pgpforandroid.ui.common.ViewModels;
@@ -27,7 +28,7 @@ import com.aztec.pgpforandroid.ui.incoming.IncomingScreens;
 
 import java.util.List;
 
-/** Encrypt files for a recipient and decrypt received files. */
+/** Encrypt files for one or more recipients and decrypt received files. */
 public class FileFragment extends Fragment {
 
     private static final String REQ_SIGN = "file_sign";
@@ -133,16 +134,16 @@ public class FileFragment extends Fragment {
         Snackbars.observe(this, vm.messages());
     }
 
-    /** Connects the recipient and signer dropdowns to the key list and the ViewModel. */
+    /** Connects the recipient and signer pickers to the key list and the ViewModel. */
     private void bindKeyPickers() {
-        KeyDropdown recipient = new KeyDropdown(binding.recipientLayout, null, fp -> vm.recipient = fp);
+        RecipientPicker recipients = new RecipientPicker(binding.recipients, fps -> vm.recipients = fps);
         KeyDropdown signer = new KeyDropdown(binding.signerLayout, getString(R.string.sign_with_none),
                 fp -> vm.signer = fp);
         keyring.keys().observe(getViewLifecycleOwner(), keys -> {
             List<KeyInfo> enc = KeyringViewModel.encryptionKeys(keys);
-            recipient.setKeys(enc, vm.recipient);
-            vm.recipient = recipient.selected();
-            binding.recipientLayout.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
+            recipients.setKeys(enc, vm.recipients);
+            vm.recipients = recipients.selected();
+            recipients.setHelperText(enc.isEmpty() ? getString(R.string.no_encryption_keys) : null);
             List<KeyInfo> sign = KeyringViewModel.signingKeys(keys);
             signer.setKeys(sign, vm.signer);
             vm.signer = signer.selected();
@@ -153,8 +154,8 @@ public class FileFragment extends Fragment {
     /** Validates and starts encryption (asking for the signer's passphrase first if needed). */
     private void encrypt() {
         if (!requireFile()) return;
-        if (vm.recipient == null) {
-            binding.recipientLayout.setError(getString(R.string.choose_recipient));
+        if (vm.recipients == null || vm.recipients.isEmpty()) {
+            binding.recipients.recipientLayout.setError(getString(R.string.choose_recipient));
             return;
         }
         if (vm.signer != null) {

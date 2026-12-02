@@ -1,19 +1,16 @@
 package com.aztec.pgpforandroid.ui.common;
 
-import android.content.ClipData;
-import android.content.ClipDescription;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Build;
-import android.os.PersistableBundle;
 
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import com.aztec.pgpforandroid.PgpApp;
 import com.aztec.pgpforandroid.R;
+import com.aztec.pgpforandroid.data.clipboard.ClipboardRepository;
 
-/** Copying to and reading from the clipboard. */
+/** Copying to and reading from the clipboard, with user feedback. */
 public final class ClipboardHelper {
 
     /** Not instantiable. */
@@ -21,27 +18,22 @@ public final class ClipboardHelper {
     }
 
     /**
-     * Copies text. Sensitive content (decrypted text) is flagged so the system hides it in the
-     * clipboard preview.
+     * Copies text. Sensitive content (decrypted text) is hidden in clipboard previews and
+     * cleared after the delay chosen in the settings; a snackbar says when.
      *
      * @param fragment  calling fragment (for context and confirmation snackbar)
      * @param label     clip label
      * @param text      text to copy
-     * @param sensitive hide in clipboard previews
+     * @param sensitive hide in clipboard previews and clear automatically
      */
     public static void copy(Fragment fragment, String label, String text, boolean sensitive) {
-        ClipboardManager cm = ContextCompat.getSystemService(fragment.requireContext(), ClipboardManager.class);
-        if (cm == null) return;
-        ClipData clip = ClipData.newPlainText(label, text);
-        if (sensitive) {
-            PersistableBundle extras = new PersistableBundle();
-            extras.putBoolean(Build.VERSION.SDK_INT >= 33
-                    ? ClipDescription.EXTRA_IS_SENSITIVE : "android.content.extra.IS_SENSITIVE", true);
-            clip.getDescription().setExtras(extras);
+        int seconds = repository(fragment.requireContext()).copy(label, text, sensitive);
+        if (seconds > 0) {
+            Snackbars.show(fragment, fragment.getString(R.string.copied_clears_in, duration(fragment, seconds)));
+        } else if (Build.VERSION.SDK_INT < 33) {
+            // Android 13+ shows its own confirmation.
+            Snackbars.show(fragment, fragment.getString(R.string.copied));
         }
-        cm.setPrimaryClip(clip);
-        // Android 13+ shows its own confirmation.
-        if (Build.VERSION.SDK_INT < 33) Snackbars.show(fragment, fragment.getString(R.string.copied));
     }
 
     /**
@@ -52,11 +44,28 @@ public final class ClipboardHelper {
      */
     @Nullable
     public static String read(Context context) {
-        ClipboardManager cm = ContextCompat.getSystemService(context, ClipboardManager.class);
-        if (cm == null || !cm.hasPrimaryClip()) return null;
-        ClipData clip = cm.getPrimaryClip();
-        if (clip == null || clip.getItemCount() == 0) return null;
-        CharSequence text = clip.getItemAt(0).coerceToText(context);
-        return text == null ? null : text.toString();
+        return repository(context).read();
+    }
+
+    /**
+     * @param context any context
+     * @return the app's clipboard repository
+     */
+    private static ClipboardRepository repository(Context context) {
+        return PgpApp.container(context).clipboard;
+    }
+
+    /**
+     * @param fragment for resources
+     * @param seconds  a delay offered in the settings
+     * @return its name, e.g. "1 minute"
+     */
+    private static String duration(Fragment fragment, int seconds) {
+        String[] values = fragment.getResources().getStringArray(R.array.clipboard_clear_values);
+        String[] names = fragment.getResources().getStringArray(R.array.clipboard_clear_entries);
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(String.valueOf(seconds))) return names[i];
+        }
+        return fragment.getResources().getQuantityString(R.plurals.seconds, seconds, seconds);
     }
 }

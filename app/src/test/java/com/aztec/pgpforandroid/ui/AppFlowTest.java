@@ -30,7 +30,8 @@ import com.aztec.pgpforandroid.di.AppContainer;
 import com.aztec.pgpforandroid.domain.crypto.KeyGenerator;
 import com.aztec.pgpforandroid.domain.model.KeyType;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -56,8 +57,8 @@ public class AppFlowTest {
     }
 
     private static String recipientText(MainActivity a) {
-        TextInputLayout layout = a.findViewById(R.id.recipient_layout);
-        return layout.getEditText() == null ? "" : layout.getEditText().getText().toString();
+        ChipGroup chips = a.findViewById(R.id.recipient_chips);
+        return chips.getChildCount() == 0 ? "" : ((Chip) chips.getChildAt(0)).getText().toString();
     }
 
     @Test
