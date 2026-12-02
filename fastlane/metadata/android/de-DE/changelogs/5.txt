@@ -1,0 +1,5 @@
+• Schlüssel per Fingerabdruck entsperren statt die Passphrase einzutippen (optional, pro Schlüssel)
+• Text und Dateien für mehrere Empfänger gleichzeitig verschlüsseln
+• Kopierter entschlüsselter Text wird nach 1 Minute aus der Zwischenablage entfernt (einstellbar)
+• Ablaufdatum und Passphrase ändern, Schlüssel widerrufen
+• Schlüssel, Nachrichten und Dateien aus anderen Apps teilen und öffnen

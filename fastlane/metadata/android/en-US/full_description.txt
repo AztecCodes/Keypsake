@@ -1,0 +1,28 @@
+PGP4Android encrypts, decrypts, signs and verifies messages and files with OpenPGP, the standard behind GnuPG, Thunderbird and many other tools. Everything happens on your phone: the app has no internet permission.
+
+KEYS
+• Create modern Ed25519 keys (the GnuPG default) or RSA keys with 2048, 3072 or 4096 bits
+• Import keys from files, the clipboard or a QR code; export, share and back up keys
+• Change a key's expiration date or passphrase, or revoke it
+• Optional fingerprint unlock instead of typing the passphrase
+
+MESSAGES AND FILES
+• Encrypt text and files of any size for one or more recipients, optionally signed
+• Decrypt received messages and files and check their signatures
+• Create cleartext and detached signatures and verify signatures
+
+WORKS WITH OTHER APPS
+• Share text or files to the app: it recognizes keys, encrypted messages, signatures and signed text
+• Open .pgp, .gpg, .asc and .sig files directly
+• Select text in another app to encrypt or decrypt it; in editable fields the result replaces the selection
+
+SHARE KEYS BY QR CODE
+Show your public key as a QR code. Large keys such as RSA-4096 are shown as a short animated sequence that the built-in scanner collects automatically.
+
+PRIVACY AND SECURITY
+• No network access, no ads, no tracking
+• Private keys are stored encrypted with your passphrase and excluded from backups
+• AES-256 encryption with integrity protection; messages without integrity protection are rejected
+• Decrypted text you copy is removed from the clipboard after one minute (adjustable)
+
+Available in English, German, French, Italian and Spanish, with light and dark theme.

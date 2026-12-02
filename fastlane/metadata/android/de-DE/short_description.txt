@@ -1,0 +1,1 @@
+Nachrichten und Dateien mit OpenPGP verschlüsseln und signieren. Ganz offline.

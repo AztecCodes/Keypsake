@@ -1,0 +1,28 @@
+PGP4Android verschlüsselt, entschlüsselt, signiert und prüft Nachrichten und Dateien mit OpenPGP, dem Standard hinter GnuPG, Thunderbird und vielen anderen Programmen. Alles passiert auf deinem Handy: Die App hat keine Internet-Berechtigung.
+
+SCHLÜSSEL
+• Moderne Ed25519-Schlüssel (Standard bei GnuPG) oder RSA-Schlüssel mit 2048, 3072 oder 4096 Bit erstellen
+• Schlüssel aus Dateien, der Zwischenablage oder per QR-Code importieren; Schlüssel exportieren, teilen und sichern
+• Ablaufdatum oder Passphrase eines Schlüssels ändern oder ihn widerrufen
+• Optional per Fingerabdruck entsperren statt die Passphrase einzutippen
+
+NACHRICHTEN UND DATEIEN
+• Text und Dateien beliebiger Größe für einen oder mehrere Empfänger verschlüsseln, optional signiert
+• Empfangene Nachrichten und Dateien entschlüsseln und ihre Signaturen prüfen
+• Klartext- und abgetrennte Signaturen erstellen und Signaturen prüfen
+
+ZUSAMMENARBEIT MIT ANDEREN APPS
+• Text oder Dateien an die App teilen: Sie erkennt Schlüssel, verschlüsselte Nachrichten, Signaturen und signierten Text
+• .pgp-, .gpg-, .asc- und .sig-Dateien direkt öffnen
+• Text in einer anderen App markieren und ver- oder entschlüsseln; in Eingabefeldern ersetzt das Ergebnis die Auswahl
+
+SCHLÜSSEL PER QR-CODE TEILEN
+Zeige deinen öffentlichen Schlüssel als QR-Code. Große Schlüssel wie RSA-4096 erscheinen als kurze animierte Folge, die der eingebaute Scanner automatisch zusammensetzt.
+
+DATENSCHUTZ UND SICHERHEIT
+• Kein Netzwerkzugriff, keine Werbung, kein Tracking
+• Private Schlüssel werden mit deiner Passphrase verschlüsselt gespeichert und sind von Backups ausgeschlossen
+• AES-256-Verschlüsselung mit Integritätsschutz; Nachrichten ohne Integritätsschutz werden abgelehnt
+• Kopierter entschlüsselter Text wird nach einer Minute aus der Zwischenablage entfernt (einstellbar)
+
+Verfügbar auf Deutsch, Englisch, Französisch, Italienisch und Spanisch, mit hellem und dunklem Design.

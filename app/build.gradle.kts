@@ -1,6 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+/*
+ * Release signing. The key never goes into the repository: it is read from keystore.properties
+ * (local builds, git-ignored) or from environment variables (CI). Without either, release
+ * builds are unsigned, as F-Droid expects (it signs with its own key).
+ */
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingValue(property: String, env: String): String? =
+    keystoreProperties.getProperty(property) ?: System.getenv(env)?.takeIf { it.isNotEmpty() }
+
+val releaseStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
 
 android {
     namespace = "com.aztec.pgpforandroid"
@@ -16,8 +33,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "SIGNING_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SIGNING_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -49,6 +78,13 @@ android {
                 "META-INF/{AL2.0,LGPL2.1,LICENSE*,NOTICE*}"
             )
         }
+    }
+
+    dependenciesInfo {
+        // The dependency block is an encrypted blob only Google can read; F-Droid rejects APKs
+        // that contain it. App bundles (Google Play) keep it.
+        includeInApk = false
+        includeInBundle = true
     }
 
     testOptions {
