@@ -216,4 +216,14 @@
     <string name="key_revoked">Chiave revocata. Condividi la tua chiave pubblica per informare i tuoi contatti.</string>
     <string name="error_key_edit_failed">Modifica della chiave non riuscita</string>
     <string name="replace_text">Sostituisci testo</string>
+    <string name="detail_biometric">Sblocca con impronta</string>
+    <string name="biometric_prompt_title">Sblocca chiave</string>
+    <string name="biometric_use_passphrase">Usa passphrase</string>
+    <string name="biometric_enable_title">Attiva lo sblocco con impronta</string>
+    <string name="biometric_enabled">Sblocco con impronta attivato</string>
+    <string name="biometric_disabled">Sblocco con impronta disattivato</string>
+    <string name="biometric_enable_failed">Impossibile attivare lo sblocco con impronta</string>
+    <string name="biometric_failed">Lo sblocco con impronta non ha funzionato. Inserisci la passphrase.</string>
+    <string name="biometric_invalidated">Le impronte su questo dispositivo sono cambiate, quindi lo sblocco con impronta è stato disattivato per tutte le chiavi. Inserisci la passphrase.</string>
+    <string name="passphrase_changed_biometric_off">Passphrase modificata. Riattiva lo sblocco con impronta per usarlo.</string>
 </resources>

@@ -216,4 +216,14 @@
     <string name="key_revoked">Clé révoquée. Partagez votre clé publique pour en informer vos contacts.</string>
     <string name="error_key_edit_failed">La modification de la clé a échoué</string>
     <string name="replace_text">Remplacer le texte</string>
+    <string name="detail_biometric">Déverrouiller par empreinte</string>
+    <string name="biometric_prompt_title">Déverrouiller la clé</string>
+    <string name="biometric_use_passphrase">Utiliser la phrase secrète</string>
+    <string name="biometric_enable_title">Activer le déverrouillage par empreinte</string>
+    <string name="biometric_enabled">Déverrouillage par empreinte activé</string>
+    <string name="biometric_disabled">Déverrouillage par empreinte désactivé</string>
+    <string name="biometric_enable_failed">Impossible d\'activer le déverrouillage par empreinte</string>
+    <string name="biometric_failed">Le déverrouillage par empreinte a échoué. Saisissez la phrase secrète.</string>
+    <string name="biometric_invalidated">Les empreintes de cet appareil ont changé, le déverrouillage par empreinte a donc été désactivé pour toutes les clés. Saisissez la phrase secrète.</string>
+    <string name="passphrase_changed_biometric_off">Phrase secrète modifiée. Réactivez le déverrouillage par empreinte pour l\'utiliser.</string>
 </resources>

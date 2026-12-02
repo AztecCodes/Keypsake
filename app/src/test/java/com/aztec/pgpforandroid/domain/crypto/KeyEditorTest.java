@@ -41,6 +41,18 @@ public class KeyEditorTest {
     }
 
     @Test
+    public void verifyPassphrase() throws Exception {
+        PGPSecretKeyRing ring = new KeyGenerator().generate("V <v@x.org>", PASS, KeyType.ED25519, 0);
+        editor.verifyPassphrase(ring, PASS);
+        try {
+            editor.verifyPassphrase(ring, "wrong".toCharArray());
+            fail();
+        } catch (PgpUserException e) {
+            assertEquals(PgpError.WRONG_PASSPHRASE, e.getError());
+        }
+    }
+
+    @Test
     public void changePassphrase() throws Exception {
         PGPSecretKeyRing ring = new KeyGenerator().generate("A <a@x.org>", PASS, KeyType.ED25519, 0);
         try {

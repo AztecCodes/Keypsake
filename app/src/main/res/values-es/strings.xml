@@ -216,4 +216,14 @@
     <string name="key_revoked">Clave revocada. Comparte tu clave pública para que tus contactos se enteren.</string>
     <string name="error_key_edit_failed">No se pudo modificar la clave</string>
     <string name="replace_text">Reemplazar texto</string>
+    <string name="detail_biometric">Desbloquear con huella</string>
+    <string name="biometric_prompt_title">Desbloquear clave</string>
+    <string name="biometric_use_passphrase">Usar frase de contraseña</string>
+    <string name="biometric_enable_title">Activar desbloqueo con huella</string>
+    <string name="biometric_enabled">Desbloqueo con huella activado</string>
+    <string name="biometric_disabled">Desbloqueo con huella desactivado</string>
+    <string name="biometric_enable_failed">No se pudo activar el desbloqueo con huella</string>
+    <string name="biometric_failed">El desbloqueo con huella no funcionó. Introduce la frase de contraseña.</string>
+    <string name="biometric_invalidated">Las huellas de este dispositivo han cambiado, por lo que se desactivó el desbloqueo con huella para todas las claves. Introduce la frase de contraseña.</string>
+    <string name="passphrase_changed_biometric_off">Frase de contraseña cambiada. Vuelve a activar el desbloqueo con huella para usarlo.</string>
 </resources>

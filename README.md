@@ -18,7 +18,7 @@ exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP sof
 - **Keys**: generate **Ed25519/Cv25519** keys (the GnuPG default) or RSA 2048/3072/4096; import
   from file, clipboard or QR code (armored or binary, public and private keys); export, share,
   back up and delete keys; change the expiration date or passphrase and revoke a key
-  (GnuPG-compatible).
+  (GnuPG-compatible); optionally unlock a key with the fingerprint instead of the passphrase.
 - **Text**: encrypt for one or more recipients (optionally signed), decrypt received messages,
   with signature verification.
 - **Files**: encrypt/decrypt files of any size (streamed) for one or more recipients, binary
@@ -64,6 +64,13 @@ accepts plain armored keys from other apps. Frame format:
 - Private keys are stored in app-private storage, encrypted with the passphrase
   (AES-256, iterated+salted SHA-256 S2K), and are excluded from cloud backups.
 - Passphrases are never logged or stored and are wiped from memory after use.
+- Fingerprint unlock (optional, per key): the passphrase is checked, then stored encrypted
+  (AES-256-GCM) with an Android Keystore key that is kept in secure hardware where available,
+  can only be used right after a strong biometric check (fingerprint or class 3 face unlock)
+  and becomes unusable when biometrics are added to the device; fingerprint unlock is then
+  turned off and the passphrase must be typed again. Changing the passphrase or deleting the
+  key removes the stored copy. Anyone whose fingerprint is enrolled on the phone can use the
+  key, so only turn it on for devices only you can unlock.
 - Copied decrypted text is hidden in clipboard previews and removed from the clipboard after
   1 minute (configurable in Settings: 30 s, 1 min, 5 min or never). The timer runs in the app
   process, so if Android kills the app earlier the text stays until Android clears it (after one
@@ -105,7 +112,8 @@ app/src/main/java/com/aztec/pgpforandroid/
 │                SignatureCreator, SignatureVerifier, KeyGenerator, KeyAnalyzer
 ├── data/        KeyRepository (keyring files), DocumentRepository (Storage Access
 │                Framework), SettingsRepository (language, theme, clipboard),
-│                ClipboardRepository (copy with auto-clear)
+│                ClipboardRepository (copy with auto-clear), PassphraseVault
+│                (passphrases for fingerprint unlock, Keystore protected)
 ├── qr/          QR transport codec (Base45, multi-frame)
 └── ui/          Fragments (views) + ViewModels (state, background work)
     └── common/  shared UI building blocks, ViewModels factory, UiText/ErrorTexts

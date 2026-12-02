@@ -212,4 +212,14 @@
     <string name="key_revoked">Schlüssel widerrufen. Teile deinen öffentlichen Schlüssel, damit deine Kontakte davon erfahren.</string>
     <string name="error_key_edit_failed">Der Schlüssel konnte nicht geändert werden</string>
     <string name="replace_text">Text ersetzen</string>
+    <string name="detail_biometric">Mit Fingerabdruck entsperren</string>
+    <string name="biometric_prompt_title">Schlüssel entsperren</string>
+    <string name="biometric_use_passphrase">Passphrase verwenden</string>
+    <string name="biometric_enable_title">Entsperren per Fingerabdruck einschalten</string>
+    <string name="biometric_enabled">Entsperren per Fingerabdruck eingeschaltet</string>
+    <string name="biometric_disabled">Entsperren per Fingerabdruck ausgeschaltet</string>
+    <string name="biometric_enable_failed">Entsperren per Fingerabdruck konnte nicht eingeschaltet werden</string>
+    <string name="biometric_failed">Entsperren per Fingerabdruck hat nicht funktioniert. Gib die Passphrase ein.</string>
+    <string name="biometric_invalidated">Die Fingerabdrücke auf diesem Gerät haben sich geändert, daher wurde das Entsperren per Fingerabdruck für alle Schlüssel ausgeschaltet. Gib die Passphrase ein.</string>
+    <string name="passphrase_changed_biometric_off">Passphrase geändert. Schalte das Entsperren per Fingerabdruck erneut ein, um es zu verwenden.</string>
 </resources>
