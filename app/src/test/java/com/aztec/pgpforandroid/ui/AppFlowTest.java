@@ -200,4 +200,49 @@ public class AppFlowTest {
             });
         }
     }
+
+    @Test
+    public void changeExpirationAndRevokeThroughTheDialogs() throws Exception {
+        String fp = app().keys.addKeyPair(new KeyGenerator().generate("Eve <eve@example.org>", PASS, KeyType.ED25519, 0));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                android.os.Bundle args = new android.os.Bundle();
+                args.putString("fingerprint", fp);
+                nav(a).navigate(R.id.action_keys_to_details, args);
+                waitFor(() -> ((TextView) a.findViewById(R.id.expires)).getText().length() > 0, "details");
+                assertEquals(a.getString(R.string.detail_never), ((TextView) a.findViewById(R.id.expires)).getText().toString());
+
+                // Change expiration: pick "1 year", enter passphrase.
+                a.findViewById(R.id.change_expiration).performClick();
+                idle();
+                AlertDialog choice = (AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+                choice.getListView().performItemClick(null, 0, 0);
+                idle();
+                enterPassphrase(a, "details_expiration");
+                waitFor(() -> !a.getString(R.string.detail_never)
+                        .equals(((TextView) a.findViewById(R.id.expires)).getText().toString()), "new expiration");
+
+                // Revoke.
+                a.findViewById(R.id.revoke).performClick();
+                idle();
+                ((AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog())
+                        .getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+                idle();
+                enterPassphrase(a, "details_revoke");
+                waitFor(() -> a.findViewById(R.id.status).getVisibility() == View.VISIBLE, "revoked badge");
+                assertEquals(a.getString(R.string.badge_revoked), ((TextView) a.findViewById(R.id.status)).getText().toString());
+                assertEquals(View.GONE, a.findViewById(R.id.revoke).getVisibility());
+            });
+        }
+        assertTrue(app().keys.info(fp).revoked);
+    }
+
+    private static void enterPassphrase(MainActivity a, String tag) {
+        Fragment f = currentFragment(a);
+        waitFor(() -> f.getChildFragmentManager().findFragmentByTag(tag) != null, "passphrase dialog " + tag);
+        idle();
+        Dialog dialog = ((DialogFragment) f.getChildFragmentManager().findFragmentByTag(tag)).getDialog();
+        ((EditText) dialog.findViewById(R.id.passphrase)).setText(new String(PASS));
+        ((AlertDialog) dialog).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+    }
 }

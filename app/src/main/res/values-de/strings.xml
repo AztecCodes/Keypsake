@@ -182,4 +182,21 @@
     <string name="qr_error_damaged">Beschädigter Schlüssel-QR-Code, bitte erneut scannen</string>
     <string name="qr_error_checksum">Prüfsumme stimmt nicht, bitte erneut scannen</string>
     <string name="qr_error_version">Dieser QR-Code stammt von einer neueren App-Version</string>
+    <string name="detail_change_expiration">Ablaufdatum ändern</string>
+    <string name="detail_change_passphrase">Passphrase ändern</string>
+    <string name="detail_revoke">Schlüssel widerrufen</string>
+    <string name="expiration_dialog_title">Gültig ab heute für</string>
+    <string name="expiration_changed">Ablaufdatum geändert. Teile deinen öffentlichen Schlüssel erneut, damit deine Kontakte die Änderung erhalten.</string>
+    <string name="passphrase_current">Aktuelle Passphrase</string>
+    <string name="passphrase_new">Neue Passphrase</string>
+    <string name="passphrase_changed">Passphrase geändert</string>
+    <string name="revoke_title">Diesen Schlüssel widerrufen?</string>
+    <string name="revoke_message">Ein widerrufener Schlüssel sollte von niemandem mehr verwendet werden. Teile danach deinen öffentlichen Schlüssel erneut, damit deine Kontakte davon erfahren. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="revoke_reason_compromised">Der private Schlüssel wurde verloren oder gestohlen</string>
+    <string name="revoke_reason_superseded">Ich habe ihn durch einen neuen Schlüssel ersetzt</string>
+    <string name="revoke_reason_retired">Ich verwende ihn nicht mehr</string>
+    <string name="revoke_action">Widerrufen</string>
+    <string name="key_revoked">Schlüssel widerrufen. Teile deinen öffentlichen Schlüssel, damit deine Kontakte davon erfahren.</string>
+    <string name="error_key_edit_failed">Der Schlüssel konnte nicht geändert werden</string>
+    <string name="replace_text">Text ersetzen</string>
 </resources>

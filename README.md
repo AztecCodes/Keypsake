@@ -1,5 +1,7 @@
 # PGP for Android
 
+[![Android CI](https://github.com/AztecCodes/PGP_for_Android/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/PGP_for_Android/actions/workflows/android.yml)
+
 An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign and verify, and
 exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP software.
 
@@ -15,12 +17,20 @@ exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP sof
 
 - **Keys**: generate **Ed25519/Cv25519** keys (the GnuPG default) or RSA 2048/3072/4096; import
   from file, clipboard or QR code (armored or binary, public and private keys); export, share,
-  back up and delete keys.
+  back up and delete keys; change the expiration date or passphrase and revoke a key
+  (GnuPG-compatible).
 - **Text**: encrypt for a recipient (optionally signed), decrypt received messages, with
   signature verification.
 - **Files**: encrypt/decrypt files of any size (streamed), binary `.pgp` or armored `.asc`.
 - **Sign**: cleartext signatures for text, detached signatures (`.asc`) for files; verification
   of cleartext, inline-signed and detached signatures.
+- **Works with other apps**:
+  - *Share* text or any file to the app: it detects whether it is a key (imported), an
+    encrypted message or file (decrypted), signed text or a signature (verified), or something
+    to encrypt.
+  - *Open with* for `.pgp`, `.gpg`, `.asc` and `.sig` files.
+  - Select text in any app → *PGP4Android* in the selection menu; in editable fields the
+    encrypted/decrypted result can replace the selection.
 - **QR codes**: share a public key by showing a QR code; large keys are shown as an animated
   sequence that the built-in scanner collects (see below).
 - **Languages**: English, Deutsch, Français, Italiano, Español, switchable in Settings (on
@@ -66,6 +76,9 @@ Requirements: JDK 17+ and the Android SDK (platform 37).
 ./gradlew testDebugUnitTest    # unit + Robolectric UI tests
 ./gradlew lintDebug
 ```
+
+Every push to `master` and every pull request is built and tested by GitHub Actions
+(`.github/workflows/android.yml`).
 
 The tests include interoperability checks against GnuPG (`GpgInteropTest`); they are skipped
 automatically if `gpg` is not installed.

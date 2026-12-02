@@ -23,7 +23,6 @@ import org.bouncycastle.openpgp.PGPSecretKeyRing;
 import org.bouncycastle.openpgp.PGPSignature;
 import org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator;
 import org.bouncycastle.openpgp.operator.PBESecretKeyEncryptor;
-import org.bouncycastle.openpgp.operator.bc.BcPBESecretKeyEncryptorBuilder;
 import org.bouncycastle.openpgp.operator.bc.BcPGPContentSignerBuilder;
 import org.bouncycastle.openpgp.operator.bc.BcPGPDigestCalculatorProvider;
 import org.bouncycastle.openpgp.operator.bc.BcPGPKeyPair;
@@ -47,9 +46,6 @@ public final class KeyGenerator {
     private static final int[] PREFERRED_COMPRESSION = {
             CompressionAlgorithmTags.ZLIB, CompressionAlgorithmTags.BZIP2,
             CompressionAlgorithmTags.ZIP, CompressionAlgorithmTags.UNCOMPRESSED};
-
-    /** Encoded S2K iteration count (0xE0 = 16 MiB hashed per unlock). */
-    private static final int S2K_COUNT = 0xE0;
 
     private final SecureRandom random;
 
@@ -107,10 +103,7 @@ public final class KeyGenerator {
         if (validitySeconds > 0) subAttrs.setKeyExpirationTime(false, validitySeconds);
 
         BcPGPDigestCalculatorProvider digests = new BcPGPDigestCalculatorProvider();
-        PBESecretKeyEncryptor protector = new BcPBESecretKeyEncryptorBuilder(
-                SymmetricKeyAlgorithmTags.AES_256, digests.get(HashAlgorithmTags.SHA256), S2K_COUNT)
-                .setSecureRandom(random)
-                .build(passphrase);
+        PBESecretKeyEncryptor protector = KeyProtection.encryptor(passphrase, random);
 
         PGPKeyRingGenerator generator = new PGPKeyRingGenerator(
                 PGPSignature.POSITIVE_CERTIFICATION, primary, userId, digests.get(HashAlgorithmTags.SHA1),

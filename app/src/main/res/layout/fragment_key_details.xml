@@ -200,6 +200,24 @@
                     app:icon="@drawable/ic_backup" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/change_expiration"
+                    style="@style/ActionButton"
+                    android:text="@string/detail_change_expiration"
+                    app:icon="@drawable/ic_event" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/change_passphrase"
+                    style="@style/ActionButton"
+                    android:text="@string/detail_change_passphrase"
+                    app:icon="@drawable/ic_lock" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/revoke"
+                    style="@style/ActionButton"
+                    android:text="@string/detail_revoke"
+                    app:icon="@drawable/ic_block" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/delete"
                     style="@style/ActionButton"
                     android:text="@string/detail_delete"

@@ -19,6 +19,8 @@ import com.aztec.pgpforandroid.ui.common.OutputCard;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
 import com.aztec.pgpforandroid.ui.common.Snackbars;
 import com.aztec.pgpforandroid.ui.common.ViewModels;
+import com.aztec.pgpforandroid.ui.incoming.IncomingRoute;
+import com.aztec.pgpforandroid.ui.incoming.IncomingScreens;
 
 import java.util.List;
 
@@ -66,7 +68,7 @@ public class TextFragment extends Fragment {
             if (key != null) PassphraseDialogFragment.show(this, REQ_DECRYPT, key.label());
         });
         vm.output().observe(getViewLifecycleOwner(), out -> {
-            OutputCard.bind(this, binding.output, out, vm::clearOutput);
+            OutputCard.bind(this, binding.output, out, vm::clearOutput, IncomingScreens.replaceAction(this));
             if (out != null) binding.scroll.post(() -> {
                 if (binding != null) binding.scroll.smoothScrollTo(0, binding.output.getRoot().getTop());
             });
@@ -77,6 +79,10 @@ public class TextFragment extends Fragment {
             binding.decrypt.setEnabled(!busy);
         });
         Snackbars.observe(this, vm.messages());
+        IncomingScreens.observe(this, R.id.nav_text, route -> {
+            binding.input.setText(route.text);
+            if (route.action == IncomingRoute.Action.DECRYPT_TEXT) vm.prepareDecrypt(route.text);
+        });
     }
 
     /** {@inheritDoc} */

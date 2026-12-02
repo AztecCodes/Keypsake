@@ -1,5 +1,6 @@
 package com.aztec.pgpforandroid.ui.common;
 
+import androidx.activity.ComponentActivity;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
@@ -9,6 +10,7 @@ import androidx.lifecycle.ViewModelStoreOwner;
 import com.aztec.pgpforandroid.PgpApp;
 import com.aztec.pgpforandroid.di.AppContainer;
 import com.aztec.pgpforandroid.ui.file.FileViewModel;
+import com.aztec.pgpforandroid.ui.incoming.IncomingViewModel;
 import com.aztec.pgpforandroid.ui.keys.CreateKeyViewModel;
 import com.aztec.pgpforandroid.ui.keys.KeyDetailsViewModel;
 import com.aztec.pgpforandroid.ui.qr.KeyQrViewModel;
@@ -31,7 +33,9 @@ public final class ViewModels {
     static {
         CREATORS.put(KeyringViewModel.class, c -> new KeyringViewModel(c.keys, c.documents, c.executors));
         CREATORS.put(CreateKeyViewModel.class, c -> new CreateKeyViewModel(c.keyGenerator, c.keys, c.executors));
-        CREATORS.put(KeyDetailsViewModel.class, c -> new KeyDetailsViewModel(c.keys, c.documents, c.executors));
+        CREATORS.put(KeyDetailsViewModel.class,
+                c -> new KeyDetailsViewModel(c.keys, c.keyEditor, c.documents, c.executors));
+        CREATORS.put(IncomingViewModel.class, c -> new IncomingViewModel(c.documents, c.executors));
         CREATORS.put(KeyQrViewModel.class, c -> new KeyQrViewModel(c.keys, c.executors));
         CREATORS.put(TextViewModel.class, c -> new TextViewModel(c.pgp, c.keys, c.executors));
         CREATORS.put(FileViewModel.class, c -> new FileViewModel(c.pgp, c.keys, c.documents, c.executors));
@@ -64,6 +68,18 @@ public final class ViewModels {
      */
     public static <T extends ViewModel> T shared(Fragment fragment, Class<T> type) {
         return get(fragment.requireActivity(), PgpApp.container(fragment.requireContext()), type);
+    }
+
+    /**
+     * ViewModel scoped to an activity (for use in the activity itself).
+     *
+     * @param activity owner
+     * @param type     ViewModel class
+     * @param <T>      ViewModel type
+     * @return the shared instance (same as {@link #shared} returns to its fragments)
+     */
+    public static <T extends ViewModel> T of(ComponentActivity activity, Class<T> type) {
+        return get(activity, PgpApp.container(activity), type);
     }
 
     /**

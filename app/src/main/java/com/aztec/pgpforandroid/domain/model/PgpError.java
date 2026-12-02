@@ -61,7 +61,9 @@ public enum PgpError {
     /** A document could not be opened for reading. */
     CANNOT_OPEN_FILE("Can't open the file"),
     /** A document could not be opened for writing. */
-    CANNOT_WRITE_FILE("Can't write the file");
+    CANNOT_WRITE_FILE("Can't write the file"),
+    /** Low-level error while changing a key (expiration, passphrase, revocation). */
+    KEY_EDIT_FAILED("Changing the key failed");
 
     private final String englishMessage;
 

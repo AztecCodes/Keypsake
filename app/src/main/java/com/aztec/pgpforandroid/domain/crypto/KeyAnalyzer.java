@@ -183,6 +183,28 @@ public final class KeyAnalyzer {
     }
 
     /**
+     * Finds the self-certification that currently defines a user ID (used when editing a key).
+     *
+     * @param primary primary key
+     * @param uid     user ID
+     * @return newest valid, non-revoked self-certification, or {@code null}
+     */
+    static synchronized PGPSignature selfCertification(PGPPublicKey primary, String uid) {
+        return latestValidUidCert(primary, uid);
+    }
+
+    /**
+     * Finds the binding signature that currently defines a subkey (used when editing a key).
+     *
+     * @param primary primary key
+     * @param sub     subkey
+     * @return newest valid binding signature, or {@code null} if the subkey is unbound or revoked
+     */
+    static synchronized PGPSignature subkeyBinding(PGPPublicKey primary, PGPPublicKey sub) {
+        return isSubkeyRevoked(primary, sub) ? null : latestValidBinding(primary, sub);
+    }
+
+    /**
      * Builds the UI summary of a key.
      *
      * @param ring         public key ring

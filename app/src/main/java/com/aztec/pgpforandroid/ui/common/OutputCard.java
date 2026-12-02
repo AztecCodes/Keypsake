@@ -3,6 +3,7 @@ package com.aztec.pgpforandroid.ui.common;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.core.util.Consumer;
 import androidx.fragment.app.Fragment;
 
 import com.aztec.pgpforandroid.R;
@@ -22,8 +23,11 @@ public final class OutputCard {
      * @param b        binding of {@code view_output.xml}
      * @param out      result, {@code null} hides the card
      * @param onClose  called when the user dismisses the result
+     * @param onReplace if not {@code null}, shows "Replace text" which hands the result back to
+     *                  the app whose text selection opened this screen
      */
-    public static void bind(Fragment fragment, ViewOutputBinding b, @Nullable Output out, Runnable onClose) {
+    public static void bind(Fragment fragment, ViewOutputBinding b, @Nullable Output out, Runnable onClose,
+                            @Nullable Consumer<String> onReplace) {
         if (out == null) {
             b.getRoot().setVisibility(View.GONE);
             return;
@@ -39,5 +43,7 @@ public final class OutputCard {
         b.share.setOnClickListener(v ->
                 ShareHelper.shareText(fragment, fragment.getString(R.string.app_name), out.text));
         b.close.setOnClickListener(v -> onClose.run());
+        b.replace.setVisibility(onReplace != null && !empty ? View.VISIBLE : View.GONE);
+        if (onReplace != null) b.replace.setOnClickListener(v -> onReplace.accept(out.text));
     }
 }

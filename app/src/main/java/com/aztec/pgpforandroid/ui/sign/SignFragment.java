@@ -24,6 +24,8 @@ import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
 import com.aztec.pgpforandroid.ui.common.SignatureStatusBinder;
 import com.aztec.pgpforandroid.ui.common.Snackbars;
 import com.aztec.pgpforandroid.ui.common.ViewModels;
+import com.aztec.pgpforandroid.ui.incoming.IncomingRoute;
+import com.aztec.pgpforandroid.ui.incoming.IncomingScreens;
 
 import java.util.List;
 
@@ -100,6 +102,26 @@ public class SignFragment extends Fragment {
         getChildFragmentManager().setFragmentResultListener(REQ_SIGN_FILE, getViewLifecycleOwner(),
                 (k, b) -> vm.requestFileSignature(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
         observeViewModel();
+        IncomingScreens.observe(this, R.id.nav_sign, this::onIncoming);
+    }
+
+    /**
+     * Shows content shared from another app: verifies signed text, or preselects a detached
+     * signature file (the user then picks the signed file).
+     *
+     * @param route the incoming content
+     */
+    private void onIncoming(IncomingRoute route) {
+        boolean file = route.action == IncomingRoute.Action.VERIFY_SIGNATURE_FILE;
+        binding.mode.check(file ? R.id.mode_file : R.id.mode_text);
+        vm.fileMode = file;
+        updateMode();
+        if (file) {
+            vm.setSignatureFile(route.uri);
+        } else {
+            binding.input.setText(route.text);
+            vm.verifyText(route.text);
+        }
     }
 
     /** {@inheritDoc} */
@@ -116,7 +138,7 @@ public class SignFragment extends Fragment {
             if (name != null) createSignature.launch(name);
         });
         vm.output().observe(getViewLifecycleOwner(), out -> {
-            OutputCard.bind(this, binding.output, out, vm::clearOutput);
+            OutputCard.bind(this, binding.output, out, vm::clearOutput, IncomingScreens.replaceAction(this));
             if (out != null) binding.scroll.post(() -> {
                 if (binding != null) binding.scroll.smoothScrollTo(0, binding.output.getRoot().getTop());
             });
