@@ -245,4 +245,14 @@
     <string name="key_revoked">Key revoked. Share your public key so your contacts learn about it.</string>
     <string name="error_key_edit_failed">Changing the key failed</string>
     <string name="replace_text">Replace text</string>
+    <string name="detail_biometric">Unlock with fingerprint</string>
+    <string name="biometric_prompt_title">Unlock key</string>
+    <string name="biometric_use_passphrase">Use passphrase</string>
+    <string name="biometric_enable_title">Turn on fingerprint unlock</string>
+    <string name="biometric_enabled">Fingerprint unlock turned on</string>
+    <string name="biometric_disabled">Fingerprint unlock turned off</string>
+    <string name="biometric_enable_failed">Fingerprint unlock couldn\'t be turned on</string>
+    <string name="biometric_failed">Fingerprint unlock didn\'t work. Enter the passphrase.</string>
+    <string name="biometric_invalidated">The fingerprints on this device changed, so fingerprint unlock was turned off for all keys. Enter the passphrase.</string>
+    <string name="passphrase_changed_biometric_off">Passphrase changed. Turn on fingerprint unlock again to use it.</string>
 </resources>

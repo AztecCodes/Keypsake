@@ -51,6 +51,25 @@ public final class KeyEditor {
     }
 
     /**
+     * Checks a passphrase by unlocking the first private key that is on this device.
+     *
+     * @param ring       the key pair
+     * @param passphrase passphrase to check (not wiped)
+     * @throws PgpUserException {@link PgpError#WRONG_PASSPHRASE} if it is wrong,
+     *                          {@link PgpError#STUB_KEY} if no private key is on this device
+     */
+    public void verifyPassphrase(PGPSecretKeyRing ring, char[] passphrase) throws PgpUserException {
+        for (Iterator<PGPSecretKey> it = ring.getSecretKeys(); it.hasNext(); ) {
+            PGPSecretKey key = it.next();
+            if (!key.isPrivateKeyEmpty()) {
+                KeyRings.unlock(key, passphrase);
+                return;
+            }
+        }
+        throw new PgpUserException(PgpError.STUB_KEY);
+    }
+
+    /**
      * Re-encrypts all private keys of a key pair with a new passphrase. Stub keys (whose private
      * part is not on this device) are kept as they are.
      *

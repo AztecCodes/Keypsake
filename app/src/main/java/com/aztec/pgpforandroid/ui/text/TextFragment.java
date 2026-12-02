@@ -14,6 +14,7 @@ import com.aztec.pgpforandroid.databinding.FragmentTextBinding;
 import com.aztec.pgpforandroid.domain.model.KeyInfo;
 import com.aztec.pgpforandroid.ui.common.ClipboardHelper;
 import com.aztec.pgpforandroid.ui.common.KeyDropdown;
+import com.aztec.pgpforandroid.ui.common.KeyUnlock;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
 import com.aztec.pgpforandroid.ui.common.OutputCard;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
@@ -66,7 +67,7 @@ public class TextFragment extends Fragment {
 
         vm.passphraseNeeded().observe(getViewLifecycleOwner(), e -> {
             KeyInfo key = e.consume();
-            if (key != null) PassphraseDialogFragment.show(this, REQ_DECRYPT, key.label());
+            if (key != null) KeyUnlock.ask(this, REQ_DECRYPT, key.fingerprint, key.label());
         });
         vm.output().observe(getViewLifecycleOwner(), out -> {
             OutputCard.bind(this, binding.output, out, vm::clearOutput, IncomingScreens.replaceAction(this));
@@ -125,7 +126,7 @@ public class TextFragment extends Fragment {
             return;
         }
         if (vm.signer != null) {
-            PassphraseDialogFragment.show(this, REQ_SIGN, keyring.labelOf(vm.signer));
+            KeyUnlock.ask(this, REQ_SIGN, vm.signer, keyring.labelOf(vm.signer));
         } else {
             vm.encrypt(input(), null);
         }

@@ -2,6 +2,8 @@ package com.aztec.pgpforandroid.di;
 
 import android.content.Context;
 
+import com.aztec.pgpforandroid.data.biometric.KeystoreKeySource;
+import com.aztec.pgpforandroid.data.biometric.PassphraseVault;
 import com.aztec.pgpforandroid.data.clipboard.ClipboardRepository;
 import com.aztec.pgpforandroid.data.documents.DocumentRepository;
 import com.aztec.pgpforandroid.data.keyring.KeyRepository;
@@ -30,6 +32,8 @@ public final class AppContainer {
     public final DocumentRepository documents;
     /** Language and theme. */
     public final SettingsRepository settings;
+    /** Passphrases stored for biometric unlock. */
+    public final PassphraseVault vault;
     /** Clipboard with auto-clear of sensitive text. */
     public final ClipboardRepository clipboard;
     /** Background and main thread executors. */
@@ -49,6 +53,7 @@ public final class AppContainer {
         documents = new DocumentRepository(app);
         settings = new SettingsRepository(app);
         clipboard = new ClipboardRepository(app, settings);
+        vault = new PassphraseVault(app, new KeystoreKeySource());
         executors = new AppExecutors();
     }
 }

@@ -20,6 +20,7 @@ import com.aztec.pgpforandroid.domain.model.KeyInfo;
 import com.aztec.pgpforandroid.domain.model.RevocationReason;
 import com.aztec.pgpforandroid.ui.common.ClipboardHelper;
 import com.aztec.pgpforandroid.ui.common.Formats;
+import com.aztec.pgpforandroid.ui.common.KeyUnlock;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
 import com.aztec.pgpforandroid.ui.common.ShareHelper;
@@ -34,6 +35,7 @@ import java.util.Locale;
 public class KeyDetailsFragment extends Fragment {
 
     private static final String REQ_EXPIRATION = "details_expiration";
+    private static final String REQ_BIOMETRIC = "details_biometric";
     private static final String REQ_REVOKE = "details_revoke";
     private static final long YEAR_MS = 365L * 24 * 3600 * 1000;
     /** Expiration choices in years from today; 0 = never. */
@@ -110,6 +112,7 @@ public class KeyDetailsFragment extends Fragment {
         binding.changeExpiration.setOnClickListener(v -> chooseExpiration());
         binding.changePassphrase.setOnClickListener(v -> ChangePassphraseDialogFragment.show(this));
         binding.revoke.setOnClickListener(v -> confirmRevoke());
+        binding.biometric.setOnClickListener(v -> toggleBiometric());
 
         getChildFragmentManager().setFragmentResultListener(REQ_EXPIRATION, getViewLifecycleOwner(),
                 (k, b) -> vm.changeExpiration(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
@@ -119,6 +122,15 @@ public class KeyDetailsFragment extends Fragment {
                 getViewLifecycleOwner(), (k, b) -> vm.changePassphrase(
                         b.getCharArray(ChangePassphraseDialogFragment.RESULT_CURRENT),
                         b.getCharArray(ChangePassphraseDialogFragment.RESULT_NEW)));
+        getChildFragmentManager().setFragmentResultListener(REQ_BIOMETRIC, getViewLifecycleOwner(),
+                (k, b) -> vm.verifyForBiometric(b.getCharArray(PassphraseDialogFragment.RESULT_PASSPHRASE)));
+        vm.biometricPassphrase().observe(getViewLifecycleOwner(), e -> {
+            char[] pass = e.consume();
+            if (pass != null) KeyUnlock.enable(this, fingerprint(), labelOfKey(), pass, () -> {
+                showBiometric(vm.key().getValue());
+                Snackbars.show(this, getString(R.string.biometric_enabled));
+            });
+        });
         vm.changed().observe(getViewLifecycleOwner(), e -> {
             if (e.consume() != null) keyring.refresh();
         });
@@ -158,6 +170,40 @@ public class KeyDetailsFragment extends Fragment {
         binding.changeExpiration.setVisibility(editable);
         binding.changePassphrase.setVisibility(k.hasSecret ? View.VISIBLE : View.GONE);
         binding.revoke.setVisibility(editable);
+        showBiometric(k);
+    }
+
+    /**
+     * Shows the biometric unlock switch for own keys if the device supports it (or if it is
+     * already on, so it can be turned off).
+     *
+     * @param k the shown key, may be {@code null}
+     */
+    private void showBiometric(@Nullable KeyInfo k) {
+        if (binding == null) return;
+        boolean enabled = vm.biometricEnabled();
+        boolean visible = k != null && k.hasSecret && (enabled || KeyUnlock.available(requireContext()));
+        binding.biometricRow.setVisibility(visible ? View.VISIBLE : View.GONE);
+        binding.biometric.setChecked(enabled);
+    }
+
+    /** Turns biometric unlock off, or starts turning it on by asking for the passphrase. */
+    private void toggleBiometric() {
+        // The switch only reflects the stored state; it flips once the change is done.
+        binding.biometric.setChecked(vm.biometricEnabled());
+        if (vm.biometricEnabled()) {
+            vm.disableBiometric();
+            showBiometric(vm.key().getValue());
+        } else {
+            PassphraseDialogFragment.show(this, REQ_BIOMETRIC, labelOfKey());
+        }
+    }
+
+    /**
+     * @return fingerprint of the shown key
+     */
+    private String fingerprint() {
+        return requireArguments().getString(KeysFragment.ARG_FINGERPRINT, "");
     }
 
     /**
@@ -180,7 +226,7 @@ public class KeyDetailsFragment extends Fragment {
                 .setItems(labels, (d, which) -> {
                     int years = EXPIRATION_YEARS[which];
                     vm.pendingExpiration = years == 0 ? null : new Date(System.currentTimeMillis() + years * YEAR_MS);
-                    PassphraseDialogFragment.show(this, REQ_EXPIRATION, labelOfKey());
+                    KeyUnlock.ask(this, REQ_EXPIRATION, fingerprint(), labelOfKey());
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
@@ -197,7 +243,7 @@ public class KeyDetailsFragment extends Fragment {
                     vm.pendingRevocation = checked == R.id.reason_compromised ? RevocationReason.COMPROMISED
                             : checked == R.id.reason_superseded ? RevocationReason.SUPERSEDED
                             : RevocationReason.RETIRED;
-                    PassphraseDialogFragment.show(this, REQ_REVOKE, labelOfKey());
+                    KeyUnlock.ask(this, REQ_REVOKE, fingerprint(), labelOfKey());
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

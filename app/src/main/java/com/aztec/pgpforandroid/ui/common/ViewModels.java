@@ -34,7 +34,7 @@ public final class ViewModels {
         CREATORS.put(KeyringViewModel.class, c -> new KeyringViewModel(c.keys, c.documents, c.executors));
         CREATORS.put(CreateKeyViewModel.class, c -> new CreateKeyViewModel(c.keyGenerator, c.keys, c.executors));
         CREATORS.put(KeyDetailsViewModel.class,
-                c -> new KeyDetailsViewModel(c.keys, c.keyEditor, c.documents, c.executors));
+                c -> new KeyDetailsViewModel(c.keys, c.keyEditor, c.documents, c.vault, c.executors));
         CREATORS.put(IncomingViewModel.class, c -> new IncomingViewModel(c.documents, c.executors));
         CREATORS.put(KeyQrViewModel.class, c -> new KeyQrViewModel(c.keys, c.executors));
         CREATORS.put(TextViewModel.class, c -> new TextViewModel(c.pgp, c.keys, c.executors));

@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.aztec.pgpforandroid.R;
+import com.aztec.pgpforandroid.data.biometric.PassphraseVault;
 import com.aztec.pgpforandroid.data.documents.DocumentRepository;
 import com.aztec.pgpforandroid.data.keyring.KeyRepository;
 import com.aztec.pgpforandroid.di.AppExecutors;
@@ -13,6 +14,7 @@ import com.aztec.pgpforandroid.domain.crypto.KeyEditor;
 import com.aztec.pgpforandroid.domain.model.KeyInfo;
 import com.aztec.pgpforandroid.domain.model.PgpUserException;
 import com.aztec.pgpforandroid.domain.model.RevocationReason;
+import com.aztec.pgpforandroid.ui.common.ErrorTexts;
 import com.aztec.pgpforandroid.ui.common.Event;
 import com.aztec.pgpforandroid.ui.common.TaskViewModel;
 
@@ -31,9 +33,11 @@ public class KeyDetailsViewModel extends TaskViewModel {
     private final KeyRepository keys;
     private final KeyEditor editor;
     private final DocumentRepository documents;
+    private final PassphraseVault vault;
     private final MutableLiveData<KeyInfo> key = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> deleted = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> changed = new MutableLiveData<>();
+    private final MutableLiveData<Event<char[]>> biometricPassphrase = new MutableLiveData<>();
     /** Expiration chosen by the user while the passphrase is asked for ({@code null} = never). */
     Date pendingExpiration;
     /** Revocation reason chosen by the user while the passphrase is asked for. */
@@ -48,14 +52,57 @@ public class KeyDetailsViewModel extends TaskViewModel {
      * @param keys      keyring
      * @param editor    key editing (expiration, passphrase, revocation)
      * @param documents document access for exports
+     * @param vault     passphrases stored for biometric unlock
      * @param executors threads
      */
     public KeyDetailsViewModel(KeyRepository keys, KeyEditor editor, DocumentRepository documents,
-                               AppExecutors executors) {
+                               PassphraseVault vault, AppExecutors executors) {
         super(executors);
         this.keys = keys;
         this.editor = editor;
         this.documents = documents;
+        this.vault = vault;
+    }
+
+    /**
+     * Returns the verified passphrase for turning on biometric unlock; the receiver wipes it.
+     *
+     * @return fires once the passphrase was checked
+     */
+    public LiveData<Event<char[]>> biometricPassphrase() {
+        return biometricPassphrase;
+    }
+
+    /**
+     * Returns whether biometric unlock is set up for the shown key.
+     *
+     * @return {@code true} if a passphrase is stored for it
+     */
+    boolean biometricEnabled() {
+        return vault.has(fingerprint);
+    }
+
+    /**
+     * Checks the passphrase before biometric unlock is turned on, so a typo isn't stored.
+     *
+     * @param passphrase the typed passphrase; handed on via {@link #biometricPassphrase()} or
+     *                   wiped if wrong
+     */
+    void verifyForBiometric(char[] passphrase) {
+        String fp = fingerprint;
+        launch(() -> {
+            editor.verifyPassphrase(keys.secretRing(fp), passphrase);
+            return passphrase;
+        }, ok -> biometricPassphrase.setValue(new Event<>(ok)), e -> {
+            Arrays.fill(passphrase, '\0');
+            message(ErrorTexts.of(e));
+        });
+    }
+
+    /** Turns off biometric unlock for the shown key. */
+    void disableBiometric() {
+        vault.remove(fingerprint);
+        message(R.string.biometric_disabled);
     }
 
     /**
@@ -156,7 +203,13 @@ public class KeyDetailsViewModel extends TaskViewModel {
                 Arrays.fill(current, '\0');
                 Arrays.fill(next, '\0');
             }
-        }, done -> message(R.string.passphrase_changed));
+        }, done -> {
+            // The stored passphrase is outdated now.
+            boolean hadBiometric = vault.has(fp);
+            vault.remove(fp);
+            key.setValue(key.getValue());
+            message(hadBiometric ? R.string.passphrase_changed_biometric_off : R.string.passphrase_changed);
+        });
     }
 
     /**
@@ -199,6 +252,7 @@ public class KeyDetailsViewModel extends TaskViewModel {
         String fp = fingerprint;
         launch(() -> {
             keys.delete(fp);
+            vault.remove(fp);
             return true;
         }, ok -> deleted.setValue(new Event<>(true)));
     }

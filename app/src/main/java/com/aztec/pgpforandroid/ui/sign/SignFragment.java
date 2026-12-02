@@ -18,6 +18,7 @@ import com.aztec.pgpforandroid.domain.model.KeyInfo;
 import com.aztec.pgpforandroid.ui.common.ClipboardHelper;
 import com.aztec.pgpforandroid.ui.common.FileCardBinder;
 import com.aztec.pgpforandroid.ui.common.KeyDropdown;
+import com.aztec.pgpforandroid.ui.common.KeyUnlock;
 import com.aztec.pgpforandroid.ui.common.KeyringViewModel;
 import com.aztec.pgpforandroid.ui.common.OutputCard;
 import com.aztec.pgpforandroid.ui.common.PassphraseDialogFragment;
@@ -177,9 +178,9 @@ public class SignFragment extends Fragment {
                 Snackbars.show(this, getString(R.string.choose_file_first));
                 return;
             }
-            PassphraseDialogFragment.show(this, REQ_SIGN_FILE, keyring.labelOf(vm.signer));
+            KeyUnlock.ask(this, REQ_SIGN_FILE, vm.signer, keyring.labelOf(vm.signer));
         } else if (requireInput()) {
-            PassphraseDialogFragment.show(this, REQ_SIGN_TEXT, keyring.labelOf(vm.signer));
+            KeyUnlock.ask(this, REQ_SIGN_TEXT, vm.signer, keyring.labelOf(vm.signer));
         }
     }
 
