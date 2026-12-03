@@ -4,3 +4,4 @@
 • Kopierter entschlüsselter Text wird nach 1 Minute aus der Zwischenablage entfernt (einstellbar)
 • Ablaufdatum und Passphrase ändern, Schlüssel widerrufen
 • Schlüssel, Nachrichten und Dateien aus anderen Apps teilen und öffnen
+• Jetzt freie Software unter der GPL-3.0; Link zum Quellcode unter Einstellungen › Über die App

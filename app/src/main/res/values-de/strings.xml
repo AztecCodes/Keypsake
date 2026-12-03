@@ -162,8 +162,11 @@
     <string name="clear_never">Nie</string>
     <string name="settings_about">Über die App</string>
     <string name="settings_version">Version</string>
-    <string name="settings_licenses">Open-Source-Lizenzen</string>
+    <string name="settings_licenses">Verwendete Bibliotheken</string>
     <string name="settings_licenses_summary">Bouncy Castle (MIT), ZXing (Apache 2.0), AndroidX und Material Components (Apache 2.0)</string>
+    <string name="settings_license_summary">Freie Software unter der GNU General Public License, Version 3 oder neuer, OHNE JEGLICHE GARANTIE. Tippen, um die Lizenz zu lesen.</string>
+    <string name="settings_source">Quellcode</string>
+    <string name="link_open_failed">Keine App kann den Link öffnen, daher wurde die Adresse kopiert.</string>
     <string name="error_wrong_passphrase">Falsche Passphrase</string>
     <string name="error_stub_key">Der private Teil dieses Schlüssels ist nicht auf diesem Gerät gespeichert.</string>
     <string name="error_key_not_found">Schlüssel nicht gefunden</string>

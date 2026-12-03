@@ -26,3 +26,5 @@ PRIVACY AND SECURITY
 • Decrypted text you copy is removed from the clipboard after one minute (adjustable)
 
 Available in English, German, French, Italian and Spanish, with light and dark theme.
+
+Free and open source software (GPL-3.0): github.com/AztecCodes/Keypsake
