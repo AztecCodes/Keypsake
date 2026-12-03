@@ -22,6 +22,7 @@ import com.aztec.pgpforandroid.domain.crypto.KeyGenerator;
 import com.aztec.pgpforandroid.domain.model.KeyType;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
 import com.google.zxing.EncodeHintType;
 import com.google.zxing.LuminanceSource;
 import com.google.zxing.RGBLuminanceSource;
@@ -187,7 +188,12 @@ public class KeyQrCodecTest {
             }
         }
         LuminanceSource src = new RGBLuminanceSource(w, h, pixels);
-        Result r = new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(src)));
+        // The image is a perfect rendering, not a camera picture. Without PURE_BARCODE, ZXing's
+        // finder pattern detector misreads about 4% of such synthetic codes (depending on their
+        // content), which made this test fail randomly.
+        Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
+        hints.put(DecodeHintType.PURE_BARCODE, Boolean.TRUE);
+        Result r = new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(src)), hints);
         return r.getText();
     }
 }

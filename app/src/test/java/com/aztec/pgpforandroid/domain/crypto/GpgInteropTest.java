@@ -60,6 +60,9 @@ public class GpgInteropTest {
     public static void setUp() throws Exception {
         assumeTrue("gpg not installed", gpgAvailable());
         home = Files.createTempDirectory(new File("/tmp").toPath(), "gpgt").toFile();
+        // Own (empty) agent configuration, so a system-wide /etc/gnupg/gpg-agent.conf on the build
+        // machine can't change how the agent behaves in this test.
+        Files.write(new File(home, "gpg-agent.conf").toPath(), "# test agent\n".getBytes(StandardCharsets.US_ASCII));
         work = Files.createTempDirectory("p4a-work").toFile();
         repo = new KeyRepository(new File(work, "keys"));
         ops = new PgpService(repo);
