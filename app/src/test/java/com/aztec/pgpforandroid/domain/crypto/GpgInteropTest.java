@@ -60,10 +60,10 @@ public class GpgInteropTest {
     public static void setUp() throws Exception {
         assumeTrue("gpg not installed", gpgAvailable());
         home = Files.createTempDirectory(new File("/tmp").toPath(), "gpgt").toFile();
-        // The agent started by gpg here has no stderr. Without a log file, its log messages (e.g.
-        // "can't connect to scdaemon") can end up in files it has open, which broke imported keys
-        // on the CI machines with GnuPG 2.4.8 ("Bad passphrase"). Give it a log file and no
-        // smartcard daemon.
+        // On GitHub's Ubuntu 26.04 runners (GnuPG 2.4.8), an agent started without a log file
+        // rejected correctly imported Cv25519 keys with "Bad passphrase". The same keys work with
+        // a log file, with agent debug output and with GnuPG 2.4.4; the cause lies inside GnuPG.
+        // The agent therefore gets a log file, and no smartcard daemon (none is installed).
         Files.write(new File(home, "gpg-agent.conf").toPath(),
                 ("log-file " + new File(home, "agent.log").getPath() + "\ndisable-scdaemon\n")
                         .getBytes(StandardCharsets.UTF_8));
