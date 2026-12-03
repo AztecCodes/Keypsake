@@ -26,3 +26,5 @@ DATENSCHUTZ UND SICHERHEIT
 • Kopierter entschlüsselter Text wird nach einer Minute aus der Zwischenablage entfernt (einstellbar)
 
 Verfügbar auf Deutsch, Englisch, Französisch, Italienisch und Spanisch, mit hellem und dunklem Design.
+
+Freie Open-Source-Software (GPL-3.0): github.com/AztecCodes/Keypsake

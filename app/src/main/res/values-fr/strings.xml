@@ -166,8 +166,11 @@
     <string name="clear_never">Jamais</string>
     <string name="settings_about">À propos</string>
     <string name="settings_version">Version</string>
-    <string name="settings_licenses">Licences open source</string>
+    <string name="settings_licenses">Bibliothèques utilisées</string>
     <string name="settings_licenses_summary">Bouncy Castle (MIT), ZXing (Apache 2.0), AndroidX et Material Components (Apache 2.0)</string>
+    <string name="settings_license_summary">Logiciel libre sous licence GNU General Public License, version 3 ou ultérieure, SANS AUCUNE GARANTIE. Touchez pour lire la licence.</string>
+    <string name="settings_source">Code source</string>
+    <string name="link_open_failed">Aucune application ne peut ouvrir le lien, l\'adresse a donc été copiée.</string>
     <string name="error_wrong_passphrase">Phrase secrète incorrecte</string>
     <string name="error_stub_key">La partie privée de cette clé n\'est pas stockée sur cet appareil.</string>
     <string name="error_key_not_found">Clé introuvable</string>

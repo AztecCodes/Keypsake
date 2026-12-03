@@ -4,3 +4,4 @@
 • Copied decrypted text is removed from the clipboard after 1 minute (adjustable in Settings)
 • Change expiration date, passphrase or revoke your keys
 • Share and open keys, messages and files from other apps
+• Now free software under the GPL-3.0; source code link in Settings › About

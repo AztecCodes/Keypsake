@@ -174,3 +174,19 @@ Strings live in `app/src/main/res/values*/strings.xml`. To add a language, add a
 
 Version 1.x stored keys with the proprietary DidiSoft library, which has been removed. Keys from
 version 1.x are **not migrated** automatically.
+
+## License
+
+Keypsake © 2020–2026 AztecCodes
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License](LICENSE) as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version. It is distributed in the hope
+that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Modified versions must keep the copyright and license notice shown in *Settings › About*
+(GPL-3.0 section 5(d)) and state that they were changed.
+
+Third-party libraries keep their own licenses: Bouncy Castle (MIT), ZXing, AndroidX and
+Material Components (Apache 2.0).

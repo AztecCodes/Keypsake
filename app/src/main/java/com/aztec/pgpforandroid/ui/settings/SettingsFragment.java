@@ -1,7 +1,21 @@
+/*
+ * Keypsake – OpenPGP for Android
+ * Copyright (C) 2020-2026 AztecCodes
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License as published by the Free Software Foundation, either version 3 of the
+ * License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the
+ * LICENSE file for details.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.aztec.pgpforandroid.ui.settings;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -12,16 +26,20 @@ import androidx.preference.PreferenceFragmentCompat;
 import com.aztec.pgpforandroid.PgpApp;
 import com.aztec.pgpforandroid.R;
 import com.aztec.pgpforandroid.data.settings.SettingsRepository;
+import com.aztec.pgpforandroid.ui.common.Snackbars;
 
 import java.util.List;
 
 /**
- * Settings screen: app language, theme and version info. Uses the AndroidX Preference library;
+ * Settings screen: app language, theme, privacy options and the about section (version,
+ * copyright and license notice, source code link). Uses the AndroidX Preference library;
  * changes are applied through {@link SettingsRepository}.
  */
 public class SettingsFragment extends PreferenceFragmentCompat {
 
     private static final String KEY_VERSION = "version";
+    private static final String KEY_LICENSE = "license";
+    private static final String KEY_SOURCE = "source";
 
     /** Creates the SettingsFragment; fragments need a public no-argument constructor. */
     public SettingsFragment() {
@@ -41,6 +59,37 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         setUpTheme(settings);
         Preference version = findPreference(KEY_VERSION);
         if (version != null) version.setSummary(versionName());
+        linkTo(KEY_LICENSE, R.string.settings_license_url);
+        linkTo(KEY_SOURCE, R.string.settings_source_url);
+    }
+
+    /**
+     * Makes a preference open a web page.
+     *
+     * @param key preference key
+     * @param url string resource with the address
+     */
+    private void linkTo(String key, int url) {
+        Preference pref = findPreference(key);
+        if (pref == null) return;
+        pref.setOnPreferenceClickListener(p -> {
+            openLink(getString(url));
+            return true;
+        });
+    }
+
+    /**
+     * Opens a web page in the browser. Without a browser the address is copied instead.
+     *
+     * @param url the address
+     */
+    private void openLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            PgpApp.container(requireContext()).clipboard.copy(url, url, false);
+            Snackbars.show(this, getString(R.string.link_open_failed));
+        }
     }
 
     /**
