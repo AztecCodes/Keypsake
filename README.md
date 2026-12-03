@@ -60,6 +60,8 @@ accepts plain armored keys from other apps. Frame format:
 
 ## Security notes
 
+To report a vulnerability, please see [SECURITY.md](SECURITY.md) (no public issues).
+
 The app has **no network permission**; see the [privacy policy](PRIVACY.md).
 
 - Crypto: [Bouncy Castle](https://www.bouncycastle.org/) 1.87 (lightweight API). Messages are
