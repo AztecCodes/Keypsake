@@ -23,7 +23,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/result"
-                android:textAppearance="@style/TextAppearance.PGP4Android.SectionLabel" />
+                android:textAppearance="@style/TextAppearance.Keypsake.SectionLabel" />
 
             <Button
                 android:id="@+id/close"

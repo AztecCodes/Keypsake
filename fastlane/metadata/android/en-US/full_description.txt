@@ -1,4 +1,4 @@
-PGP4Android encrypts, decrypts, signs and verifies messages and files with OpenPGP, the standard behind GnuPG, Thunderbird and many other tools. Everything happens on your phone: the app has no internet permission.
+Keypsake encrypts, decrypts, signs and verifies messages and files with OpenPGP, the standard behind GnuPG, Thunderbird and many other tools. Everything happens on your phone: the app has no internet permission.
 
 KEYS
 • Create modern Ed25519 keys (the GnuPG default) or RSA keys with 2048, 3072 or 4096 bits

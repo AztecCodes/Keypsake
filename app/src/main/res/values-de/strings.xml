@@ -96,7 +96,7 @@
     <string name="exp_never">Nie</string>
     <string name="unlock_title">Schlüssel entsperren</string>
     <string name="unlock_message">Passphrase für %1$s eingeben</string>
-    <string name="qr_hint_single">Lass die andere Person diesen Code mit PGP4Android scannen (Schlüssel → Schlüssel hinzufügen → QR-Code scannen).</string>
+    <string name="qr_hint_single">Lass die andere Person diesen Code mit Keypsake scannen (Schlüssel → Schlüssel hinzufügen → QR-Code scannen).</string>
     <plurals name="qr_hint_multi">
         <item quantity="one">Dieser Schlüssel wird als animierte Folge von %1$d Code angezeigt. Halte die Kamera auf den Bildschirm, bis alle Teile gescannt sind.</item>
         <item quantity="other">Dieser Schlüssel ist zu groß für einen einzelnen Code und wird daher als animierte Folge von %1$d Codes angezeigt. Halte die Kamera auf den Bildschirm, bis alle Teile gescannt sind.</item>

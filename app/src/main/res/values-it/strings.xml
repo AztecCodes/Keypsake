@@ -98,7 +98,7 @@
     <string name="exp_never">Mai</string>
     <string name="unlock_title">Sblocca chiave</string>
     <string name="unlock_message">Inserisci la passphrase per %1$s</string>
-    <string name="qr_hint_single">Fai scansionare questo codice all\'altra persona con PGP4Android (Chiavi → Aggiungi chiave → Scansiona codice QR).</string>
+    <string name="qr_hint_single">Fai scansionare questo codice all\'altra persona con Keypsake (Chiavi → Aggiungi chiave → Scansiona codice QR).</string>
     <plurals name="qr_hint_multi">
         <item quantity="one">Questa chiave è mostrata come sequenza animata di %1$d codice. Tieni la fotocamera puntata sullo schermo finché tutte le parti non sono state scansionate.</item>
         <item quantity="many">Questa chiave è troppo grande per un singolo codice, quindi è mostrata come sequenza animata di %1$d codici. Tieni la fotocamera puntata sullo schermo finché tutte le parti non sono state scansionate.</item>

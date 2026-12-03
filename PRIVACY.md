@@ -1,8 +1,8 @@
-# Privacy Policy – PGP4Android
+# Privacy Policy – Keypsake
 
-*Last updated: December 2, 2026* · [Deutsch](#datenschutzerklärung--pgp4android)
+*Last updated: December 3, 2026* · [Deutsch](#datenschutzerklärung--keypsake)
 
-PGP4Android does not collect, transmit or share any personal data.
+Keypsake does not collect, transmit or share any personal data.
 
 - **No network access.** The app has no internet permission, so it cannot send anything
   anywhere. There are no analytics, ads, crash reporters or tracking libraries.
@@ -31,11 +31,11 @@ Questions: please use the developer contact in the store listing or the project 
 
 ---
 
-# Datenschutzerklärung – PGP4Android
+# Datenschutzerklärung – Keypsake
 
-*Stand: 2. Dezember 2026*
+*Stand: 3. Dezember 2026*
 
-PGP4Android erhebt, überträgt und teilt keine personenbezogenen Daten.
+Keypsake erhebt, überträgt und teilt keine personenbezogenen Daten.
 
 - **Kein Netzwerkzugriff.** Die App hat keine Internet-Berechtigung und kann daher nichts
   versenden. Es gibt keine Analyse-, Werbe-, Absturzbericht- oder Tracking-Bibliotheken.

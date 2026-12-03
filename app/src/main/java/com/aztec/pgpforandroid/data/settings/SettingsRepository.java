@@ -15,7 +15,7 @@ import java.util.Locale;
  * User settings: app language, theme and clipboard auto-clear.
  *
  * <p>The language uses AndroidX per-app locales: on Android 13+ it is the same setting as
- * "Settings › Apps › PGP4Android › Language"; on older versions AppCompat stores it itself
+ * "Settings › Apps › Keypsake › Language"; on older versions AppCompat stores it itself
  * (see the {@code AppLocalesMetadataHolderService} entry in the manifest).
  */
 public final class SettingsRepository {
