@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as expected
+labels: [ bug ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Security problems** (e.g. leaked keys or plaintext, forged
+        signatures accepted) must not be reported here; use the private
+        [security report](https://github.com/AztecCodes/Keypsake/security/advisories/new) instead.
+
+        Never post private keys, passphrases or decrypted messages. Use a throw-away test key.
+  - type: input
+    id: version
+    attributes:
+      label: Keypsake version
+      description: Settings › About › Version
+      placeholder: "2.3"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Android version and device
+      placeholder: Android 15, Pixel 8
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Import a key created with `gpg --quick-gen-key ...`
+        2. Encrypt a file for it
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+      description: What did you expect, what happened instead? Include the exact error message.
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Other OpenPGP software involved
+      description: e.g. "message encrypted with GnuPG 2.4.8 on Linux", "key exported from Thunderbird"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Optional, e.g. from `adb logcat`. Remove anything private first.
+      render: text
