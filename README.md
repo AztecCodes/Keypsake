@@ -3,6 +3,8 @@
 *Formerly PGP for Android / PGP4Android.*
 
 [![Android CI](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml)
+[![Latest release](https://img.shields.io/github/v/release/AztecCodes/Keypsake)](https://github.com/AztecCodes/Keypsake/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign and verify, and
 exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP software.
@@ -14,6 +16,29 @@ exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP sof
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_files.png" width="160" alt="File encryption for two recipients">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_qr_animated.png" width="160" alt="Animated QR code">
 </p>
+
+## Download
+
+Download `Keypsake-<version>.apk` from the [latest release](https://github.com/AztecCodes/Keypsake/releases/latest)
+and install it (Android 8.0 or newer; allow installing from your browser or file manager when
+asked). Updates are installed the same way and keep your keys.
+
+**Check that the APK is genuine.** Every release is signed with the same key. Its certificate
+SHA-256 fingerprint is:
+
+```
+0D:E0:BD:69:0B:20:0E:19:AF:3B:2A:B0:FC:41:B6:32:1C:5D:E6:1D:BF:60:50:CC:7B:98:AC:1F:99:80:41:9D
+```
+
+Compare it with an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier) on the
+phone, or on a computer with the Android SDK:
+
+```bash
+apksigner verify --print-certs Keypsake-2.3.apk | grep SHA-256
+sha256sum -c Keypsake-2.3.apk.sha256
+```
+
+If the fingerprint differs, do not install the APK and please [report it](SECURITY.md).
 
 ## Features
 
@@ -168,6 +193,7 @@ app/src/main/java/com/aztec/pgpforandroid/
 
 ## Translations
 
+Corrections by native speakers are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 Strings live in `app/src/main/res/values*/strings.xml`. To add a language, add a
 `values-<lang>/strings.xml` with all strings and the language tag to
 `SettingsRepository.LANGUAGES`; lint reports missing translations.
