@@ -40,6 +40,9 @@ android {
                 storePassword = signingValue("storePassword", "SIGNING_STORE_PASSWORD")
                 keyAlias = signingValue("keyAlias", "SIGNING_KEY_ALIAS")
                 keyPassword = signingValue("keyPassword", "SIGNING_KEY_PASSWORD")
+                // v3 (Android 9+) allows rotating the signing key later; v2 covers Android 8.
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
