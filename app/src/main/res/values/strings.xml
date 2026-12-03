@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">PGP4Android</string>
+    <string name="app_name" translatable="false">Keypsake</string>
 
     <!-- Navigation -->
     <string name="nav_keys">Keys</string>
@@ -115,7 +115,7 @@
     <string name="unlock_message">Enter the passphrase for %1$s</string>
 
     <!-- QR -->
-    <string name="qr_hint_single">Let the other person scan this code with PGP4Android (Keys → Add key → Scan QR code).</string>
+    <string name="qr_hint_single">Let the other person scan this code with Keypsake (Keys → Add key → Scan QR code).</string>
     <plurals name="qr_hint_multi">
         <item quantity="one">This key is shown as an animated sequence of %1$d code. Keep the camera pointed at the screen until all parts are scanned.</item>
         <item quantity="other">This key is too large for a single code, so it is shown as an animated sequence of %1$d codes. Keep the camera pointed at the screen until all parts are scanned.</item>

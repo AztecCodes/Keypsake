@@ -76,7 +76,7 @@
                     android:id="@+id/fingerprint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.PGP4Android.Mono"
+                    android:textAppearance="@style/TextAppearance.Keypsake.Mono"
                     android:textIsSelectable="true" />
 
                 <TextView

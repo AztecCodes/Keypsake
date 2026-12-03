@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PGP for Android"
+rootProject.name = "Keypsake"
 include(":app")

@@ -1,4 +1,4 @@
-PGP4Android verschlüsselt, entschlüsselt, signiert und prüft Nachrichten und Dateien mit OpenPGP, dem Standard hinter GnuPG, Thunderbird und vielen anderen Programmen. Alles passiert auf deinem Handy: Die App hat keine Internet-Berechtigung.
+Keypsake verschlüsselt, entschlüsselt, signiert und prüft Nachrichten und Dateien mit OpenPGP, dem Standard hinter GnuPG, Thunderbird und vielen anderen Programmen. Alles passiert auf deinem Handy: Die App hat keine Internet-Berechtigung.
 
 SCHLÜSSEL
 • Moderne Ed25519-Schlüssel (Standard bei GnuPG) oder RSA-Schlüssel mit 2048, 3072 oder 4096 Bit erstellen

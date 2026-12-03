@@ -1,3 +1,4 @@
+• Neuer Name: Keypsake (vorher PGP4Android), mit neuem Icon
 • Schlüssel per Fingerabdruck entsperren statt die Passphrase einzutippen (optional, pro Schlüssel)
 • Text und Dateien für mehrere Empfänger gleichzeitig verschlüsseln
 • Kopierter entschlüsselter Text wird nach 1 Minute aus der Zwischenablage entfernt (einstellbar)

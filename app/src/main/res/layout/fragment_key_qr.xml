@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:textAppearance="@style/TextAppearance.PGP4Android.Mono"
+            android:textAppearance="@style/TextAppearance.Keypsake.Mono"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <!-- QR codes must stay dark-on-white, also in dark mode. -->

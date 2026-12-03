@@ -23,6 +23,7 @@ import javax.crypto.SecretKey;
 public final class KeystoreKeySource implements VaultKeySource {
 
     private static final String PROVIDER = "AndroidKeyStore";
+    /** Kept from the app's former name PGP4Android so existing fingerprint unlocks keep working. */
     private static final String ALIAS = "pgp4android_passphrase_vault";
 
     /** Creates a new {@code KeystoreKeySource}. */

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.PGP4Android" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Keypsake" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_primary</item>
         <item name="colorOnPrimary">@color/md_on_primary</item>
         <item name="colorPrimaryContainer">@color/md_primary_container</item>
@@ -36,23 +36,23 @@
         <item name="colorSurfaceInverse">@color/md_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/md_inverse_on_surface</item>
         <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
-        <item name="materialCardViewStyle">@style/Widget.PGP4Android.Card</item>
+        <item name="materialCardViewStyle">@style/Widget.Keypsake.Card</item>
         <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox</item>
     </style>
 
-    <style name="Widget.PGP4Android.Card" parent="Widget.Material3.CardView.Filled">
+    <style name="Widget.Keypsake.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
         <item name="cardCornerRadius">16dp</item>
     </style>
 
-    <style name="Widget.PGP4Android.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu" />
+    <style name="Widget.Keypsake.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu" />
 
-    <style name="TextAppearance.PGP4Android.Mono" parent="TextAppearance.Material3.BodyMedium">
+    <style name="TextAppearance.Keypsake.Mono" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="TextAppearance.PGP4Android.SectionLabel" parent="TextAppearance.Material3.LabelLarge">
+    <style name="TextAppearance.Keypsake.SectionLabel" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
 

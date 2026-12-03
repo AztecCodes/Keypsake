@@ -7,7 +7,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/recipient_layout"
-        style="@style/Widget.PGP4Android.Dropdown"
+        style="@style/Widget.Keypsake.Dropdown"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/text_recipient">

@@ -1,4 +1,6 @@
-# PGP for Android
+# Keypsake
+
+*Formerly PGP for Android / PGP4Android.*
 
 [![Android CI](https://github.com/AztecCodes/PGP_for_Android/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/PGP_for_Android/actions/workflows/android.yml)
 
@@ -30,7 +32,7 @@ exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP sof
     encrypted message or file (decrypted), signed text or a signature (verified), or something
     to encrypt.
   - *Open with* for `.pgp`, `.gpg`, `.asc` and `.sig` files.
-  - Select text in any app → *PGP4Android* in the selection menu; in editable fields the
+  - Select text in any app → *Keypsake* in the selection menu; in editable fields the
     encrypted/decrypted result can replace the selection.
 - **QR codes**: share a public key by showing a QR code; large keys are shown as an animated
   sequence that the built-in scanner collects (see below).
@@ -106,7 +108,7 @@ Release builds are signed with a key that never goes into the repository.
    Google Play under the same signing key unless you use Play App Signing):
 
    ```bash
-   keytool -genkeypair -v -keystore release.jks -alias pgp4android -keyalg RSA -keysize 4096 -validity 10000
+   keytool -genkeypair -v -keystore release.jks -alias keypsake -keyalg RSA -keysize 4096 -validity 10000
    ```
 
 2. Local signed builds: create `keystore.properties` in the project root (git-ignored):
@@ -114,7 +116,7 @@ Release builds are signed with a key that never goes into the repository.
    ```properties
    storeFile=/absolute/path/to/release.jks
    storePassword=...
-   keyAlias=pgp4android
+   keyAlias=keypsake
    keyPassword=...
    ```
 
