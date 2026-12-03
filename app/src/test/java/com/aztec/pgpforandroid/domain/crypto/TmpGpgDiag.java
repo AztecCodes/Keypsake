@@ -44,12 +44,31 @@ public class TmpGpgDiag {
       if (l.matches(".*(rror|failed|Bad|testkey .*=>|unprotect|convert).*") && l.length() < 300) log.append("    agent: ").append(l.replaceAll("^\\S+ \\S+ ", "")).append('\n');
   }
   @Test public void diag() throws Exception {
-    for (String[] c : new String[][]{{"sh","-c","ls -la /etc/gnupg 2>&1; for f in /etc/gnupg/*; do echo \"--- $f\"; cat \"$f\"; done 2>&1"},
-                                     {"sh","-c","h=$(mktemp -d); gpgconf --homedir $h --list-options gpg-agent | awk -F: '$10!=\"\" || $8!=$10' | head -40; gpgconf --list-dirs"},
-                                     {"sh","-c","env | grep -i gnupg; ls -la ~/.gnupg 2>&1 | head"}}) {
-      Process pr = new ProcessBuilder(c).redirectErrorStream(true).start();
-      log.append("$ ").append(c[2]).append('\n').append(new String(pr.getInputStream().readAllBytes(), StandardCharsets.UTF_8)).append('\n'); pr.waitFor();
+    char[] p = "pw".toCharArray();
+    PGPSecretKeyRing r = new KeyGenerator().generate("A <a@example.org>", p, KeyType.ED25519, 0);
+    for (int i = 0; i < 2; i++) {
+      log.append("== no conf #" + i + "\n");
+      KeyRepository repo = new KeyRepository(Files.createTempDirectory("w").toFile()); PgpService ops = new PgpService(repo);
+      String fp = repo.addKeyPair(r);
+      File h = home();
+      run(h, repo.exportSecretArmored(fp).getBytes(StandardCharsets.US_ASCII), "--passphrase", "pw", "--import");
+      dumpKeys(h, "after import");
+      String msg = ops.encryptText("hello", Collections.singletonList(fp), null);
+      run(h, msg.getBytes(StandardCharsets.US_ASCII), "--passphrase", "pw", "--decrypt");
+      dumpKeys(h, "after decrypt");
+      Process ls = new ProcessBuilder("sh", "-c", "pid=$(pgrep -n gpg-agent); ls -l /proc/$pid/fd 2>&1 | head -12").redirectErrorStream(true).start();
+      log.append("  agent fds:\n").append(new String(ls.getInputStream().readAllBytes(), StandardCharsets.UTF_8)); ls.waitFor();
     }
     throw new AssertionError("DIAG\n" + log);
+  }
+  void dumpKeys(File h, String when) throws Exception {
+    File[] keys = new File(h, "private-keys-v1.d").listFiles();
+    log.append("  key files ").append(when).append(":\n");
+    if (keys != null) for (File k : keys) {
+      byte[] b = Files.readAllBytes(k.toPath());
+      String t = new String(b, StandardCharsets.ISO_8859_1).replaceAll("[^\\x20-\\x7e]", ".");
+      log.append("    ").append(k.getName()).append(" ").append(b.length).append(" bytes: ").append(t, 0, Math.min(160, t.length())).append('\n');
+      int i = t.indexOf("gpg-agent"); if (i >= 0) log.append("      CONTAINS LOG TEXT: ").append(t, Math.max(0, i - 20), Math.min(t.length(), i + 120)).append('\n');
+    }
   }
 }
