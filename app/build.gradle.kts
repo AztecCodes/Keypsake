@@ -94,6 +94,15 @@ android {
     }
 }
 
+// Show the full failure (assertion message, stack trace) in the console, so CI logs explain
+// failing tests without downloading the reports.
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
 dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
