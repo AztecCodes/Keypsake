@@ -2,7 +2,7 @@
 
 *Formerly PGP for Android / PGP4Android.*
 
-[![Android CI](https://github.com/AztecCodes/PGP_for_Android/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/PGP_for_Android/actions/workflows/android.yml)
+[![Android CI](https://github.com/AztecCodes/keypsake/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/keypsake/actions/workflows/android.yml)
 
 An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign and verify, and
 exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP software.
@@ -108,13 +108,13 @@ Release builds are signed with a key that never goes into the repository.
    Google Play under the same signing key unless you use Play App Signing):
 
    ```bash
-   keytool -genkeypair -v -keystore release.jks -alias keypsake -keyalg RSA -keysize 4096 -validity 10000
+   keytool -genkeypair -v -keystore keypsake-release.jks -alias keypsake -keyalg RSA -keysize 4096 -validity 10000
    ```
 
 2. Local signed builds: create `keystore.properties` in the project root (git-ignored):
 
    ```properties
-   storeFile=/absolute/path/to/release.jks
+   storeFile=/absolute/path/to/keypsake-release.jks
    storePassword=...
    keyAlias=keypsake
    keyPassword=...
@@ -125,7 +125,7 @@ Release builds are signed with a key that never goes into the repository.
    expects.
 
 3. Releases from GitHub Actions: add the repository secrets `SIGNING_KEYSTORE_BASE64`
-   (`base64 -w0 release.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
+   (`base64 -w0 keypsake-release.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
    `SIGNING_KEY_PASSWORD`. Raise `versionCode`/`versionName` in `app/build.gradle.kts`, add
    `fastlane/metadata/android/*/changelogs/<versionCode>.txt`, then push a tag matching the
    version, e.g. `git tag v2.3 && git push origin v2.3`. The workflow tests, builds and signs,
