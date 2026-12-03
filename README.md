@@ -2,7 +2,7 @@
 
 *Formerly PGP for Android / PGP4Android.*
 
-[![Android CI](https://github.com/AztecCodes/keypsake/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/keypsake/actions/workflows/android.yml)
+[![Android CI](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml)
 
 An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign and verify, and
 exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP software.
