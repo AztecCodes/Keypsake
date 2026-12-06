@@ -1,6 +1,6 @@
 # Privacy Policy – Keypsake
 
-*Last updated: December 3, 2026* · [Deutsch](#datenschutzerklärung--keypsake)
+*Last updated: December 6, 2026* · [Deutsch](#datenschutzerklärung--keypsake)
 
 Keypsake does not collect, transmit or share any personal data.
 
@@ -23,6 +23,9 @@ Keypsake does not collect, transmit or share any personal data.
   the clipboard after the delay chosen in the settings (1 minute by default).
 - **Sharing**: data leaves the app only when you share it to another app yourself; what that
   app does with it is governed by its own privacy policy.
+- **Donations** (optional): *Open wallet app* only hands the developer's address and the amount
+  you chose to your wallet app; you confirm the payment there. Keypsake learns nothing about it.
+  Bitcoin payments are publicly visible on the Bitcoin blockchain; Monero payments are private.
 
 Uninstalling the app deletes all of its data, including your keys. Back up private keys you
 want to keep (Key details › Back up private key).
@@ -33,7 +36,7 @@ Questions: please use the developer contact in the store listing or the project 
 
 # Datenschutzerklärung – Keypsake
 
-*Stand: 3. Dezember 2026*
+*Stand: 6. Dezember 2026*
 
 Keypsake erhebt, überträgt und teilt keine personenbezogenen Daten.
 
@@ -58,6 +61,10 @@ Keypsake erhebt, überträgt und teilt keine personenbezogenen Daten.
   1 Minute) aus der Zwischenablage entfernt.
 - **Teilen**: Daten verlassen die App nur, wenn du sie selbst mit einer anderen App teilst;
   für deren Umgang damit gilt deren Datenschutzerklärung.
+- **Spenden** (optional): *Wallet-App öffnen* übergibt nur die Adresse des Entwicklers und den
+  gewählten Betrag an deine Wallet-App; dort bestätigst du die Zahlung. Keypsake erfährt nichts
+  darüber. Bitcoin-Zahlungen sind in der Bitcoin-Blockchain öffentlich sichtbar,
+  Monero-Zahlungen sind privat.
 
 Beim Deinstallieren der App werden alle ihre Daten gelöscht, auch deine Schlüssel. Sichere
 private Schlüssel, die du behalten möchtest (Schlüsseldetails › Privaten Schlüssel sichern).

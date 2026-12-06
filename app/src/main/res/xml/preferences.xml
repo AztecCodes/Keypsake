@@ -55,6 +55,13 @@
         <Preference
             app:singleLineTitle="false"
             app:iconSpaceReserved="false"
+            app:key="donate"
+            app:summary="@string/donate_settings_summary"
+            app:title="@string/donate_title" />
+
+        <Preference
+            app:singleLineTitle="false"
+            app:iconSpaceReserved="false"
             app:key="license"
             app:summary="@string/settings_license_summary"
             app:title="@string/settings_copyright" />

@@ -261,4 +261,26 @@
     <string name="biometric_failed">Fingerprint unlock didn\'t work. Enter the passphrase.</string>
     <string name="biometric_invalidated">The fingerprints on this device changed, so fingerprint unlock was turned off for all keys. Enter the passphrase.</string>
     <string name="passphrase_changed_biometric_off">Passphrase changed. Turn on fingerprint unlock again to use it.</string>
+
+    <!-- Donations -->
+    <string name="coin_bitcoin" translatable="false">Bitcoin</string>
+    <string name="coin_monero" translatable="false">Monero</string>
+    <string name="donate_amount_with_unit" translatable="false">%1$s %2$s</string>
+    <string name="donate_title">Donate</string>
+    <string name="donate_settings_summary">Support Keypsake with Bitcoin or Monero</string>
+    <string name="donate_intro">Keypsake is free, open source and has no ads or tracking. If it is useful to you, you can support its development with a donation.</string>
+    <string name="donate_amount">Amount</string>
+    <string name="donate_amount_other">Other amount</string>
+    <string name="donate_amount_help">Leave empty to enter the amount in your wallet. Keypsake has no internet access and can\'t show the value in your currency; your wallet shows it before you confirm.</string>
+    <plurals name="donate_amount_invalid">
+        <item quantity="one">Enter a positive amount with at most %d decimal place</item>
+        <item quantity="other">Enter a positive amount with at most %d decimal places</item>
+    </plurals>
+    <string name="donate_open_wallet">Open wallet app</string>
+    <string name="donate_how">Your wallet app opens with the address and amount filled in, and you confirm the payment there. Keypsake does not send anything itself.</string>
+    <string name="donate_other_device">Wallet on another device</string>
+    <string name="donate_qr_description">QR code with the payment request</string>
+    <string name="donate_copy_address">Copy address</string>
+    <string name="donate_no_wallet">No %1$s wallet app found, so the address was copied.</string>
+    <string name="donate_privacy">Bitcoin payments are publicly visible on the blockchain, Monero payments are private. Thank you for your support!</string>
 </resources>
