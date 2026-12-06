@@ -229,4 +229,24 @@
     <string name="biometric_failed">Le déverrouillage par empreinte a échoué. Saisissez la phrase secrète.</string>
     <string name="biometric_invalidated">Les empreintes de cet appareil ont changé, le déverrouillage par empreinte a donc été désactivé pour toutes les clés. Saisissez la phrase secrète.</string>
     <string name="passphrase_changed_biometric_off">Phrase secrète modifiée. Réactivez le déverrouillage par empreinte pour l\'utiliser.</string>
+
+    <!-- Donations -->
+    <string name="donate_title">Faire un don</string>
+    <string name="donate_settings_summary">Soutenir Keypsake en Bitcoin ou Monero</string>
+    <string name="donate_intro">Keypsake est gratuit, open source, sans publicité ni pistage. Si l\'application vous est utile, vous pouvez soutenir son développement par un don.</string>
+    <string name="donate_amount">Montant</string>
+    <string name="donate_amount_other">Autre montant</string>
+    <string name="donate_amount_help">Laissez vide pour saisir le montant dans votre portefeuille. Keypsake n\'a pas accès à Internet et ne peut pas afficher la valeur dans votre devise ; votre portefeuille l\'affiche avant que vous confirmiez.</string>
+    <plurals name="donate_amount_invalid">
+        <item quantity="one">Saisissez un montant positif avec au plus %d décimale</item>
+        <item quantity="many">Saisissez un montant positif avec au plus %d décimales</item>
+        <item quantity="other">Saisissez un montant positif avec au plus %d décimales</item>
+    </plurals>
+    <string name="donate_open_wallet">Ouvrir le portefeuille</string>
+    <string name="donate_how">Votre application de portefeuille s\'ouvre avec l\'adresse et le montant déjà remplis, et vous confirmez le paiement dans celle-ci. Keypsake n\'envoie rien lui-même.</string>
+    <string name="donate_other_device">Portefeuille sur un autre appareil</string>
+    <string name="donate_qr_description">Code QR avec la demande de paiement</string>
+    <string name="donate_copy_address">Copier l\'adresse</string>
+    <string name="donate_no_wallet">Aucune application de portefeuille %1$s trouvée, l\'adresse a donc été copiée.</string>
+    <string name="donate_privacy">Les paiements en Bitcoin sont visibles publiquement sur la blockchain, les paiements en Monero sont privés. Merci de votre soutien !</string>
 </resources>

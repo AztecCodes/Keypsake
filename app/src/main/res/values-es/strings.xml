@@ -229,4 +229,24 @@
     <string name="biometric_failed">El desbloqueo con huella no funcionó. Introduce la frase de contraseña.</string>
     <string name="biometric_invalidated">Las huellas de este dispositivo han cambiado, por lo que se desactivó el desbloqueo con huella para todas las claves. Introduce la frase de contraseña.</string>
     <string name="passphrase_changed_biometric_off">Frase de contraseña cambiada. Vuelve a activar el desbloqueo con huella para usarlo.</string>
+
+    <!-- Donations -->
+    <string name="donate_title">Donar</string>
+    <string name="donate_settings_summary">Apoya Keypsake con Bitcoin o Monero</string>
+    <string name="donate_intro">Keypsake es gratuito, de código abierto y sin anuncios ni rastreo. Si te resulta útil, puedes apoyar su desarrollo con una donación.</string>
+    <string name="donate_amount">Importe</string>
+    <string name="donate_amount_other">Otro importe</string>
+    <string name="donate_amount_help">Déjalo vacío para introducir el importe en tu monedero. Keypsake no tiene acceso a Internet y no puede mostrar el valor en tu moneda; tu monedero lo muestra antes de que confirmes.</string>
+    <plurals name="donate_amount_invalid">
+        <item quantity="one">Introduce un importe positivo con como máximo %d decimal</item>
+        <item quantity="many">Introduce un importe positivo con como máximo %d decimales</item>
+        <item quantity="other">Introduce un importe positivo con como máximo %d decimales</item>
+    </plurals>
+    <string name="donate_open_wallet">Abrir monedero</string>
+    <string name="donate_how">Tu app de monedero se abre con la dirección y el importe ya rellenados y confirmas el pago allí. Keypsake no envía nada por sí mismo.</string>
+    <string name="donate_other_device">Monedero en otro dispositivo</string>
+    <string name="donate_qr_description">Código QR con la solicitud de pago</string>
+    <string name="donate_copy_address">Copiar dirección</string>
+    <string name="donate_no_wallet">No se ha encontrado ninguna app de monedero de %1$s, así que se ha copiado la dirección.</string>
+    <string name="donate_privacy">Los pagos en Bitcoin son visibles públicamente en la blockchain, los pagos en Monero son privados. ¡Gracias por tu apoyo!</string>
 </resources>

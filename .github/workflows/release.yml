@@ -62,7 +62,11 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease bundleRelease
+        # The app bundle is for Google Play, which only allows donations outside its billing
+        # system for tax-exempt organizations, so it is built without the donate screen.
+        run: |
+          ./gradlew assembleRelease
+          ./gradlew bundleRelease -Pdonations=false
 
       - name: Remove signing key
         if: always()

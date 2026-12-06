@@ -229,4 +229,24 @@
     <string name="biometric_failed">Lo sblocco con impronta non ha funzionato. Inserisci la passphrase.</string>
     <string name="biometric_invalidated">Le impronte su questo dispositivo sono cambiate, quindi lo sblocco con impronta è stato disattivato per tutte le chiavi. Inserisci la passphrase.</string>
     <string name="passphrase_changed_biometric_off">Passphrase modificata. Riattiva lo sblocco con impronta per usarlo.</string>
+
+    <!-- Donations -->
+    <string name="donate_title">Dona</string>
+    <string name="donate_settings_summary">Sostieni Keypsake con Bitcoin o Monero</string>
+    <string name="donate_intro">Keypsake è gratuito, open source e senza pubblicità né tracciamento. Se ti è utile, puoi sostenerne lo sviluppo con una donazione.</string>
+    <string name="donate_amount">Importo</string>
+    <string name="donate_amount_other">Altro importo</string>
+    <string name="donate_amount_help">Lascia vuoto per inserire l\'importo nel tuo wallet. Keypsake non ha accesso a Internet e non può mostrare il valore nella tua valuta; il tuo wallet lo mostra prima della conferma.</string>
+    <plurals name="donate_amount_invalid">
+        <item quantity="one">Inserisci un importo positivo con al massimo %d decimale</item>
+        <item quantity="many">Inserisci un importo positivo con al massimo %d decimali</item>
+        <item quantity="other">Inserisci un importo positivo con al massimo %d decimali</item>
+    </plurals>
+    <string name="donate_open_wallet">Apri app wallet</string>
+    <string name="donate_how">La tua app wallet si apre con indirizzo e importo già compilati e confermi il pagamento lì. Keypsake non invia nulla da solo.</string>
+    <string name="donate_other_device">Wallet su un altro dispositivo</string>
+    <string name="donate_qr_description">Codice QR con la richiesta di pagamento</string>
+    <string name="donate_copy_address">Copia indirizzo</string>
+    <string name="donate_no_wallet">Nessuna app wallet %1$s trovata, quindi l\'indirizzo è stato copiato.</string>
+    <string name="donate_privacy">I pagamenti in Bitcoin sono visibili pubblicamente sulla blockchain, quelli in Monero sono privati. Grazie per il tuo sostegno!</string>
 </resources>

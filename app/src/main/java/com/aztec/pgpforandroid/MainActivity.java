@@ -47,7 +47,7 @@ import java.util.Set;
 
 /**
  * Single activity hosting all screens (Navigation component). Top-level screens are reached via
- * the bottom navigation; settings via the toolbar menu. Also receives text and files from other
+ * the bottom navigation; settings and donations via the toolbar menu. Also receives text and files from other
  * apps (share, "Open with", text selection menu) and routes them to the right screen.
  */
 public class MainActivity extends AppCompatActivity {
@@ -170,7 +170,10 @@ public class MainActivity extends AppCompatActivity {
         return navController.navigateUp() || super.onSupportNavigateUp();
     }
 
-    /** Toolbar overflow menu with the "Settings" entry (top-level screens only). */
+    /**
+     * Toolbar overflow menu with the "Donate" and "Settings" entries (top-level screens only;
+     * "Donate" not in builds without donations, see {@link BuildConfig#DONATIONS}).
+     */
     private final class SettingsMenu implements MenuProvider {
 
         /** {@inheritDoc} */
@@ -183,14 +186,21 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onPrepareMenu(@NonNull Menu menu) {
             NavDestination current = navController.getCurrentDestination();
-            menu.findItem(R.id.action_settings).setVisible(current == null || TOP_LEVEL.contains(current.getId()));
+            boolean top = current == null || TOP_LEVEL.contains(current.getId());
+            menu.findItem(R.id.action_settings).setVisible(top);
+            menu.findItem(R.id.action_donate).setVisible(top && BuildConfig.DONATIONS);
         }
 
         /** {@inheritDoc} */
         @Override
         public boolean onMenuItemSelected(@NonNull MenuItem item) {
-            if (item.getItemId() != R.id.action_settings) return false;
-            navController.navigate(R.id.settings);
+            if (item.getItemId() == R.id.action_settings) {
+                navController.navigate(R.id.settings);
+            } else if (item.getItemId() == R.id.action_donate) {
+                navController.navigate(R.id.donate);
+            } else {
+                return false;
+            }
             return true;
         }
     }

@@ -225,4 +225,23 @@
     <string name="biometric_failed">Entsperren per Fingerabdruck hat nicht funktioniert. Gib die Passphrase ein.</string>
     <string name="biometric_invalidated">Die Fingerabdrücke auf diesem Gerät haben sich geändert, daher wurde das Entsperren per Fingerabdruck für alle Schlüssel ausgeschaltet. Gib die Passphrase ein.</string>
     <string name="passphrase_changed_biometric_off">Passphrase geändert. Schalte das Entsperren per Fingerabdruck erneut ein, um es zu verwenden.</string>
+
+    <!-- Donations -->
+    <string name="donate_title">Spenden</string>
+    <string name="donate_settings_summary">Keypsake mit Bitcoin oder Monero unterstützen</string>
+    <string name="donate_intro">Keypsake ist kostenlos, quelloffen und ohne Werbung oder Tracking. Wenn dir die App nützt, kannst du ihre Entwicklung mit einer Spende unterstützen.</string>
+    <string name="donate_amount">Betrag</string>
+    <string name="donate_amount_other">Anderer Betrag</string>
+    <string name="donate_amount_help">Leer lassen, um den Betrag in deiner Wallet einzugeben. Keypsake hat keinen Internetzugriff und kann den Wert nicht in deiner Währung anzeigen; deine Wallet zeigt ihn, bevor du bestätigst.</string>
+    <plurals name="donate_amount_invalid">
+        <item quantity="one">Gib einen positiven Betrag mit höchstens %d Nachkommastelle ein</item>
+        <item quantity="other">Gib einen positiven Betrag mit höchstens %d Nachkommastellen ein</item>
+    </plurals>
+    <string name="donate_open_wallet">Wallet-App öffnen</string>
+    <string name="donate_how">Deine Wallet-App öffnet sich mit Adresse und Betrag, und du bestätigst die Zahlung dort. Keypsake selbst sendet nichts.</string>
+    <string name="donate_other_device">Wallet auf einem anderen Gerät</string>
+    <string name="donate_qr_description">QR-Code mit der Zahlungsanforderung</string>
+    <string name="donate_copy_address">Adresse kopieren</string>
+    <string name="donate_no_wallet">Keine %1$s-Wallet-App gefunden, daher wurde die Adresse kopiert.</string>
+    <string name="donate_privacy">Bitcoin-Zahlungen sind in der Blockchain öffentlich sichtbar, Monero-Zahlungen sind privat. Danke für deine Unterstützung!</string>
 </resources>

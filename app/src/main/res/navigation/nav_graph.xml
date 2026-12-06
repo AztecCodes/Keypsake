@@ -77,5 +77,15 @@
     <fragment
         android:id="@+id/settings"
         android:name="com.aztec.pgpforandroid.ui.settings.SettingsFragment"
-        android:label="@string/title_settings" />
+        android:label="@string/title_settings">
+        <action
+            android:id="@+id/action_settings_to_donate"
+            app:destination="@id/donate" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/donate"
+        android:name="com.aztec.pgpforandroid.ui.donate.DonateFragment"
+        android:label="@string/donate_title"
+        tools:layout="@layout/fragment_donate" />
 </navigation>

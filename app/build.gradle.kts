@@ -19,6 +19,13 @@ fun signingValue(property: String, env: String): String? =
 
 val releaseStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
 
+/*
+ * The donate screen (Bitcoin/Monero) is included unless built with -Pdonations=false. Google
+ * Play only allows donations outside its billing system for tax-exempt organizations, so the
+ * app bundle for Google Play is built without it (see .github/workflows/release.yml).
+ */
+val donations = providers.gradleProperty("donations").map { it.toBoolean() }.getOrElse(true)
+
 android {
     namespace = "com.aztec.pgpforandroid"
     compileSdk = 37
@@ -29,6 +36,7 @@ android {
         targetSdk = 36
         versionCode = 5
         versionName = "2.3"
+        buildConfigField("boolean", "DONATIONS", donations.toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -66,6 +74,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     androidResources {

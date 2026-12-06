@@ -19,10 +19,12 @@ import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
+import com.aztec.pgpforandroid.BuildConfig;
 import com.aztec.pgpforandroid.PgpApp;
 import com.aztec.pgpforandroid.R;
 import com.aztec.pgpforandroid.data.settings.SettingsRepository;
@@ -32,7 +34,7 @@ import java.util.List;
 
 /**
  * Settings screen: app language, theme, privacy options and the about section (version,
- * copyright and license notice, source code link). Uses the AndroidX Preference library;
+ * donations, copyright and license notice, source code link). Uses the AndroidX Preference library;
  * changes are applied through {@link SettingsRepository}.
  */
 public class SettingsFragment extends PreferenceFragmentCompat {
@@ -40,6 +42,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     private static final String KEY_VERSION = "version";
     private static final String KEY_LICENSE = "license";
     private static final String KEY_SOURCE = "source";
+    private static final String KEY_DONATE = "donate";
 
     /** Creates the SettingsFragment; fragments need a public no-argument constructor. */
     public SettingsFragment() {
@@ -61,6 +64,18 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         if (version != null) version.setSummary(versionName());
         linkTo(KEY_LICENSE, R.string.settings_license_url);
         linkTo(KEY_SOURCE, R.string.settings_source_url);
+        setUpDonate();
+    }
+
+    /** Opens the donate screen; hidden in builds without donations (Google Play). */
+    private void setUpDonate() {
+        Preference donate = findPreference(KEY_DONATE);
+        if (donate == null) return;
+        donate.setVisible(BuildConfig.DONATIONS);
+        donate.setOnPreferenceClickListener(p -> {
+            NavHostFragment.findNavController(this).navigate(R.id.action_settings_to_donate);
+            return true;
+        });
     }
 
     /**

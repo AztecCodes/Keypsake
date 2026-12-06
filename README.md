@@ -203,6 +203,28 @@ Strings live in `app/src/main/res/values*/strings.xml`. To add a language, add a
 Version 1.x stored keys with the proprietary DidiSoft library, which has been removed. Keys from
 version 1.x are **not migrated** automatically.
 
+## Donate
+
+Keypsake is free and has no ads or tracking. If it is useful to you, you can support its
+development:
+
+**Bitcoin**
+
+```
+bc1qurc5c3a6f4z4qx022dt973kanvlsuhm0tdnl6g
+```
+
+**Monero**
+
+```
+899oJQvhcugNFogWdBfTbfP8ZRXsiAMQACwbxc4E4drfXVemGU95SazJEyKumEJVfiMr42m2hfFbHEAdUaRQpi5D9UsFk5U
+```
+
+In the app: menu › *Donate* (or *Settings › Donate*). Choose the currency and an amount, and
+your wallet app opens with the payment filled in; you confirm it there. Keypsake itself has no
+internet access and sends nothing. The Google Play version has no donate screen, because Google
+Play only allows donations outside its billing system for tax-exempt organizations.
+
 ## License
 
 Keypsake © 2020–2026 AztecCodes
