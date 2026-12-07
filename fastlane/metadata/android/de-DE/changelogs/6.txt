@@ -1,0 +1,2 @@
+• Neu: Spenden (Menü › Spenden) – unterstütze Keypsake mit Bitcoin oder Monero. Deine Wallet-App öffnet sich mit Adresse und Betrag; Keypsake selbst hat weiterhin keinen Internetzugriff
+• APKs sind jetzt zusätzlich mit APK Signature Scheme v3 signiert

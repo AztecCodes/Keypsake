@@ -1,0 +1,2 @@
+• New: Donate (menu › Donate) – support Keypsake with Bitcoin or Monero. Your wallet app opens with address and amount filled in; Keypsake itself still has no internet access
+• APKs are now also signed with APK Signature Scheme v3

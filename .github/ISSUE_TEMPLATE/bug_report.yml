@@ -15,7 +15,7 @@ body:
     attributes:
       label: Keypsake version
       description: Settings › About › Version
-      placeholder: "2.3"
+      placeholder: "2.4"
     validations:
       required: true
   - type: input
