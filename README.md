@@ -34,8 +34,8 @@ Compare it with an app such as [AppVerifier](https://github.com/soupslurpr/AppVe
 phone, or on a computer with the Android SDK:
 
 ```bash
-apksigner verify --print-certs Keypsake-2.3.apk | grep SHA-256
-sha256sum -c Keypsake-2.3.apk.sha256
+apksigner verify --print-certs Keypsake-2.4.apk | grep SHA-256
+sha256sum -c Keypsake-2.4.apk.sha256
 ```
 
 If the fingerprint differs, do not install the APK and please [report it](SECURITY.md).
