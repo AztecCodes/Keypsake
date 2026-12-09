@@ -174,6 +174,7 @@ app/src/main/java/com/aztec/pgpforandroid/
 ├── domain/      pure Java, no Android dependencies, unit-tested
 │   ├── model/   KeyInfo, SignatureResult, PgpError (translatable error codes), ...
 │   ├── keyring/ KeyLookup (interface the crypto layer needs)
+│   ├── donation/ Coin, PaymentRequest (bitcoin:/monero: payment links)
 │   └── crypto/  PgpService (facade) → MessageEncryptor, MessageDecryptor,
 │                SignatureCreator, SignatureVerifier, KeyGenerator, KeyAnalyzer
 ├── data/        KeyRepository (keyring files), DocumentRepository (Storage Access
@@ -190,6 +191,55 @@ app/src/main/java/com/aztec/pgpforandroid/
 - The domain layer reports errors as `PgpError` codes; the UI maps them to translated strings.
 - Every class and method has Javadoc. `javac -Xdoclint` runs on every build and warns about
   malformed Javadoc anywhere and missing comments on public/protected members.
+
+**Example: decrypting a message.** The ViewModel first finds out which secret key is needed,
+then the passphrase is requested, either typed or unlocked with the fingerprint (Android
+Keystore key that is usable only after biometric authentication):
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant F as TextFragment
+    participant VM as TextViewModel
+    participant P as PgpService
+    participant U as KeyUnlock
+    participant V as PassphraseVault
+    participant B as BiometricPrompt
+    participant D as PassphraseDialogFragment
+
+    User->>F: pastes message, taps Decrypt
+    F->>VM: prepareDecrypt(text)
+    VM->>P: findDecryptionKey(text) (background)
+    P-->>VM: fingerprint of matching secret key
+    VM-->>F: passphraseNeeded(KeyInfo)
+    F->>U: ask(fragment, REQ_DECRYPT, fingerprint, label)
+
+    alt fingerprint unlock enabled and available
+        U->>V: decryptCipher(fingerprint)
+        V-->>U: Cipher (Keystore, auth required)
+        U->>B: authenticate(CryptoObject(cipher))
+        User->>B: touches sensor
+        B-->>U: onAuthenticationSucceeded(cipher)
+        U->>V: decrypt(fingerprint, cipher)
+        V-->>U: passphrase (char[])
+    else no vault entry, no biometrics, or user taps "Use passphrase"
+        U->>D: show()
+        User->>D: types passphrase
+        D-->>U: passphrase
+    end
+
+    U-->>F: fragment result (REQ_DECRYPT, passphrase)
+    F->>VM: decrypt(text, passphrase)
+    VM->>P: decryptText(text, passphrase) (background)
+    P-->>VM: TextResult (plaintext + signature status)
+    VM->>VM: wipe passphrase
+    VM-->>F: output
+    F-->>User: plaintext and signature check
+```
+
+More diagrams (layers, class diagrams, encryption, key unlock states, file decryption, QR key
+exchange, share intents) are in [docs/architecture.md](docs/architecture.md).
 
 ## Translations
 
