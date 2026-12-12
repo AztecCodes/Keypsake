@@ -94,17 +94,21 @@ jobs:
           notes="fastlane/metadata/android/en-US/changelogs/$CODE.txt"
           [ -f "$notes" ] || notes=/dev/null
 
+          # Published releases are immutable: their tag and assets can never be replaced, so a
+          # published release for this tag cannot be fixed by re-running. Bump the version instead.
+          # A leftover draft from an earlier failed run is safe to delete.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            assets=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')
-            if printf '%s\n' "$assets" | grep -Fxq "$apk" &&
-               printf '%s\n' "$assets" | grep -Fxq "$apk.sha256"; then
-              echo "::notice::Release $GITHUB_REF_NAME already contains the expected assets; skipping publication."
-              exit 0
+            if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = "true" ]; then
+              echo "::notice::Deleting leftover draft release $GITHUB_REF_NAME."
+              gh release delete "$GITHUB_REF_NAME" --yes
+            else
+              echo "::error::A published release $GITHUB_REF_NAME already exists and cannot be replaced. Bump versionName and versionCode and tag the new version."
+              exit 1
             fi
-
-            echo "::notice::Existing release $GITHUB_REF_NAME is incomplete; recreating it."
-            gh release delete "$GITHUB_REF_NAME" --yes
           fi
 
-          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
-            --title "Keypsake $NAME" --notes-file "$notes"
+          # Attach the files while the release is still a draft, then publish it. Publishing an
+          # immutable release with missing assets would leave an empty release that cannot be fixed.
+          gh release create "$GITHUB_REF_NAME" --draft --title "Keypsake $NAME" --notes-file "$notes"
+          gh release upload "$GITHUB_REF_NAME" "$apk" "$apk.sha256"
+          gh release edit "$GITHUB_REF_NAME" --draft=false
