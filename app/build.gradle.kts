@@ -34,8 +34,8 @@ android {
         applicationId = "com.aztec.pgpforandroid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "2.9"
+        versionCode = 12
+        versionName = "3.0"
         buildConfigField("boolean", "DONATIONS", donations.toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
