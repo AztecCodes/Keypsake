@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     # Ubuntu 24.04 (GnuPG 2.4.4): with GnuPG 2.4.8 / libgcrypt 1.12 on ubuntu-26.04 the GnuPG
@@ -89,5 +93,18 @@ jobs:
           sha256sum "$apk" > "$apk.sha256"
           notes="fastlane/metadata/android/en-US/changelogs/$CODE.txt"
           [ -f "$notes" ] || notes=/dev/null
+
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            assets=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')
+            if printf '%s\n' "$assets" | grep -Fxq "$apk" &&
+               printf '%s\n' "$assets" | grep -Fxq "$apk.sha256"; then
+              echo "::notice::Release $GITHUB_REF_NAME already contains the expected assets; skipping publication."
+              exit 0
+            fi
+
+            echo "::notice::Existing release $GITHUB_REF_NAME is incomplete; recreating it."
+            gh release delete "$GITHUB_REF_NAME" --yes
+          fi
+
           gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
             --title "Keypsake $NAME" --notes-file "$notes"
