@@ -1,4 +1,4 @@
-# F-Droid submission
+# F-Droid submission APK
 
 Keypsake is built by F-Droid from its public source code. Submission happens in the
 `fdroiddata` repository, not in this repository.
@@ -23,10 +23,10 @@ Keypsake is built by F-Droid from its public source code. Submission happens in 
 2. **Check the store listing.** `fastlane/metadata/android/en-US/changelogs/12.txt` must describe
    version 3.0 properly. The current text is a placeholder: replace it with the real changes.
 3. **Fork `fdroiddata`** at https://gitlab.com/fdroid/fdroiddata (log in with GitLab).
-4. **Add the metadata file.** Copy `docs/fdroid/com.aztec.pgpforandroid.yml` to
-   `metadata/com.aztec.pgpforandroid.yml` in your fork.
+4. **Add the metadata file.** Copy `docs/fdroid/com.aztec.keypsake.yml` to
+   `metadata/com.aztec.keypsake.yml` in your fork.
 5. **Test the build (optional, recommended).** Install `fdroidserver` and run
-   `fdroid build -v -l com.aztec.pgpforandroid` in the fdroiddata checkout.
+   `fdroid build -v -l com.aztec.keypsake` in the fdroiddata checkout.
 6. **Open a merge request** to `fdroid/fdroiddata` with the new file. The F-Droid team reviews
    it and may ask for changes. Answer their comments in the same MR.
 7. **After merge** F-Droid builds the app, signs it with its own key and publishes it. The

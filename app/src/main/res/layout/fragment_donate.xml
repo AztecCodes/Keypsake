@@ -127,7 +127,7 @@
             app:cardBackgroundColor="#FFFFFFFF"
             app:cardCornerRadius="20dp">
 
-            <com.aztec.pgpforandroid.ui.qr.SquareImageView
+            <com.aztec.keypsake.ui.qr.SquareImageView
                 android:id="@+id/qr"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

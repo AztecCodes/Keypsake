@@ -168,7 +168,7 @@ MVVM with repositories and manual dependency injection, following Google's
 [guide to app architecture](https://developer.android.com/topic/architecture):
 
 ```
-app/src/main/java/com/aztec/pgpforandroid/
+app/src/main/java/com/aztec/keypsake/
 ├── PgpApp, MainActivity
 ├── di/          AppContainer (creates all dependencies once), AppExecutors
 ├── domain/      pure Java, no Android dependencies, unit-tested
