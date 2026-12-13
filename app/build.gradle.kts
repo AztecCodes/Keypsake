@@ -27,15 +27,15 @@ val releaseStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
 val donations = providers.gradleProperty("donations").map { it.toBoolean() }.getOrElse(true)
 
 android {
-    namespace = "com.aztec.pgpforandroid"
+    namespace = "com.aztec.keypsake"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.aztec.pgpforandroid"
+        applicationId = "com.aztec.keypsake"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "3.0"
+        versionCode = 13
+        versionName = "3.1"
         buildConfigField("boolean", "DONATIONS", donations.toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -152,7 +152,7 @@ tasks.withType<JavaCompile>().matching { !it.name.contains("Test") }.configureEa
     options.compilerArgs.addAll(
         listOf(
             "-Xdoclint:missing/protected,syntax/private,reference/private,html/private,accessibility/private",
-            "-Xdoclint/package:com.aztec.pgpforandroid.*,-com.aztec.pgpforandroid.databinding",
+            "-Xdoclint/package:com.aztec.keypsake.*,-com.aztec.keypsake.databinding",
             "-Xmaxwarns", "1000"
         )
     )

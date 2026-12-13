@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/nav_keys"
-        android:name="com.aztec.pgpforandroid.ui.keys.KeysFragment"
+        android:name="com.aztec.keypsake.ui.keys.KeysFragment"
         android:label="@string/nav_keys"
         tools:layout="@layout/fragment_keys">
         <action
@@ -23,13 +23,13 @@
 
     <fragment
         android:id="@+id/create_key"
-        android:name="com.aztec.pgpforandroid.ui.keys.CreateKeyFragment"
+        android:name="com.aztec.keypsake.ui.keys.CreateKeyFragment"
         android:label="@string/title_create_key"
         tools:layout="@layout/fragment_create_key" />
 
     <fragment
         android:id="@+id/key_details"
-        android:name="com.aztec.pgpforandroid.ui.keys.KeyDetailsFragment"
+        android:name="com.aztec.keypsake.ui.keys.KeyDetailsFragment"
         android:label="@string/title_key_details"
         tools:layout="@layout/fragment_key_details">
         <argument
@@ -42,7 +42,7 @@
 
     <fragment
         android:id="@+id/key_qr"
-        android:name="com.aztec.pgpforandroid.ui.qr.KeyQrFragment"
+        android:name="com.aztec.keypsake.ui.qr.KeyQrFragment"
         android:label="@string/title_key_qr"
         tools:layout="@layout/fragment_key_qr">
         <argument
@@ -52,31 +52,31 @@
 
     <fragment
         android:id="@+id/scan"
-        android:name="com.aztec.pgpforandroid.ui.qr.ScanFragment"
+        android:name="com.aztec.keypsake.ui.qr.ScanFragment"
         android:label="@string/title_scan"
         tools:layout="@layout/fragment_scan" />
 
     <fragment
         android:id="@+id/nav_text"
-        android:name="com.aztec.pgpforandroid.ui.text.TextFragment"
+        android:name="com.aztec.keypsake.ui.text.TextFragment"
         android:label="@string/nav_text"
         tools:layout="@layout/fragment_text" />
 
     <fragment
         android:id="@+id/nav_files"
-        android:name="com.aztec.pgpforandroid.ui.file.FileFragment"
+        android:name="com.aztec.keypsake.ui.file.FileFragment"
         android:label="@string/nav_files"
         tools:layout="@layout/fragment_file" />
 
     <fragment
         android:id="@+id/nav_sign"
-        android:name="com.aztec.pgpforandroid.ui.sign.SignFragment"
+        android:name="com.aztec.keypsake.ui.sign.SignFragment"
         android:label="@string/nav_sign"
         tools:layout="@layout/fragment_sign" />
 
     <fragment
         android:id="@+id/settings"
-        android:name="com.aztec.pgpforandroid.ui.settings.SettingsFragment"
+        android:name="com.aztec.keypsake.ui.settings.SettingsFragment"
         android:label="@string/title_settings">
         <action
             android:id="@+id/action_settings_to_donate"
@@ -85,7 +85,7 @@
 
     <fragment
         android:id="@+id/donate"
-        android:name="com.aztec.pgpforandroid.ui.donate.DonateFragment"
+        android:name="com.aztec.keypsake.ui.donate.DonateFragment"
         android:label="@string/donate_title"
         tools:layout="@layout/fragment_donate" />
 </navigation>

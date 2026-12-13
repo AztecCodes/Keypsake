@@ -1,0 +1,1 @@
+• Version 3.0: build and release process updated (signed APK and checksum published with each release)
