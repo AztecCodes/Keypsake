@@ -1,13 +1,13 @@
 # Keypsake
 
-*Formerly PGP for Android / PGP4Android.*
-
 [![Android CI](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml)
 [![Latest release](https://img.shields.io/github/v/release/AztecCodes/Keypsake)](https://github.com/AztecCodes/Keypsake/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign and verify, and
 exchange public keys via QR code. Interoperable with GnuPG and other OpenPGP software.
+
+Completely Open-Source, Ad-Free and free to download! Feel free to fork the code, however please don't forget to credit me. Also you can buy me a coffee or just donate via Bitcoin or Monero. If you want to donate with another payment method, contact me please. The donation money will mainly be used for further projects and maintaining this one.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_keys.png" width="160" alt="Key list">
