@@ -1,7 +1,7 @@
 # Keypsake
 
-[![Android CI](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml/badge.svg)](https://github.com/AztecCodes/Keypsake/actions/workflows/android.yml)
-[![Latest release](https://img.shields.io/github/v/release/AztecCodes/Keypsake)](https://github.com/AztecCodes/Keypsake/releases/latest)
+[![Pipeline status](https://gitlab.com/AztecCodes/keypsake/badges/master/pipeline.svg)](https://gitlab.com/AztecCodes/keypsake/-/pipelines)
+[![Latest release](https://gitlab.com/AztecCodes/keypsake/-/badges/release.svg)](https://gitlab.com/AztecCodes/keypsake/-/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 An OpenPGP app for Android: manage keys, encrypt/decrypt text and files, sign and verify, and
@@ -19,7 +19,7 @@ Completely Open-Source, Ad-Free and free to download! Feel free to fork the code
 
 ## Download
 
-Download `Keypsake-<version>.apk` from the [latest release](https://github.com/AztecCodes/Keypsake/releases/latest)
+Download `Keypsake-<version>.apk` from the [latest release](https://gitlab.com/AztecCodes/keypsake/-/releases/permalink/latest)
 and install it (Android 8.0 or newer; allow installing from your browser or file manager when
 asked). Updates are installed the same way and keep your keys.
 
@@ -121,8 +121,8 @@ Requirements: JDK 17+ and the Android SDK (platform 37).
 ./gradlew lintDebug
 ```
 
-Every push to `master` and every pull request is built and tested by GitHub Actions
-(`.github/workflows/android.yml`).
+GitLab CI (`.gitlab-ci.yml`) runs the SAST and secret-detection scans on every push. Run the
+build and tests locally with the commands above before you push.
 
 The tests include interoperability checks against GnuPG (`GpgInteropTest`); they are skipped
 automatically if `gpg` is not installed.
@@ -151,13 +151,14 @@ Release builds are signed with a key that never goes into the repository.
    Play). Without `keystore.properties` the release APK is unsigned, which is what F-Droid
    expects.
 
-3. Releases from GitHub Actions: add the repository secrets `SIGNING_KEYSTORE_BASE64`
+3. Releases from GitLab CI: add the CI/CD variables `SIGNING_KEYSTORE_BASE64`
    (`base64 -w0 keypsake-release.jks`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
-   `SIGNING_KEY_PASSWORD`. Raise `versionCode`/`versionName` in `app/build.gradle.kts`, add
+   `SIGNING_KEY_PASSWORD` under *Settings → CI/CD → Variables* (mark them as masked). Raise
+   `versionCode`/`versionName` in `app/build.gradle.kts`, add
    `fastlane/metadata/android/*/changelogs/<versionCode>.txt`, then push a tag matching the
-   version, e.g. `git tag v2.3 && git push origin v2.3`. The workflow tests, builds and signs,
-   publishes a GitHub release with the APK and its SHA-256, and keeps the app bundle as a
-   workflow artifact for uploading to Google Play.
+   version, e.g. `git tag v2.3 && git push origin v2.3`. The release pipeline tests, builds and
+   signs, publishes a GitLab release with the APK and its SHA-256, and keeps the app bundle as a
+   job artifact for uploading to Google Play.
 
 Store texts, screenshots and the icon are in `fastlane/metadata/android/` (the layout used by
 F-Droid and by fastlane for Google Play).
