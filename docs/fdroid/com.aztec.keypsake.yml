@@ -1,5 +1,5 @@
-# Draft F-Droid build metadata. The file goes into the fdroiddata repository as
-# metadata/com.aztec.keypsake.yml (see docs/fdroid/README.md). Keep it here as the reviewed source.
+# Submitted F-Droid build metadata (same content as metadata/com.aztec.keypsake.yml in the
+# fdroiddata merge request). See docs/fdroid/README.md.
 Categories:
   - Security
 License: GPL-3.0-or-later
@@ -16,7 +16,7 @@ Repo: https://github.com/AztecCodes/Keypsake.git
 Builds:
   - versionName: '3.1'
     versionCode: 13
-    commit: v3.1
+    commit: 9053255923c4a6670b83765a3ac03c834c11477b
     subdir: app
     gradle:
       - yes
